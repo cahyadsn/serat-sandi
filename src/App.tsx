@@ -458,7 +458,7 @@ function Landing({
             <span className="title-bottom">Kas Nagari</span>
           </h1>
           <p className="landing-lead">
-            Seratus dua puluh lima ribu gulden lenyap dari brankas Kraton. Tujuh hari sebelum
+            Seratus dua puluh lima ribu gulden lenyap dari brankas Kraton. Tiga malam sebelum
             Garebeg, seorang carik dipanggil raja untuk menemukannya—tanpa membangunkan Belanda.
           </p>
           <p className="landing-sub">
@@ -522,7 +522,7 @@ function Landing({
       <footer className="landing-foot">
         <span>Kraton Ngayogyakarta Hadiningrat · Masa Sri Sultan Hamengku Buwono VII</span>
         <span>
-          {unlockedCount > 0 ? `${unlockedCount} dari 6 akhir telah terbuka` : 'Cerita fiksi sejarah'}
+          {unlockedCount > 0 ? `${unlockedCount} dari ${ENDING_ORDER.length} akhir telah terbuka` : 'Cerita fiksi sejarah'}
         </span>
       </footer>
     </div>

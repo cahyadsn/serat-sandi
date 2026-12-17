@@ -567,11 +567,36 @@ test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
   assert.equal(getChoiceLockReason(flee, stateWith()), flee.lockText);
   assert.equal(getChoiceLockReason(flee, stateWith({ flags: ['dengar_wirakusuma'] })), null);
   assert.equal(getChoiceLockReason(flee, stateWith({ flags: ['rencana_sowan'] })), null);
+
+  const patih = sceneChoice('sidang', 'Serahkan berkas kepada Kanjeng Patih');
+  const fiveEvidence: EvidenceId[] = [
+    'surat_sandi',
+    'tiket_gadai',
+    'surat_penarikan',
+    'konsep_kontrak',
+    'daftar_imogiri',
+  ];
+  assert.equal(getChoiceLockReason(patih, stateWith({ evidence: fiveEvidence })), patih.lockText);
+  assert.equal(
+    getChoiceLockReason(patih, stateWith({ evidence: [...fiveEvidence, 'peta_gudang'] })),
+    null,
+  );
+
+  const pangeran = sceneChoice('sidang', 'Serahkan berkas kepada Kanjeng Pangeran Suryalaga');
+  assert.equal(getChoiceLockReason(pangeran, stateWith({ evidence: ['daftar_imogiri'] })), pangeran.lockText);
+  assert.equal(getChoiceLockReason(pangeran, stateWith({ flags: ['suryalaga_sekutu'] })), pangeran.lockText);
+  assert.equal(
+    getChoiceLockReason(
+      pangeran,
+      stateWith({ flags: ['suryalaga_sekutu'], evidence: ['daftar_imogiri'] }),
+    ),
+    null,
+  );
 });
 
-test('keenam akhir dan semua varian epilog dapat dicapai', () => {
-  assert.equal(ENDING_ORDER.length, 6, 'Cerita harus punya enam akhir.');
-  assert.equal(new Set(ENDING_ORDER).size, 6, 'Daftar akhir tidak boleh berisi id ganda.');
+test('kedelapan akhir dan semua varian epilog dapat dicapai', () => {
+  assert.equal(ENDING_ORDER.length, 8, 'Cerita harus punya delapan akhir.');
+  assert.equal(new Set(ENDING_ORDER).size, 8, 'Daftar akhir tidak boleh berisi id ganda.');
   assert.deepEqual(
     Object.keys(ENDINGS).sort(),
     [...ENDING_ORDER].sort(),
@@ -674,5 +699,10 @@ test('resolveEnding memilih akhir sesuai kekuatan berkas', () => {
   assert.deepEqual(resolveEnding(stateWith(), 'sacrifice_sindunegara'), {
     endingId: 'salah',
     extraFlags: ['target_sindunegara'],
+  });
+  assert.deepEqual(resolveEnding(stateWith(), 'serahkan_patih'), { endingId: 'adat', extraFlags: [] });
+  assert.deepEqual(resolveEnding(stateWith(), 'dukung_suryalaga'), {
+    endingId: 'pangeran',
+    extraFlags: [],
   });
 });

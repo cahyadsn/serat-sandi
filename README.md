@@ -4,7 +4,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 
 ## Fitur
 
-- 4 babak, 22 adegan, 14 jenis bukti, dan 6 akhir.
+- 4 babak, 25 adegan (termasuk 3 cerita sela), 14 jenis bukti, dan 8 akhir.
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
 - Catatan latar sejarah dan sumber.
@@ -21,13 +21,15 @@ npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Build produksi memakai `npm run build`.
+Buka `http://localhost:3000`. Build produksi memakai `npm run build`. Tes cerita memakai `npm test`.
 
 ## Struktur
 
 - `src/story.ts` — naskah, pilihan, bukti, dan akhir.
+- `src/rules.ts` — logika pilihan terkunci dan pilihan tersembunyi.
 - `src/App.tsx` — antarmuka dan alur permainan.
 - `src/styles.css` — tata visual.
+- `tests/story.test.ts` — tes otomatis untuk adegan, pilihan terkunci, bukti, dan akhir.
 - `public/images` — ilustrasi dan motif.
 
 ## Catatan
