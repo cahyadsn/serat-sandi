@@ -1,0 +1,678 @@
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import {
+  CHAPTERS,
+  ENDINGS,
+  ENDING_ORDER,
+  EVIDENCE,
+  EVIDENCE_ORDER,
+  RESOLVE_OUTCOME,
+  SCENES,
+  createInitialState,
+  matchCondition,
+  resolveEnding,
+} from '../src/story.ts';
+import { getChoiceLockReason, getVisibleChoices } from '../src/rules.ts';
+import type {
+  Choice,
+  Condition,
+  EndingId,
+  EvidenceId,
+  GameState,
+  ResolveKind,
+  SceneId,
+} from '../src/story.ts';
+
+const TONES = new Set<string>(['nalar', 'rasa', 'nyali', 'siasat']);
+const EVIDENCE_CATEGORIES = new Set<string>(['Dokumen', 'Kesaksian', 'Jejak']);
+
+function clamp(n: number): number {
+  return Math.max(0, Math.min(100, n));
+}
+
+function stateWith(overrides: Partial<GameState> = {}): GameState {
+  return {
+    ...createInitialState(),
+    ...overrides,
+    evidence: [...(overrides.evidence ?? [])],
+    flags: [...(overrides.flags ?? [])],
+  };
+}
+
+function copyState(state: GameState): GameState {
+  return {
+    sceneId: state.sceneId,
+    trust: state.trust,
+    bond: state.bond,
+    evidence: [...state.evidence],
+    flags: [...state.flags],
+  };
+}
+
+function nextState(state: GameState, choice: Choice, sceneId: SceneId): GameState {
+  const fx = choice.effects ?? {};
+  return {
+    sceneId,
+    trust: clamp(state.trust + (fx.trust ?? 0)),
+    bond: clamp(state.bond + (fx.bond ?? 0)),
+    evidence: [...new Set([...state.evidence, ...(fx.addEvidence ?? [])])],
+    flags: [...new Set([...state.flags, ...(fx.flags ?? [])])],
+  };
+}
+
+function stateKey(state: GameState): string {
+  return [
+    state.sceneId,
+    state.trust,
+    state.bond,
+    [...state.evidence].sort().join(','),
+    [...state.flags].sort().join(','),
+  ].join('|');
+}
+
+function conditionFlags(cond: Condition): string[] {
+  return [...(cond.flags ?? []), ...(cond.anyFlags ?? []), ...(cond.notFlags ?? [])];
+}
+
+const KNOWN_FLAGS = (() => {
+  const flags = new Set<string>();
+  for (const scene of Object.values(SCENES)) {
+    for (const choice of scene.choices ?? []) {
+      for (const flag of choice.effects?.flags ?? []) flags.add(flag);
+      if (choice.resolve) {
+        for (const flag of resolveEnding(createInitialState(), choice.resolve).extraFlags) {
+          flags.add(flag);
+        }
+      }
+    }
+  }
+  return flags;
+})();
+
+const ALL_RESOLVE_KINDS = (() => {
+  const kinds = new Set<ResolveKind>();
+  for (const scene of Object.values(SCENES)) {
+    for (const choice of scene.choices ?? []) {
+      if (choice.resolve) kinds.add(choice.resolve);
+    }
+  }
+  return kinds;
+})();
+
+interface ChoiceObservation {
+  sceneId: SceneId;
+  index: number;
+  text: string;
+  hasRequirement: boolean;
+  hasHideFlag: boolean;
+  visible: number;
+  hidden: number;
+  locked: number;
+  unlocked: number;
+}
+
+interface ExplorationResult {
+  stateCount: number;
+  scenes: Set<SceneId>;
+  evidence: Set<EvidenceId>;
+  observations: Map<string, ChoiceObservation>;
+  endingCounts: Record<EndingId, number>;
+  endingSamples: Partial<Record<EndingId, GameState>>;
+  variantSamples: Map<string, GameState>;
+  resolveKinds: Set<ResolveKind>;
+}
+
+function exploreStory(): ExplorationResult {
+  const queue: GameState[] = [createInitialState()];
+  let head = 0;
+  const seen = new Set<string>();
+  const scenes = new Set<SceneId>();
+  const evidence = new Set<EvidenceId>();
+  const observations = new Map<string, ChoiceObservation>();
+  const endingCounts = Object.fromEntries(
+    ENDING_ORDER.map((id) => [id, 0]),
+  ) as Record<EndingId, number>;
+  const endingSamples: Partial<Record<EndingId, GameState>> = {};
+  const variantSamples = new Map<string, GameState>();
+  const resolveKinds = new Set<ResolveKind>();
+
+  while (head < queue.length) {
+    const state = queue[head++];
+    const key = stateKey(state);
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const scene = SCENES[state.sceneId];
+    scenes.add(scene.id);
+    for (const id of state.evidence) evidence.add(id);
+
+    if (scene.next) {
+      queue.push({ ...copyState(state), sceneId: scene.next });
+    }
+
+    const visibleChoices = new Set(getVisibleChoices(scene, state));
+    (scene.choices ?? []).forEach((choice, index) => {
+      const observationKey = `${scene.id}:${index}`;
+      let obs = observations.get(observationKey);
+      if (!obs) {
+        obs = {
+          sceneId: scene.id,
+          index,
+          text: choice.text,
+          hasRequirement: Boolean(choice.requires),
+          hasHideFlag: Boolean(choice.hideWhenFlag),
+          visible: 0,
+          hidden: 0,
+          locked: 0,
+          unlocked: 0,
+        };
+        observations.set(observationKey, obs);
+      }
+
+      if (!visibleChoices.has(choice)) {
+        obs.hidden++;
+        return;
+      }
+      obs.visible++;
+
+      if (getChoiceLockReason(choice, state) !== null) {
+        obs.locked++;
+        return;
+      }
+      obs.unlocked++;
+
+      if (choice.resolve) {
+        resolveKinds.add(choice.resolve);
+        const result = resolveEnding(state, choice.resolve);
+        const resolvedState: GameState = {
+          ...copyState(state),
+          flags: [...new Set([...state.flags, ...result.extraFlags])],
+        };
+        endingCounts[result.endingId]++;
+        if (!endingSamples[result.endingId]) {
+          endingSamples[result.endingId] = copyState(resolvedState);
+        }
+        const ending = ENDINGS[result.endingId];
+        (ending.variants ?? []).forEach((variant, variantIndex) => {
+          if (matchCondition(variant.when, resolvedState)) {
+            variantSamples.set(`${result.endingId}:${variantIndex}`, copyState(resolvedState));
+          }
+        });
+      } else if (choice.next) {
+        queue.push(nextState(state, choice, choice.next));
+      }
+    });
+  }
+
+  return {
+    stateCount: seen.size,
+    scenes,
+    evidence,
+    observations,
+    endingCounts,
+    endingSamples,
+    variantSamples,
+    resolveKinds,
+  };
+}
+
+const exploration = exploreStory();
+
+function sceneChoice(sceneId: SceneId, textFragment: string): Choice {
+  const found = (SCENES[sceneId].choices ?? []).find((choice) =>
+    choice.text.includes(textFragment),
+  );
+  assert.ok(found, `Pilihan "${textFragment}" tidak ditemukan di adegan ${sceneId}.`);
+  return found;
+}
+
+function syntheticChoice(requires: Choice['requires'], lockText?: string): Choice {
+  return {
+    text: 'Pilihan uji',
+    tone: 'nalar',
+    next: 'sidang',
+    requires,
+    ...(lockText !== undefined ? { lockText } : {}),
+  };
+}
+
+test('semua adegan dan pilihan valid serta dapat dijangkau', () => {
+  const chapterNumbers = new Set(CHAPTERS.map((chapter) => chapter.n));
+  assert.equal(chapterNumbers.size, CHAPTERS.length, 'Nomor bab tidak boleh ganda.');
+  for (const chapter of CHAPTERS) {
+    assert.ok(chapter.roman.trim().length > 0, `Bab ${chapter.n} tidak punya angka Romawi.`);
+    assert.ok(chapter.title.trim().length > 0, `Bab ${chapter.n} tidak punya judul.`);
+  }
+
+  for (const [sceneKey, scene] of Object.entries(SCENES)) {
+    const where = `Adegan ${sceneKey}`;
+    assert.equal(scene.id, sceneKey, `${where}: id tidak sama dengan kunci adegan.`);
+    assert.ok(chapterNumbers.has(scene.chapter), `${where}: bab ${scene.chapter} tidak dikenal.`);
+    assert.ok(scene.title.trim().length > 0, `${where}: judul kosong.`);
+    assert.ok(scene.location.trim().length > 0, `${where}: lokasi kosong.`);
+    assert.ok(scene.date.trim().length > 0, `${where}: tanggal kosong.`);
+    assert.ok(scene.paragraphs.length > 0, `${where}: tidak punya paragraf.`);
+    assert.ok(
+      scene.paragraphs.every((paragraph) => paragraph.trim().length > 0),
+      `${where}: ada paragraf kosong.`,
+    );
+
+    const choices = scene.choices ?? [];
+    assert.ok(
+      choices.length > 0 || scene.next !== undefined,
+      `${where}: tidak punya pilihan atau lanjutan.`,
+    );
+    if (scene.next !== undefined) {
+      assert.ok(scene.next in SCENES, `${where}: lanjutan "${scene.next}" tidak ada.`);
+    }
+
+    const hasResolveChoice = choices.some((choice) => choice.resolve !== undefined);
+    if (hasResolveChoice) {
+      assert.equal(scene.isFinal, true, `${where}: pilihan akhir hanya boleh ada di adegan akhir.`);
+    }
+
+    choices.forEach((choice, index) => {
+      const cw = `${where}, pilihan ${index + 1}`;
+      assert.ok(choice.text.trim().length > 0, `${cw}: teks kosong.`);
+      assert.ok(TONES.has(choice.tone), `${cw}: nada "${choice.tone}" tidak dikenal.`);
+
+      const hasNext = choice.next !== undefined;
+      const hasResolve = choice.resolve !== undefined;
+      assert.notEqual(hasNext, hasResolve, `${cw}: harus punya tepat satu tujuan.`);
+      if (choice.next !== undefined) {
+        assert.ok(choice.next in SCENES, `${cw}: tujuan "${choice.next}" tidak ada.`);
+      }
+      if (choice.resolve !== undefined) {
+        assert.ok(choice.resolve in RESOLVE_OUTCOME, `${cw}: keputusan "${choice.resolve}" tidak dikenal.`);
+      }
+      if (choice.requires) {
+        assert.ok(
+          choice.lockText !== undefined && choice.lockText.trim().length > 0,
+          `${cw}: pilihan bersyarat harus punya lockText.`,
+        );
+      } else if (choice.lockText !== undefined) {
+        assert.fail(`${cw}: lockText dipakai tanpa syarat.`);
+      }
+    });
+  }
+
+  const allSceneIds = Object.keys(SCENES) as SceneId[];
+  assert.deepEqual(
+    [...exploration.scenes].sort(),
+    [...allSceneIds].sort(),
+    'Ada adegan yang tidak dapat dijangkau dari awal cerita.',
+  );
+
+  for (const scene of Object.values(SCENES)) {
+    (scene.choices ?? []).forEach((choice, index) => {
+      const key = `${scene.id}:${index}`;
+      const obs = exploration.observations.get(key);
+      assert.ok(obs, `Pilihan ${key} tidak pernah tercatat.`);
+      assert.ok(obs.visible > 0, `Pilihan ${key} ("${obs.text}") tidak pernah terlihat.`);
+      assert.equal(
+        obs.locked + obs.unlocked,
+        obs.visible,
+        `Pilihan ${key}: jumlah terkunci dan terbuka tidak sama dengan jumlah terlihat.`,
+      );
+
+      if (choice.requires) {
+        assert.ok(obs.locked > 0, `Pilihan terkunci ${key} tidak pernah terkunci.`);
+        assert.ok(obs.unlocked > 0, `Pilihan terkunci ${key} tidak pernah terbuka.`);
+      } else {
+        assert.equal(obs.locked, 0, `Pilihan tanpa syarat ${key} pernah terkunci.`);
+      }
+
+      if (choice.hideWhenFlag) {
+        assert.ok(obs.hidden > 0, `Pilihan ${key} tidak pernah disembunyikan.`);
+        assert.ok(obs.visible > 0, `Pilihan ${key} tidak pernah tampil.`);
+      } else {
+        assert.equal(obs.hidden, 0, `Pilihan tanpa hideWhenFlag ${key} pernah disembunyikan.`);
+      }
+    });
+  }
+});
+
+test('referensi bukti, bendera, dan kondisi valid', () => {
+  const knownEvidence = new Set<string>(EVIDENCE_ORDER);
+
+  const checkEvidence = (ids: readonly string[], where: string) => {
+    for (const id of ids) {
+      assert.ok(knownEvidence.has(id), `${where}: bukti "${id}" tidak dikenal.`);
+    }
+  };
+  const checkFlags = (flags: ReadonlyArray<string | undefined>, where: string) => {
+    for (const flag of flags) {
+      if (flag === undefined) continue;
+      assert.ok(KNOWN_FLAGS.has(flag), `${where}: bendera "${flag}" tidak pernah diset.`);
+    }
+  };
+
+  for (const scene of Object.values(SCENES)) {
+    (scene.choices ?? []).forEach((choice, index) => {
+      const where = `${scene.id}, pilihan ${index + 1}`;
+      if (choice.requires) {
+        checkEvidence(choice.requires.evidence ?? [], where);
+        checkFlags(
+          [
+            ...(choice.requires.flags ?? []),
+            ...(choice.requires.anyFlags ?? []),
+            ...(choice.requires.notFlags ?? []),
+          ],
+          where,
+        );
+      }
+      checkFlags([choice.hideWhenFlag], where);
+      checkEvidence(choice.effects?.addEvidence ?? [], where);
+      checkFlags(choice.effects?.flags ?? [], where);
+    });
+
+    (scene.branches ?? []).forEach((branch, index) => {
+      const where = `${scene.id}, cabang ${index + 1}`;
+      assert.ok(branch.paragraphs.length > 0, `${where}: tidak punya paragraf.`);
+      assert.ok(
+        branch.paragraphs.every((paragraph) => paragraph.trim().length > 0),
+        `${where}: ada paragraf kosong.`,
+      );
+      checkEvidence(branch.when.evidence ?? [], where);
+      checkFlags(conditionFlags(branch.when), where);
+    });
+  }
+
+  for (const ending of Object.values(ENDINGS)) {
+    (ending.variants ?? []).forEach((variant, index) => {
+      const where = `Akhir ${ending.id}, varian ${index + 1}`;
+      assert.ok(variant.paragraphs.length > 0, `${where}: tidak punya paragraf.`);
+      assert.ok(
+        variant.paragraphs.every((paragraph) => paragraph.trim().length > 0),
+        `${where}: ada paragraf kosong.`,
+      );
+      checkEvidence(variant.when.evidence ?? [], where);
+      checkFlags(conditionFlags(variant.when), where);
+    });
+  }
+});
+
+test('semua bukti dapat diperoleh', () => {
+  assert.deepEqual(
+    Object.keys(EVIDENCE).sort(),
+    [...EVIDENCE_ORDER].sort(),
+    'EVIDENCE dan EVIDENCE_ORDER tidak sinkron.',
+  );
+  for (const id of EVIDENCE_ORDER) {
+    const evidence = EVIDENCE[id];
+    assert.equal(evidence.id, id, `Data bukti ${id} punya id yang salah.`);
+    assert.ok(evidence.title.trim().length > 0, `Bukti ${id} tidak punya judul.`);
+    assert.ok(evidence.detail.trim().length > 0, `Bukti ${id} tidak punya rincian.`);
+    assert.ok(
+      EVIDENCE_CATEGORIES.has(evidence.category),
+      `Bukti ${id} punya kategori tidak dikenal: ${evidence.category}.`,
+    );
+  }
+  assert.deepEqual(
+    [...exploration.evidence].sort(),
+    [...EVIDENCE_ORDER].sort(),
+    'Ada bukti yang tidak dapat diperoleh dari awal cerita.',
+  );
+});
+
+test('getChoiceLockReason memeriksa semua jenis syarat', () => {
+  assert.equal(getChoiceLockReason(syntheticChoice(undefined), stateWith()), null);
+
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ evidence: ['surat_sandi'] }, 'Terkunci.'), stateWith()),
+    'Terkunci.',
+  );
+  assert.equal(
+    getChoiceLockReason(
+      syntheticChoice({ evidence: ['surat_sandi'] }, 'Terkunci.'),
+      stateWith({ evidence: ['surat_sandi'] }),
+    ),
+    null,
+  );
+
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ flags: ['a'] }, 'Terkunci.'), stateWith()),
+    'Terkunci.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ flags: ['a'] }, 'Terkunci.'), stateWith({ flags: ['a'] })),
+    null,
+  );
+
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ anyFlags: ['a', 'b'] }, 'Terkunci.'), stateWith()),
+    'Terkunci.',
+  );
+  assert.equal(
+    getChoiceLockReason(
+      syntheticChoice({ anyFlags: ['a', 'b'] }, 'Terkunci.'),
+      stateWith({ flags: ['b'] }),
+    ),
+    null,
+  );
+
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ notFlags: ['a'] }, 'Terkunci.'), stateWith({ flags: ['a'] })),
+    'Terkunci.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ notFlags: ['a'] }, 'Terkunci.'), stateWith()),
+    null,
+  );
+
+  assert.equal(
+    getChoiceLockReason(
+      syntheticChoice({ minEvidence: 2 }, 'Terkunci.'),
+      stateWith({ evidence: ['surat_sandi'] }),
+    ),
+    'Terkunci.',
+  );
+  assert.equal(
+    getChoiceLockReason(
+      syntheticChoice({ minEvidence: 2 }, 'Terkunci.'),
+      stateWith({ evidence: ['surat_sandi', 'peta_gudang'] }),
+    ),
+    null,
+  );
+
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ minTrust: 40 }, 'Terkunci.'), stateWith({ trust: 39 })),
+    'Terkunci.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ minTrust: 40 }, 'Terkunci.'), stateWith({ trust: 40 })),
+    null,
+  );
+
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ minBond: 50 }, 'Terkunci.'), stateWith({ bond: 49 })),
+    'Terkunci.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ minBond: 50 }, 'Terkunci.'), stateWith({ bond: 50 })),
+    null,
+  );
+
+  const combined = syntheticChoice({ minBond: 50, evidence: ['daftar_imogiri'] }, 'Terkunci.');
+  assert.equal(getChoiceLockReason(combined, stateWith({ bond: 60 })), 'Terkunci.');
+  assert.equal(getChoiceLockReason(combined, stateWith({ evidence: ['daftar_imogiri'] })), 'Terkunci.');
+  assert.equal(
+    getChoiceLockReason(combined, stateWith({ bond: 50, evidence: ['daftar_imogiri'] })),
+    null,
+  );
+
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ evidence: ['surat_sandi'] }), stateWith()),
+    'Bukti belum cukup.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ flags: ['x'] }), stateWith()),
+    'Jalan ini belum terbuka.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ notFlags: ['x'] }), stateWith({ flags: ['x'] })),
+    'Jalan ini sudah tertutup.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ minTrust: 80 }), stateWith()),
+    'Kepercayaan Sinuhun belum cukup.',
+  );
+  assert.equal(
+    getChoiceLockReason(syntheticChoice({ minBond: 80 }), stateWith()),
+    'Ikatan dengan Ayu belum cukup kuat.',
+  );
+});
+
+test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
+  const hub = SCENES.hub_selidik;
+  const hubFinal = sceneChoice('hub_selidik', 'Tutup buku catatan');
+  const leads = ['kepatihan_selesai', 'loji_selesai', 'tamansari_selesai'];
+  const allLeadFlags = { flags: leads };
+
+  assert.equal(getVisibleChoices(hub, stateWith()).length, 4);
+  assert.ok(getVisibleChoices(hub, stateWith()).includes(hubFinal));
+  assert.equal(
+    getChoiceLockReason(hubFinal, stateWith({ flags: leads.slice(0, 2) })),
+    hubFinal.lockText,
+  );
+  assert.equal(getChoiceLockReason(hubFinal, stateWith(allLeadFlags)), null);
+
+  const afterKepatihan = getVisibleChoices(hub, stateWith({ flags: [leads[0]] }));
+  assert.equal(afterKepatihan.length, 3);
+  assert.ok(!afterKepatihan.some((choice) => choice.hideWhenFlag === leads[0]));
+
+  const allLeadsDone = getVisibleChoices(hub, stateWith(allLeadFlags));
+  assert.equal(allLeadsDone.length, 1);
+  assert.equal(allLeadsDone[0], hubFinal);
+
+  const gudang = sceneChoice('bab3_2', 'Perintahkan Kemat');
+  assert.equal(getChoiceLockReason(gudang, stateWith()), gudang.lockText);
+  assert.equal(getChoiceLockReason(gudang, stateWith({ evidence: ['peta_gudang'] })), null);
+
+  const ayuWitness = sceneChoice('bab3_2', 'Minta Ayu memegang daftar nama');
+  assert.equal(
+    getChoiceLockReason(ayuWitness, stateWith({ bond: 60, evidence: ['halaman_buku'] })),
+    ayuWitness.lockText,
+  );
+  assert.equal(
+    getChoiceLockReason(ayuWitness, stateWith({ bond: 49, evidence: ['daftar_imogiri'] })),
+    ayuWitness.lockText,
+  );
+  assert.equal(
+    getChoiceLockReason(ayuWitness, stateWith({ bond: 50, evidence: ['daftar_imogiri'] })),
+    null,
+  );
+
+  const flee = sceneChoice('sidang', 'Bantu Wirakusuma lolos');
+  assert.equal(getChoiceLockReason(flee, stateWith()), flee.lockText);
+  assert.equal(getChoiceLockReason(flee, stateWith({ flags: ['dengar_wirakusuma'] })), null);
+  assert.equal(getChoiceLockReason(flee, stateWith({ flags: ['rencana_sowan'] })), null);
+});
+
+test('keenam akhir dan semua varian epilog dapat dicapai', () => {
+  assert.equal(ENDING_ORDER.length, 6, 'Cerita harus punya enam akhir.');
+  assert.equal(new Set(ENDING_ORDER).size, 6, 'Daftar akhir tidak boleh berisi id ganda.');
+  assert.deepEqual(
+    Object.keys(ENDINGS).sort(),
+    [...ENDING_ORDER].sort(),
+    'ENDINGS dan ENDING_ORDER tidak sinkron.',
+  );
+
+  for (const id of ENDING_ORDER) {
+    const ending = ENDINGS[id];
+    const where = `Akhir ${id}`;
+    assert.equal(ending.id, id, `${where}: id tidak sama dengan kuncinya.`);
+    assert.ok(ending.roman.trim().length > 0, `${where}: angka Romawi kosong.`);
+    assert.ok(ending.title.trim().length > 0, `${where}: judul kosong.`);
+    assert.ok(ending.kicker.trim().length > 0, `${where}: kicker kosong.`);
+    assert.ok(ending.summary.trim().length > 0, `${where}: ringkasan kosong.`);
+    assert.ok(ending.verdict.trim().length > 0, `${where}: putusan kosong.`);
+    assert.ok(ending.paragraphs.length > 0, `${where}: tidak punya paragraf.`);
+    assert.ok(
+      ending.paragraphs.every((paragraph) => paragraph.trim().length > 0),
+      `${where}: ada paragraf kosong.`,
+    );
+    assert.ok(exploration.endingCounts[id] > 0, `${where} tidak dapat dicapai dari awal cerita.`);
+    assert.ok(exploration.endingSamples[id], `${where} tidak punya contoh keadaan akhir.`);
+
+    (ending.variants ?? []).forEach((variant, variantIndex) => {
+      const vw = `${where}, varian ${variantIndex + 1}`;
+      assert.ok(variant.paragraphs.length > 0, `${vw}: tidak punya paragraf.`);
+      assert.ok(
+        variant.paragraphs.every((paragraph) => paragraph.trim().length > 0),
+        `${vw}: ada paragraf kosong.`,
+      );
+      assert.ok(
+        exploration.variantSamples.has(`${id}:${variantIndex}`),
+        `${vw} tidak pernah aktif pada jalur mana pun.`,
+      );
+    });
+  }
+
+  assert.deepEqual(
+    [...exploration.resolveKinds].sort(),
+    [...ALL_RESOLVE_KINDS].sort(),
+    'Ada keputusan akhir yang tidak dapat dipilih pada jalur mana pun.',
+  );
+});
+
+test('resolveEnding memilih akhir sesuai kekuatan berkas', () => {
+  const strongEvidence: EvidenceId[] = [
+    'surat_sandi',
+    'brankas_paksa',
+    'kunci_rangkap',
+    'halaman_buku',
+    'tiket_gadai',
+    'surat_penarikan',
+    'slip_van_loenen',
+    'konsep_kontrak',
+    'daftar_imogiri',
+    'buku_dana_gelap',
+    'peta_gudang',
+  ];
+
+  const exposeStrong = stateWith({
+    evidence: strongEvidence,
+    flags: ['uang_50_diselamatkan'],
+    trust: 50,
+  });
+  assert.deepEqual(resolveEnding(exposeStrong, 'expose'), { endingId: 'adil', extraFlags: [] });
+  assert.deepEqual(resolveEnding(stateWith({ evidence: strongEvidence, trust: 50 }), 'expose'), {
+    endingId: 'setengah',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding({ ...exposeStrong, trust: 24 }, 'expose'), {
+    endingId: 'gagal',
+    extraFlags: [],
+  });
+  assert.deepEqual(
+    resolveEnding(
+      stateWith({ evidence: strongEvidence.slice(0, 5), flags: ['uang_50_diselamatkan'], trust: 50 }),
+      'expose',
+    ),
+    { endingId: 'gagal', extraFlags: [] },
+  );
+
+  assert.deepEqual(resolveEnding(stateWith({ evidence: strongEvidence.slice(0, 5), trust: 50 }), 'bargain'), {
+    endingId: 'kompromi',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding(stateWith({ evidence: strongEvidence.slice(0, 4), trust: 50 }), 'bargain'), {
+    endingId: 'gagal',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding(stateWith({ evidence: strongEvidence.slice(0, 5), trust: 24 }), 'bargain'), {
+    endingId: 'gagal',
+    extraFlags: [],
+  });
+
+  assert.deepEqual(resolveEnding(stateWith(), 'flee'), { endingId: 'dendam', extraFlags: [] });
+  assert.deepEqual(resolveEnding(stateWith(), 'accuse_suryalaga'), {
+    endingId: 'salah',
+    extraFlags: ['target_suryalaga'],
+  });
+  assert.deepEqual(resolveEnding(stateWith(), 'sacrifice_sindunegara'), {
+    endingId: 'salah',
+    extraFlags: ['target_sindunegara'],
+  });
+});

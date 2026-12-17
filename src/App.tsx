@@ -28,6 +28,7 @@ import {
   matchCondition,
   resolveEnding,
 } from './story';
+import { getChoiceLockReason, getVisibleChoices } from './rules';
 import type {
   Choice,
   EndingDef,
@@ -116,33 +117,6 @@ function loadUnlocked(): EndingId[] {
   } catch {
     return [];
   }
-}
-
-function lockReason(choice: Choice, state: GameState): string | null {
-  const r = choice.requires;
-  if (!r) return null;
-  if (r.evidence && !r.evidence.every((id) => state.evidence.includes(id))) {
-    return choice.lockText ?? 'Bukti belum cukup.';
-  }
-  if (r.flags && !r.flags.every((flag) => state.flags.includes(flag))) {
-    return choice.lockText ?? 'Jalan ini belum terbuka.';
-  }
-  if (r.anyFlags && !r.anyFlags.some((flag) => state.flags.includes(flag))) {
-    return choice.lockText ?? 'Jalan ini belum terbuka.';
-  }
-  if (r.notFlags && r.notFlags.some((flag) => state.flags.includes(flag))) {
-    return choice.lockText ?? 'Jalan ini sudah tertutup.';
-  }
-  if (r.minEvidence !== undefined && state.evidence.length < r.minEvidence) {
-    return choice.lockText ?? 'Bukti belum cukup.';
-  }
-  if (r.minTrust !== undefined && state.trust < r.minTrust) {
-    return choice.lockText ?? 'Kepercayaan Sinuhun belum cukup.';
-  }
-  if (r.minBond !== undefined && state.bond < r.minBond) {
-    return choice.lockText ?? 'Ikatan dengan Ayu belum cukup kuat.';
-  }
-  return null;
 }
 
 function BrandMark() {
@@ -564,9 +538,7 @@ function ChoiceList({
   state: GameState;
   onChoose: (choice: Choice) => void;
 }) {
-  const choices = (scene.choices ?? []).filter(
-    (c) => !(c.hideWhenFlag && state.flags.includes(c.hideWhenFlag)),
-  );
+  const choices = getVisibleChoices(scene, state);
 
   if (choices.length === 0) return null;
 
@@ -578,7 +550,7 @@ function ChoiceList({
       </div>
       <div className="choice-list">
         {choices.map((choice, index) => {
-          const locked = lockReason(choice, state);
+          const locked = getChoiceLockReason(choice, state);
           const hint = locked ?? choice.hint;
           return (
             <button
@@ -623,9 +595,7 @@ function GameScreen({
   const chapter = CHAPTERS[scene.chapter - 1];
   const branches = (scene.branches ?? []).filter((b) => matchCondition(b.when, state));
   const paragraphs = [...scene.paragraphs, ...branches.flatMap((b) => b.paragraphs)];
-  const hasChoices = (scene.choices ?? []).some(
-    (c) => !(c.hideWhenFlag && state.flags.includes(c.hideWhenFlag)),
-  );
+  const hasChoices = getVisibleChoices(scene, state).length > 0;
 
   return (
     <div className="game">
