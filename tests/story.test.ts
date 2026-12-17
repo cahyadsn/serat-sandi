@@ -8,11 +8,18 @@ import {
   EVIDENCE_ORDER,
   RESOLVE_OUTCOME,
   SCENES,
+  cleanSnapshot,
   createInitialState,
   matchCondition,
   resolveEnding,
 } from '../src/story.ts';
-import { getChoiceLockReason, getVisibleChoices } from '../src/rules.ts';
+import {
+  carryHearingStart,
+  getChoiceLockReason,
+  getVisibleChoices,
+  rememberHearingStart,
+  restoreHearingStart,
+} from '../src/rules.ts';
 import type {
   Choice,
   Condition,
@@ -737,6 +744,122 @@ test('dua putaran bantahan memakai bukti yang dimiliki', () => {
   assert.ok(
     (SCENES.sidang_putusan.choices ?? []).some((choice) => choice.resolve),
     'Putusan harus berisi keputusan akhir.',
+  );
+});
+
+test('bantahan dapat diulang dari putusan atau akhir dengan berkas semula', () => {
+  const beforeHearing = stateWith({
+    sceneId: 'sidang',
+    trust: 42,
+    bond: 37,
+    evidence: [
+      'surat_sandi',
+      'brankas_paksa',
+      'kunci_rangkap',
+      'tiket_gadai',
+      'buku_dana_gelap',
+      'daftar_imogiri',
+    ],
+    flags: ['uang_50_diselamatkan'],
+  });
+
+  assert.equal(
+    rememberHearingStart(stateWith({ sceneId: 'sidang', trust: 42 })).hearingCheckpoint,
+    undefined,
+    'Adegan di luar awal bantahan tidak boleh menyimpan titik pulih bantahan.',
+  );
+
+  const atStart = rememberHearingStart({ ...beforeHearing, sceneId: 'sidang_bantah_1' });
+  assert.ok(atStart.hearingCheckpoint, 'Awal bantahan harus menyimpan titik pulih.');
+  assert.deepEqual(atStart.hearingCheckpoint, {
+    sceneId: 'sidang_bantah_1',
+    trust: beforeHearing.trust,
+    bond: beforeHearing.bond,
+    evidence: beforeHearing.evidence,
+    flags: beforeHearing.flags,
+  });
+  assert.equal(
+    rememberHearingStart({ ...atStart, trust: 45 }).hearingCheckpoint,
+    atStart.hearingCheckpoint,
+    'Titik pulih bantahan tidak boleh tertimpa saat bantahan berjalan.',
+  );
+
+  const afterChoice = carryHearingStart(atStart, {
+    ...stateWith({
+      sceneId: 'sidang_bantah_2',
+      trust: 46,
+      bond: beforeHearing.bond,
+      evidence: [...beforeHearing.evidence],
+      flags: [...beforeHearing.flags],
+    }),
+  });
+  assert.deepEqual(
+    afterChoice.hearingCheckpoint,
+    atStart.hearingCheckpoint,
+    'Titik pulih harus terbawa saat pemain memilih bukti pada putaran bantahan.',
+  );
+
+  const afterRounds: GameState = {
+    ...stateWith({
+      sceneId: 'sidang_putusan',
+      trust: 50,
+      bond: beforeHearing.bond,
+      evidence: [...beforeHearing.evidence],
+      flags: [...beforeHearing.flags],
+    }),
+    hearingCheckpoint: afterChoice.hearingCheckpoint,
+  };
+
+  const retryFromVerdict = restoreHearingStart(afterRounds);
+  assert.ok(retryFromVerdict, 'Putusan harus bisa kembali ke awal bantahan.');
+  assert.equal(retryFromVerdict.sceneId, 'sidang_bantah_1');
+  assert.equal(retryFromVerdict.trust, beforeHearing.trust, 'Kepercayaan harus kembali seperti sebelum bantahan.');
+  assert.equal(retryFromVerdict.bond, beforeHearing.bond);
+  assert.deepEqual(retryFromVerdict.evidence, beforeHearing.evidence);
+  assert.deepEqual(retryFromVerdict.flags, beforeHearing.flags);
+  assert.equal(retryFromVerdict.endingId, undefined);
+  assert.equal(retryFromVerdict.checkpoint, undefined);
+  assert.deepEqual(retryFromVerdict.hearingCheckpoint, atStart.hearingCheckpoint);
+  assert.deepEqual(
+    getVisibleChoices(SCENES.sidang_bantah_1, retryFromVerdict).map((choice) => choice.text),
+    getVisibleChoices(SCENES.sidang_bantah_1, atStart).map((choice) => choice.text),
+    'Pilihan bukti putaran pertama harus sama setelah mengulang.',
+  );
+
+  const endingState: GameState = {
+    ...afterRounds,
+    endingId: 'adil',
+    checkpoint: cleanSnapshot(afterRounds),
+  };
+  const retryFromEnding = restoreHearingStart(endingState);
+  assert.ok(retryFromEnding, 'Akhir cerita harus bisa kembali ke awal bantahan.');
+  assert.equal(retryFromEnding.sceneId, 'sidang_bantah_1');
+  assert.equal(retryFromEnding.trust, beforeHearing.trust, 'Kepercayaan harus kembali seperti sebelum bantahan.');
+  assert.equal(retryFromEnding.endingId, undefined);
+  assert.equal(retryFromEnding.checkpoint, undefined);
+  assert.deepEqual(retryFromEnding.hearingCheckpoint, atStart.hearingCheckpoint);
+
+  const round1 = getVisibleChoices(SCENES.sidang_bantah_1, retryFromEnding);
+  assert.ok(round1.some((choice) => !choice.requires), 'Pilihan cadangan harus tetap ada.');
+  assert.ok(
+    round1.some((choice) => choice.requires?.evidence?.includes('brankas_paksa')),
+    'Bukti yang dimiliki harus dapat diajukan lagi pada putaran pertama.',
+  );
+  assert.ok(
+    round1.some((choice) => choice.requires?.evidence?.includes('kunci_rangkap')),
+    'Pemain harus dapat mencoba bukti lain pada putaran pertama.',
+  );
+  assert.ok(
+    getVisibleChoices(SCENES.sidang_bantah_2, retryFromEnding).some((choice) =>
+      choice.requires?.evidence?.includes('buku_dana_gelap'),
+    ),
+    'Bukti putaran kedua harus tetap tersedia setelah mengulang.',
+  );
+
+  assert.equal(
+    restoreHearingStart(stateWith({ sceneId: 'sidang_putusan' })),
+    null,
+    'Tanpa titik pulih, tombol ulang bantahan tidak boleh mengubah keadaan.',
   );
 });
 

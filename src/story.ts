@@ -288,6 +288,7 @@ export interface Snapshot {
 export interface GameState extends Snapshot {
   endingId?: EndingId;
   checkpoint?: Snapshot;
+  hearingCheckpoint?: Snapshot;
 }
 
 export interface SaveData {

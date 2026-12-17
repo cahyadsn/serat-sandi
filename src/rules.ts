@@ -1,4 +1,43 @@
-import type { Choice, GameState, Scene } from './story';
+import { cleanSnapshot } from './story';
+import type { Choice, GameState, Scene, SceneId } from './story';
+
+export const HEARING_START: SceneId = 'sidang_bantah_1';
+
+export function rememberHearingStart(state: GameState): GameState {
+  if (state.sceneId !== HEARING_START || state.hearingCheckpoint) return state;
+  return { ...state, hearingCheckpoint: cleanSnapshot(state) };
+}
+
+export function carryHearingStart(previous: GameState, next: GameState): GameState {
+  if (!previous.hearingCheckpoint || next.hearingCheckpoint) return next;
+  return {
+    ...next,
+    hearingCheckpoint: {
+      ...previous.hearingCheckpoint,
+      evidence: [...previous.hearingCheckpoint.evidence],
+      flags: [...previous.hearingCheckpoint.flags],
+    },
+  };
+}
+
+export function restoreHearingStart(state: GameState): GameState | null {
+  const cp = state.hearingCheckpoint;
+  if (!cp || cp.sceneId !== HEARING_START) return null;
+  return {
+    sceneId: cp.sceneId,
+    trust: cp.trust,
+    bond: cp.bond,
+    evidence: [...cp.evidence],
+    flags: [...cp.flags],
+    hearingCheckpoint: {
+      sceneId: cp.sceneId,
+      trust: cp.trust,
+      bond: cp.bond,
+      evidence: [...cp.evidence],
+      flags: [...cp.flags],
+    },
+  };
+}
 
 export function getVisibleChoices(scene: Scene, state: GameState): Choice[] {
   return (scene.choices ?? []).filter((choice) => {

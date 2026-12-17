@@ -28,7 +28,13 @@ import {
   matchCondition,
   resolveEnding,
 } from './story';
-import { getChoiceLockReason, getVisibleChoices } from './rules';
+import {
+  carryHearingStart,
+  getChoiceLockReason,
+  getVisibleChoices,
+  rememberHearingStart,
+  restoreHearingStart,
+} from './rules';
 import type {
   Choice,
   EndingDef,
@@ -37,6 +43,7 @@ import type {
   GameState,
   Scene,
   SceneId,
+  Snapshot,
   Tone,
 } from './story';
 
@@ -87,9 +94,11 @@ function loadGame(): GameState | null {
     if (typeof parsed.endingId === 'string' && parsed.endingId in ENDINGS) {
       state.endingId = parsed.endingId as EndingId;
     }
-    const cp = parsed.checkpoint;
-    if (cp && typeof cp.sceneId === 'string' && cp.sceneId in SCENES) {
-      state.checkpoint = {
+    const parseSnapshot = (raw: unknown): Snapshot | undefined => {
+      if (!raw || typeof raw !== 'object') return undefined;
+      const cp = raw as Partial<Snapshot>;
+      if (typeof cp.sceneId !== 'string' || !(cp.sceneId in SCENES)) return undefined;
+      return {
         sceneId: cp.sceneId as SceneId,
         trust: typeof cp.trust === 'number' ? clamp(cp.trust) : base.trust,
         bond: typeof cp.bond === 'number' ? clamp(cp.bond) : base.bond,
@@ -100,7 +109,11 @@ function loadGame(): GameState | null {
           ? cp.flags.filter((flag): flag is string => typeof flag === 'string')
           : [],
       };
-    }
+    };
+    const cp = parseSnapshot(parsed.checkpoint);
+    if (cp) state.checkpoint = cp;
+    const hearingCp = parseSnapshot(parsed.hearingCheckpoint);
+    if (hearingCp) state.hearingCheckpoint = hearingCp;
     return state;
   } catch {
     return null;
@@ -582,6 +595,7 @@ function GameScreen({
   onNext,
   onOpenDossier,
   onReset,
+  onRetryHearing,
   onHistory,
 }: {
   state: GameState;
@@ -589,6 +603,7 @@ function GameScreen({
   onNext: () => void;
   onOpenDossier: () => void;
   onReset: () => void;
+  onRetryHearing: () => void;
   onHistory: () => void;
 }) {
   const scene = SCENES[state.sceneId];
@@ -723,6 +738,19 @@ function GameScreen({
                 </div>
               )
             )}
+
+            {scene.id === 'sidang_putusan' && state.hearingCheckpoint && (
+              <div className="retry-hearing">
+                <p>
+                  Ingin mencoba bukti lain? Kembali ke awal dua putaran bantahan dengan berkas dan
+                  statistik sebelum sidang.
+                </p>
+                <button type="button" className="btn btn-outline" onClick={onRetryHearing}>
+                  <RotateCcw size={17} />
+                  Ulangi Bantahan dari Awal
+                </button>
+              </div>
+            )}
           </article>
 
           <p className="fiction-note">
@@ -745,6 +773,7 @@ function EndingScreen({
   unlocked,
   onBack,
   onReset,
+  onRetryHearing,
   onHistory,
 }: {
   state: GameState;
@@ -752,6 +781,7 @@ function EndingScreen({
   unlocked: EndingId[];
   onBack: () => void;
   onReset: () => void;
+  onRetryHearing: () => void;
   onHistory: () => void;
 }) {
   const extra =
@@ -816,6 +846,12 @@ function EndingScreen({
               Kembali ke Persidangan
             </button>
           )}
+          {state.hearingCheckpoint && (
+            <button type="button" className="btn btn-outline" onClick={onRetryHearing}>
+              <RotateCcw size={17} />
+              Ulangi Bantahan
+            </button>
+          )}
           <button type="button" className="btn btn-outline" onClick={onReset}>
             <RotateCcw size={17} />
             Ulangi dari Awal
@@ -867,8 +903,8 @@ function EndingScreen({
           })}
         </div>
         <p className="collection-note">
-          Kembali ke persidangan untuk mencoba keputusan lain, atau ulangi dari awal untuk menemukan
-          bukti yang terlewat.
+          Kembali ke persidangan untuk mencoba keputusan lain, ulangi bantahan untuk mencoba bukti
+          lain, atau ulangi dari awal untuk menemukan bukti yang terlewat.
         </p>
       </section>
     </div>
@@ -985,20 +1021,40 @@ export default function App() {
     }
 
     pushNotices(items);
-    setState(nextState);
+    setState(carryHearingStart(state, rememberHearingStart(nextState)));
   };
 
   const handleNext = () => {
     if (!state) return;
     const scene = SCENES[state.sceneId];
     if (!scene.next) return;
-    setState({ ...state, sceneId: scene.next });
+    setState(rememberHearingStart({ ...state, sceneId: scene.next }));
   };
 
   const handleBackToHearing = () => {
     if (!state?.checkpoint) return;
     const cp = state.checkpoint;
-    setState({ ...cp });
+    const next: GameState = {
+      ...cp,
+      evidence: [...cp.evidence],
+      flags: [...cp.flags],
+    };
+    if (state.hearingCheckpoint) {
+      next.hearingCheckpoint = {
+        ...state.hearingCheckpoint,
+        evidence: [...state.hearingCheckpoint.evidence],
+        flags: [...state.hearingCheckpoint.flags],
+      };
+    }
+    setState(next);
+    setNotices([]);
+  };
+
+  const handleRetryHearing = () => {
+    if (!state) return;
+    const restarted = restoreHearingStart(state);
+    if (!restarted) return;
+    setState(restarted);
     setNotices([]);
   };
 
@@ -1018,6 +1074,7 @@ export default function App() {
           onNext={handleNext}
           onOpenDossier={() => setModal('dossier')}
           onReset={() => setModal('reset')}
+          onRetryHearing={handleRetryHearing}
           onHistory={() => setModal('history')}
         />
       )}
@@ -1029,6 +1086,7 @@ export default function App() {
           unlocked={unlocked}
           onBack={handleBackToHearing}
           onReset={handleReset}
+          onRetryHearing={handleRetryHearing}
           onHistory={() => setModal('history')}
         />
       )}
