@@ -1,0 +1,1260 @@
+export type Tone = 'nalar' | 'rasa' | 'nyali' | 'siasat';
+
+export type ResolveKind =
+  | 'expose'
+  | 'bargain'
+  | 'flee'
+  | 'accuse_suryalaga'
+  | 'sacrifice_sindunegara';
+
+export type EndingId = 'adil' | 'setengah' | 'kompromi' | 'dendam' | 'salah' | 'gagal';
+
+export type EvidenceId =
+  | 'surat_sandi'
+  | 'brankas_paksa'
+  | 'kunci_rangkap'
+  | 'kesaksian_joyo'
+  | 'reaksi_saksi'
+  | 'halaman_buku'
+  | 'tiket_gadai'
+  | 'surat_penarikan'
+  | 'slip_van_loenen'
+  | 'konsep_kontrak'
+  | 'surat_ayah'
+  | 'daftar_imogiri'
+  | 'buku_dana_gelap'
+  | 'peta_gudang';
+
+export type SceneId =
+  | 'surat'
+  | 'surat_baca'
+  | 'brankas_1'
+  | 'brankas_periksa'
+  | 'brankas_joyo'
+  | 'brankas_amati'
+  | 'brankas_dua'
+  | 'srimanganti'
+  | 'srimanganti_jawab'
+  | 'regol'
+  | 'bab2_intro'
+  | 'hub_selidik'
+  | 'kepatihan_1'
+  | 'kepatihan_2'
+  | 'loji_1'
+  | 'loji_2'
+  | 'tamansari_1'
+  | 'tamansari_2'
+  | 'bab3_1'
+  | 'bab3_2'
+  | 'bab3_3'
+  | 'sidang';
+
+export interface EvidenceDef {
+  id: EvidenceId;
+  title: string;
+  detail: string;
+  category: 'Dokumen' | 'Kesaksian' | 'Jejak';
+}
+
+export const EVIDENCE_ORDER: EvidenceId[] = [
+  'surat_sandi',
+  'brankas_paksa',
+  'kunci_rangkap',
+  'kesaksian_joyo',
+  'reaksi_saksi',
+  'halaman_buku',
+  'tiket_gadai',
+  'surat_penarikan',
+  'slip_van_loenen',
+  'konsep_kontrak',
+  'surat_ayah',
+  'daftar_imogiri',
+  'buku_dana_gelap',
+  'peta_gudang',
+];
+
+export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
+  surat_sandi: {
+    id: 'surat_sandi',
+    title: 'Surat Sandi Sinuhun',
+    detail:
+      'Perintah tertulis dengan cap pribadi. Menyebut angka f 125.000 dan pesan: Residen tidak boleh tahu.',
+    category: 'Dokumen',
+  },
+  brankas_paksa: {
+    id: 'brankas_paksa',
+    title: 'Brankas Tanpa Bekas Paksa',
+    detail:
+      'Tidak ada goresan congkel. Brankas terbuka dengan kunci dan kombinasi yang sah pada pukul 02.10.',
+    category: 'Jejak',
+  },
+  kunci_rangkap: {
+    id: 'kunci_rangkap',
+    title: 'Jejak Kunci Rangkap',
+    detail:
+      'Goresan halus di silinder kunci menunjukkan salinan kunci Patih pernah dipakai.',
+    category: 'Jejak',
+  },
+  kesaksian_joyo: {
+    id: 'kesaksian_joyo',
+    title: 'Kesaksian Mbah Joyo',
+    detail:
+      'Juru kunci diberi wedang jahe oleh pria bercincin batu hijau. Pria itu membawa surat bercap merah.',
+    category: 'Kesaksian',
+  },
+  reaksi_saksi: {
+    id: 'reaksi_saksi',
+    title: 'Reaksi Dua Saksi',
+    detail:
+      'Suryalaga menyebut jam brankas sebelum diberi tahu. Sindunegara menyembunyikan sobekan tiket gadai di kantong.',
+    category: 'Kesaksian',
+  },
+  halaman_buku: {
+    id: 'halaman_buku',
+    title: 'Halaman Buku Besar',
+    detail:
+      'Catatan f 125.000 sebagai pinjaman tanah kepada NV Handel Maatschappij, ditandatangani “W”.',
+    category: 'Dokumen',
+  },
+  tiket_gadai: {
+    id: 'tiket_gadai',
+    title: 'Tiket Gadai Kunci Patih',
+    detail:
+      'Sindunegara menggadaikan salinan kunci Patih pada 28 Januari untuk f 4.000. Van Loenen menjadi penjamin.',
+    category: 'Dokumen',
+  },
+  surat_penarikan: {
+    id: 'surat_penarikan',
+    title: 'Surat Penarikan 2 Februari',
+    detail:
+      'Perintah penarikan f 125.000 bercap Wirakusuma dan bertanda tangan Sindunegara sebagai saksi.',
+    category: 'Dokumen',
+  },
+  slip_van_loenen: {
+    id: 'slip_van_loenen',
+    title: 'Kebocoran di Loji Kebon',
+    detail:
+      'Van Loenen menyebut jumlah uang yang hilang sebelum pengumuman resmi. Ia sudah tahu sebelum kau masuk.',
+    category: 'Kesaksian',
+  },
+  konsep_kontrak: {
+    id: 'konsep_kontrak',
+    title: 'Konsep Kontrak Pengawas',
+    detail:
+      'Salinan karbon rencana Belanda: pengawas keuangan untuk Kas Kesultanan bila kas defisit.',
+    category: 'Dokumen',
+  },
+  surat_ayah: {
+    id: 'surat_ayah',
+    title: 'Surat Wirakusuma',
+    detail:
+      '“Ampuni aku. Uang itu bukan untuk diriku.” Surat itu meminta Ayu menyerahkannya kepada Van Loenen, bukan kepadamu.',
+    category: 'Dokumen',
+  },
+  daftar_imogiri: {
+    id: 'daftar_imogiri',
+    title: 'Daftar 127 Nama',
+    detail:
+      'Daftar keluarga Imogiri dan jumlah uang: seluruhnya f 75.000, dengan catatan “tanah dirampas 1879”.',
+    category: 'Dokumen',
+  },
+  buku_dana_gelap: {
+    id: 'buku_dana_gelap',
+    title: 'Buku Dana Gelap Loji',
+    detail:
+      'Catatan setoran tahunan dari sindikat gula ke kantor Residen. Disimpan Wirakusuma selama dua puluh tahun.',
+    category: 'Dokumen',
+  },
+  peta_gudang: {
+    id: 'peta_gudang',
+    title: 'Peta Gudang Beras',
+    detail:
+      'Alamat gudang di belakang Toko Sumber Rejeki, Beringharjo. Di sana f 50.000 masih tersimpan.',
+    category: 'Dokumen',
+  },
+};
+
+export interface Effects {
+  trust?: number;
+  bond?: number;
+  addEvidence?: EvidenceId[];
+  flags?: string[];
+}
+
+export interface Requirement {
+  evidence?: EvidenceId[];
+  flags?: string[];
+  anyFlags?: string[];
+  notFlags?: string[];
+  minEvidence?: number;
+  minTrust?: number;
+  minBond?: number;
+}
+
+export interface Condition {
+  minBond?: number;
+  maxBond?: number;
+  flags?: string[];
+  anyFlags?: string[];
+  evidence?: EvidenceId[];
+  notFlags?: string[];
+}
+
+export interface Choice {
+  text: string;
+  hint?: string;
+  tone: Tone;
+  next?: SceneId;
+  effects?: Effects;
+  requires?: Requirement;
+  lockText?: string;
+  hideWhenFlag?: string;
+  resolve?: ResolveKind;
+}
+
+export interface Branch {
+  when: Condition;
+  paragraphs: string[];
+}
+
+export interface Scene {
+  id: SceneId;
+  chapter: 1 | 2 | 3 | 4;
+  title: string;
+  location: string;
+  date: string;
+  paragraphs: string[];
+  branches?: Branch[];
+  choices?: Choice[];
+  next?: SceneId;
+  nextLabel?: string;
+  isFinal?: boolean;
+}
+
+export interface ChapterDef {
+  n: 1 | 2 | 3 | 4;
+  roman: string;
+  title: string;
+}
+
+export const CHAPTERS: ChapterDef[] = [
+  { n: 1, roman: 'I', title: 'Surat Sebelum Fajar' },
+  { n: 2, roman: 'II', title: 'Tiga Bayangan' },
+  { n: 3, roman: 'III', title: 'Malam Pengakuan' },
+  { n: 4, roman: 'IV', title: 'Sidang di Srimanganti' },
+];
+
+export interface EndingVariant {
+  when: Condition;
+  paragraphs: string[];
+}
+
+export interface EndingDef {
+  id: EndingId;
+  roman: string;
+  title: string;
+  kicker: string;
+  summary: string;
+  paragraphs: string[];
+  variants?: EndingVariant[];
+  verdict: string;
+}
+
+export interface Snapshot {
+  sceneId: SceneId;
+  trust: number;
+  bond: number;
+  evidence: EvidenceId[];
+  flags: string[];
+}
+
+export interface GameState extends Snapshot {
+  endingId?: EndingId;
+  checkpoint?: Snapshot;
+}
+
+export interface SaveData {
+  state: GameState;
+  unlocked: EndingId[];
+}
+
+export function createInitialState(): GameState {
+  return {
+    sceneId: 'surat',
+    trust: 50,
+    bond: 30,
+    evidence: [],
+    flags: [],
+  };
+}
+
+export function matchCondition(cond: Condition, state: GameState): boolean {
+  if (cond.minBond !== undefined && state.bond < cond.minBond) return false;
+  if (cond.maxBond !== undefined && state.bond > cond.maxBond) return false;
+  if (cond.flags && !cond.flags.every((f) => state.flags.includes(f))) return false;
+  if (cond.anyFlags && !cond.anyFlags.some((f) => state.flags.includes(f))) return false;
+  if (cond.notFlags && cond.notFlags.some((f) => state.flags.includes(f))) return false;
+  if (cond.evidence && !cond.evidence.every((e) => state.evidence.includes(e))) return false;
+  return true;
+}
+
+export function cleanSnapshot(state: GameState): Snapshot {
+  return {
+    sceneId: state.sceneId,
+    trust: state.trust,
+    bond: state.bond,
+    evidence: [...state.evidence],
+    flags: [...state.flags],
+  };
+}
+
+export const RESOLVE_OUTCOME: Record<ResolveKind, string> = {
+  expose: 'Menyatakan seluruh kebenaran di depan Sinuhun.',
+  bargain: 'Menutup kasus lewat kesepakatan dengan Van Loenen.',
+  flee: 'Membantu Wirakusuma lolos dan mengirim bukti ke surat kabar.',
+  accuse_suryalaga: 'Menuding Kanjeng Pangeran Suryalaga sebagai dalang.',
+  sacrifice_sindunegara: 'Menyerahkan Sindunegara dan melindungi nama Wirakusuma.',
+};
+
+export function resolveEnding(
+  state: GameState,
+  kind: ResolveKind,
+): { endingId: EndingId; extraFlags: string[] } {
+  const has = (id: EvidenceId) => state.evidence.includes(id);
+  const count = state.evidence.length;
+
+  switch (kind) {
+    case 'expose': {
+      const strong =
+        has('buku_dana_gelap') &&
+        has('daftar_imogiri') &&
+        count >= 8 &&
+        state.flags.includes('uang_50_diselamatkan') &&
+        state.trust >= 25;
+      if (strong) return { endingId: 'adil', extraFlags: [] };
+      if (count >= 6 && state.trust >= 25) return { endingId: 'setengah', extraFlags: [] };
+      return { endingId: 'gagal', extraFlags: [] };
+    }
+    case 'bargain': {
+      if (count >= 5 && state.trust >= 25) return { endingId: 'kompromi', extraFlags: [] };
+      return { endingId: 'gagal', extraFlags: [] };
+    }
+    case 'flee':
+      return { endingId: 'dendam', extraFlags: [] };
+    case 'accuse_suryalaga':
+      return { endingId: 'salah', extraFlags: ['target_suryalaga'] };
+    case 'sacrifice_sindunegara':
+      return { endingId: 'salah', extraFlags: ['target_sindunegara'] };
+  }
+}
+
+export const ENDING_ORDER: EndingId[] = [
+  'adil',
+  'setengah',
+  'kompromi',
+  'dendam',
+  'salah',
+  'gagal',
+];
+
+export const ENDINGS: Record<EndingId, EndingDef> = {
+  adil: {
+    id: 'adil',
+    roman: 'I',
+    title: 'Nama yang Ditebus',
+    kicker: 'Akhir I · Kebenaran penuh',
+    summary:
+      'Kau membacakan semuanya: brankas, kunci, daftar nama, dan buku dana gelap. Kraton bergetar, tetapi tidak runtuh.',
+    paragraphs: [
+      'Kau meletakkan buku dana gelap di atas meja, lalu membacakan daftar 127 nama. Suaramu tenang, tetapi setiap nama terdengar seperti batu yang jatuh ke air. Sindunegara menutup wajahnya. Van Loenen berhenti tersenyum ketika kau menyebut angka setoran tahunan dari sindikat gula ke kantor Residen.',
+      '“Uang itu tidak hilang,” katamu. “Tujuh puluh lima ribu gulden sudah kembali kepada orang-orang yang tanahnya diambil untuk pabrik gula. Lima puluh ribu masih di gudang Beringharjo, dan sudah diamankan atas perintah Sinuhun. Yang hilang sejak dua puluh tahun lalu bukan uang, melainkan keadilan.”',
+      'Wirakusuma mengaku. Ia tidak membela diri. Ia hanya meminta agar pengadilan Kraton, bukan Belanda, yang memutuskan nasibnya. Sinuhun mengabulkannya. Van Loenen pulang dengan map yang tidak sempat dibuka. Sebulan kemudian ia dipindahkan ke Batavia, dan rancangan kontrak pengawas keuangan itu hilang dari meja Residen.',
+      'Karena uang yang kau amankan, kas tidak defisit. Sinuhun membatalkan utang tanah Imogiri, mengesahkan pemberian kepada 127 keluarga, dan membentuk panitia kecil untuk memeriksa dana gelap Loji Kebon. Suryalaga ditunjuk memimpinnya. Ia menerima dengan wajah batu, lalu bekerja seolah-olah inilah takhta yang selama ini ia cari.',
+      'Wirakusuma dijatuhi hukuman delapan tahun pengasingan di Sumatera. Ayu menolak meminta pengampunan. “Ia berhak membayar,” katanya. “Tetapi ia tetap ayahku.”',
+    ],
+    variants: [
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Setiap bulan, kau menemani Ayu mengirim surat ke Sumatera. Dua tahun kemudian, Sinuhun mengangkatmu menjadi wedana di Kepatihan, dan Ayu membuka sekolah tulis di bekas rumah ayahnya. Pada malam-malam panjang, kalian duduk di serambi, membaca kembali buku kas yang sudah bersih, dan tidak lagi berbicara tentang apa yang hilang.',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu pergi ke Batavia untuk belajar pembukuan, jauh dari Kepatihan dan dari wajahmu. Ia menulis kepadamu sebulan sekali, surat-surat pendek tanpa tanda tanya. Kau membalas setiap surat. Suatu hari nanti, mungkin kalian bertemu lagi sebagai orang-orang yang sudah selesai menebus masa lalu. Malam ini, kau hanya bisa bersyukur karena kebenaran tidak lagi memilih siapa yang harus dikorbankan.',
+        ],
+      },
+    ],
+    verdict:
+      'Kraton selamat. Loji Kebon mundur. Hukuman dijatuhkan dengan nama yang benar, dan kas kembali kepada yang berhak.',
+  },
+  setengah: {
+    id: 'setengah',
+    roman: 'II',
+    title: 'Mahkota di Atas Kebenaran',
+    kicker: 'Akhir II · Kebenaran yang setengah',
+    summary:
+      'Wirakusuma jatuh. Tetapi sebagian kebenaran tetap tinggal di balik tembok Loji Kebon.',
+    paragraphs: [
+      'Kau membacakan apa yang kau punya. Wirakusuma tidak menyangkal. Ia menceritakan brankas, kunci salinan, dan keluarga-keluarga di Imogiri. Ruang sidang gemetar oleh bisik-bisik. Sinuhun mendengarkan tanpa mengubah raut wajah.',
+      'Namun ketika kau mencoba menyeret Loji Kebon, Van Loenen bangkit dan menuntut bukti yang lebih kuat. Apa yang kau bawa cukup untuk menjatuhkan seorang bendahara, bukan untuk membongkar kantor Residen. Dan uang yang belum kembali membuat ceritamu terdengar seperti pembenaran atas pencurian.',
+      'Wirakusuma dijatuhi hukuman delapan tahun. Kas Kesultanan tetap defisit. Dengan berat hati, Sinuhun menerima pinjaman darurat dari pemerintah kolonial, dan untuk pertama kalinya seorang pengawas Belanda duduk di Kepatihan dengan meja sendiri.',
+      'Kau mendapat pangkat karena dianggap menyelamatkan Kraton dari skandal yang lebih besar. Surat pengangkatanmu ditandatangani Sinuhun, tetapi kau tahu beliau menandatanganinya sambil melihat ke jendela.',
+    ],
+    variants: [
+      {
+        when: { evidence: ['buku_dana_gelap'] },
+        paragraphs: [
+          'Buku dana gelap sempat kau bacakan. Van Loenen menyebutnya “catatan pribadi yang tidak terverifikasi”. Karena uang di gudang tidak sempat kau amankan, catatan itu tidak pernah menjadi barang bukti resmi. Buku itu dikembalikan kepadamu dalam amplop tertutup.',
+        ],
+      },
+      {
+        when: { evidence: ['daftar_imogiri'] },
+        paragraphs: [
+          'Daftar 127 nama sempat dibacakan. Namun tanpa buku setoran Loji, daftar itu hanya dianggap sebagai catatan pemberian uang yang tidak sah. Keluarga-keluarga di Imogiri tetap menerima uangnya, lalu harus menghadapi pemeriksaan sebagai penerima barang curian.',
+        ],
+      },
+      {
+        when: { flags: ['ayu_bersaksi'] },
+        paragraphs: [
+          'Ayu bersaksi dengan suara jelas. Ia memegang daftar nama, lalu membacanya satu per satu. Setelah selesai, ia menatapmu sejenak, dan kau melihat sesuatu di matanya yang bukan lagi kepercayaan, melainkan penilaian.',
+        ],
+      },
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Ayu tidak pergi. Ia tinggal di Yogyakarta dan mengajar di sekolah putri, tetapi ia tidak lagi menunggumu di bawah beringin. “Kau melakukan apa yang bisa kau lakukan,” katanya suatu hari. “Aku hanya berharap kau sempat melakukan lebih banyak.”',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu berangkat ke Batavia sebelum musim hujan. Ia meninggalkan sepucuk surat di meja Kepatihan: “Terima kasih sudah menjaga ayahku dari sesuatu yang lebih buruk. Aku tidak bisa tinggal di kota yang membuatku terus mengingat malam itu.”',
+        ],
+      },
+    ],
+    verdict:
+      'Wirakusuma membayar. Loji Kebon tetap duduk di Kepatihan. Kau naik pangkat, tetapi tidak semua kemenangan terasa seperti kemenangan.',
+  },
+  kompromi: {
+    id: 'kompromi',
+    roman: 'III',
+    title: 'Diam yang Berharga',
+    kicker: 'Akhir III · Perjanjian berdarah dingin',
+    summary:
+      'Kau menukar kebenaran dengan masa depan. Kraton selamat, tetapi ada harga yang harus kau bayar sendirian.',
+    paragraphs: [
+      'Kau meminta waktu sebentar. Van Loenen menerimamu di serambi, jauh dari telinga Sinuhun. Kau menyebut gudang beras di Beringharjo. Kau menyebut buku dana gelap. Lalu kau menawarkan sesuatu yang tidak pernah diajarkan di sekolah Srimanganti: sebuah kesepakatan.',
+      'Lima puluh ribu gulden kembali ke kas atas nama “penemuan kembali oleh kantor Residen”. Van Loenen mendapat pujian di Batavia. Rancangan pengawas keuangan ditarik. Wirakusuma “mengundurkan diri karena alasan kesehatan” dan pergi ke rumah keluarganya di Imogiri tanpa pernah diadili. Tujuh puluh lima ribu gulden yang sudah dibagikan tidak pernah disebut lagi.',
+      'Sinuhun mengangkatmu menjadi carik kepala, menggantikan Wirakusuma. Mejamu sekarang dekat jendela, dengan kursi yang lebih baik dan gaji yang cukup untuk membeli rumah. Setiap pagi kau melewati Gedhong Kuning, dan setiap pagi kau mempercepat langkah.',
+      'Ayu tidak pernah bertanya mengapa ayahnya bebas. Ia hanya menatapmu lebih lama dari biasanya ketika kau datang berkunjung. Suatu sore, ia meletakkan surat pengunduran diri ayahnya di depanmu. “Aku tidak tahu apa yang kau janjikan kepada Van Loenen,” katanya. “Tetapi aku tahu ayah tidak akan pernah menulis surat ini.”',
+      'Ia pergi sebelum kau sempat menjelaskan. Mungkin memang tidak ada penjelasan yang cukup.',
+    ],
+    variants: [
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Beberapa bulan kemudian, kau menerima surat tanpa pengirim. Di dalamnya hanya selembar kertas dengan tulisan tangan Ayu: “Aku harap kau tidur nyenyak.” Kau melipatnya dan menyimpannya di laci meja, tempat yang sama sekali tidak aman.',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Kau tidak pernah tahu apakah Ayu pergi ke Batavia atau ke rumah saudaranya di Magelang. Yang kau tahu, setiap kali hujan turun deras, kau teringat malam ketika kau memilih diam dan merasa seolah-olah kau satu-satunya orang yang masih berdiri di ruang itu.',
+        ],
+      },
+    ],
+    verdict:
+      'Kas selamat. Kraton aman. Ayu pergi. Kau duduk di kursi yang lebih baik, di ruang yang terasa semakin sempit.',
+  },
+  dendam: {
+    id: 'dendam',
+    roman: 'IV',
+    title: 'Dendam yang Diwariskan',
+    kicker: 'Akhir IV · Api yang tak terkendali',
+    summary:
+      'Kau membantu seorang ayah yang terluka membakar masa lalunya. Api itu menyala terang, lalu membakar siapa saja yang berdiri terlalu dekat.',
+    paragraphs: [
+      'Kau tidak langsung maju. Kau meminta izin berbicara dengan saksi, lalu kembali ke belakang bangsal. Kemat sudah menunggu. Dalam hitungan menit, Wirakusuma keluar lewat pintu belakang Kepatihan dengan buku dana gelap di balik bajunya. Daftar 127 nama kau titipkan kepada Rara Warni untuk dikirim ke redaksi Pewarta di Semarang.',
+      'Dua minggu kemudian, surat kabar itu memuat daftar setoran dana gelap dan nama-nama keluarga Imogiri. Pembaca di Batavia marah. Pembaca di Yogyakarta terkejut. Pemerintah kolonial membantah, lalu membentuk komisi yang tidak pernah selesai bekerja. Rancangan pengawas keuangan ditarik, tetapi bukan karena kau—lebih karena Belanda takut skandal itu sampai ke Eropa.',
+      'Di dalam Kraton, badai tidak berhenti. Sinuhun memecatmu karena meloloskan tersangka. Suryalaga memanfaatkan kekacauan itu untuk menuntut hak istimewa bagi tanah-tanah rakyat, lalu menjadikan dirinya pusat perhatian. Van Loenen dipindahkan. Wirakusuma menulis surat dari Semarang, tetapi tidak pernah kembali. Ayu tidak lagi berbicara kepada siapa pun tentang malam itu.',
+    ],
+    variants: [
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Ayu menunggumu di stasiun Tugu dengan dua koper dan wajah yang sulit kau baca. “Aku tidak memaafkan ayahku,” katanya. “Tetapi aku tidak bisa membiarkanmu pergi sendirian.” Kalian menumpang kereta malam ke Solo. Di luar jendela, sawah-sawah basah oleh hujan, dan untuk pertama kalinya sejak prolog, kau merasa tidak sedang melarikan diri.',
+          'Kau menjadi juru tulis di sebuah surat kabar di Solo. Kau menulis tentang tanah, gula, dan orang-orang kecil yang selalu kalah dalam buku kas. Kadang-kadang, ketika malam sudah larut, kau masih memikirkan brankas di Gedhong Kuning. Apakah keadilan harus selalu lewat pintu belakang?',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu tinggal di Yogyakarta bersama kerabat ibunya. Ia menolak menemuimu sebelum kau berangkat. Di stasiun Tugu, hanya Kemat yang mengantar. “Orang tua itu menang,” katanya pelan. “Tetapi kau juga tidak kalah. Kau hanya kehilangan rumah.”',
+          'Kau menjadi juru tulis di sebuah surat kabar di Solo. Kau menulis tentang tanah, gula, dan orang-orang kecil yang selalu kalah dalam buku kas. Kadang-kadang, ketika malam sudah larut, kau masih memikirkan brankas di Gedhong Kuning. Apakah keadilan harus selalu lewat pintu belakang?',
+        ],
+      },
+    ],
+    verdict:
+      'Skandal terbongkar. Kraton goyah. Kau kehilangan tempatmu, dan tidak semua orang yang kau selamatkan berterima kasih.',
+  },
+  salah: {
+    id: 'salah',
+    roman: 'V',
+    title: 'Bara di Kepatihan',
+    kicker: 'Akhir V · Nama yang salah',
+    summary:
+      'Kau menunjuk orang yang salah. Van Loenen menerima hadiah itu dengan senang hati.',
+    paragraphs: [
+      'Kau menyebut satu nama. Di ruang sidang, semua kepala menoleh ke arah yang kau tunjuk. Van Loenen tidak membantah. Ia hanya tersenyum kecil, lalu membuka map kulitnya dan menambahkan satu lembar yang belum pernah kau lihat.',
+      'Dalam waktu satu jam, kasus itu berubah menjadi perkara lain. Nama yang kau sebut dianggap dalang pencurian. Sidang ditunda. Marsose mengawal tersangka keluar dari Srimanganti, dan Sinuhun tidak bisa berbuat apa-apa karena bukti yang kau bawa justru memperkuat cerita Van Loenen.',
+      'Sebulan kemudian, pengawas keuangan Belanda resmi duduk di Kepatihan. Wirakusuma tidak pernah ditemukan. Tujuh puluh lima ribu gulden di Imogiri menjadi utang yang harus dibayar rakyat kembali kepada tuan tanah. Ayu menatapmu dari seberang jalan suatu pagi, lalu berjalan tanpa menyapa. Kau ingin menjelaskan, tetapi kau sendiri tidak yakin apa yang bisa kau jelaskan.',
+      'Kariermu di Kepatihan berakhir tidak lama kemudian. Bukan karena kau dipecat, tetapi karena tidak ada lagi pekerjaan yang bisa kau lakukan dengan jujur. Kau pindah ke kota lain, mengajar menulis kepada anak-anak pasar. Setiap kali ada murid yang bertanya bagaimana cara menemukan kebenaran, kau terdiam cukup lama.',
+    ],
+    variants: [
+      {
+        when: { flags: ['target_suryalaga'] },
+        paragraphs: [
+          'Suryalaga diasingkan ke Ambon tanpa pernah diadili di Kraton. Konon, sebelum berangkat, ia berkata kepada pengawalnya: “Aku memang ingin menjadi raja. Tetapi aku tidak pernah berencana mencuri dari perempuan yang aku cintai.” Ayu tidak pernah tahu apakah itu benar. Kau juga tidak.',
+        ],
+      },
+      {
+        when: { flags: ['target_sindunegara'] },
+        paragraphs: [
+          'Sindunegara menandatangani pengakuan yang menyebut Suryalaga sebagai dalang. Ia dijatuhi hukuman lima belas tahun. Di ruang sidang, ia hanya menatapmu sekali, dengan tatapan orang yang sudah pasrah sejak lama. Kau tahu ia bukan pelaku utama. Kau tahu kau menukar keadilan dengan keamanan Ayu. Tetapi Ayu tetap tidak mau melihatmu.',
+        ],
+      },
+    ],
+    verdict:
+      'Kebenaran kalah oleh nama yang salah. Loji Kebon menguat. Kau hidup dengan akibatnya.',
+  },
+  gagal: {
+    id: 'gagal',
+    roman: 'VI',
+    title: 'Kas yang Runtuh',
+    kicker: 'Akhir VI · Kebenaran tanpa bukti',
+    summary:
+      'Kau berdiri di depan Sultan dengan tangan kosong. Van Loenen sudah menyiapkan ceritanya.',
+    paragraphs: [
+      'Kau mulai berbicara, tetapi kata-katamu jatuh satu per satu ke lantai tanpa bergema. Kau menyebut brankas, kunci, dan nama-nama. Van Loenen mendengarkan dengan sabar, lalu bertanya apakah kau membawa dokumen. Kau membuka berkasmu. Lembar-lembar itu terlalu sedikit, atau terlalu lemah, untuk menahan beban tuduhanmu.',
+      'Sinuhun menutup mata. Beliau tidak marah. Itu justru lebih buruk. “Cukup,” kata beliau pelan. “Terima kasih, Carik.”',
+      'Van Loenen mengambil alih. Dalam waktu seminggu, kas Kesultanan dinyatakan defisit dan berada di bawah pengawasan Belanda. Wirakusuma menghilang tanpa jejak. Sindunegara dipecat. Suryalaga menjadi juru bicara yang paling lantang mengecam campur tangan asing, dan orang-orang mendengarkannya.',
+      'Kau dikembalikan ke meja carik biasa, lalu perlahan-lahan tidak lagi dipanggil untuk pekerjaan apa pun. Ayu berhenti menunggumu di bawah beringin. Kau tidak menyalahkannya. Malam itu, kau gagal bukan karena tidak tahu siapa yang bersalah, tetapi karena kau tidak cukup sabar untuk membuktikannya.',
+    ],
+    verdict:
+      'Kas jatuh ke tangan Belanda. Pelaku sebenarnya lolos. Kau belajar bahwa kebenaran tanpa bukti hanya menjadi suara.',
+  },
+};
+
+export const SCENES: Record<SceneId, Scene> = {
+  surat: {
+    id: 'surat',
+    chapter: 1,
+    title: 'Surat dari Orang yang Tak Boleh Disebut',
+    location: 'Kepatihan — kamar carik',
+    date: 'Maret 1912 · pukul 04.10',
+    paragraphs: [
+      'Kau terbangun bukan karena suara, melainkan karena bau minyak kelapa yang masih menempel di udara. Seorang abdi dalem berdiri di ambang kamar, wajahnya tertutup kain batik dan hanya matanya yang bergerak. Di tangannya ada lilin dan sepucuk surat bersegel lilin merah.',
+      '“Dari Dalem,” katanya singkat. Ia meletakkan surat itu di meja, membungkuk, lalu pergi tanpa menunggu jawaban. Di luar, kota Ngayogyakarta masih gelap. Hanya ayam-ayam di Kandang Menjangan yang sudah ribut menyambut fajar yang belum tiba.',
+      'Kau Raden Mas Wira, carik di Kepatihan. Dua puluh enam tahun. Lulusan sekolah Srimanganti, tempat anak-anak priyayi belajar menulis, menghitung, dan diam. Kau mengenal segel di surat itu: cap pribadi Sri Sultan Hamengku Buwono VII. Tiga malam lagi Garebeg Mulud akan memenuhi alun-alun dengan gamelan dan orang-orang yang datang untuk melihat wajah raja. Malam ini, surat itu memanggilmu.',
+    ],
+    choices: [
+      {
+        text: 'Periksa segel dan angka pada surat sebelum berangkat.',
+        hint: 'Teliti dulu sebelum percaya.',
+        tone: 'nalar',
+        effects: { addEvidence: ['surat_sandi'] },
+        next: 'surat_baca',
+      },
+      {
+        text: 'Tanyai utusan itu siapa lagi yang tahu isi surat.',
+        hint: 'Dengarkan desas-desus di balik pintu.',
+        tone: 'rasa',
+        effects: { flags: ['tanya_kemat'] },
+        next: 'surat_baca',
+      },
+      {
+        text: 'Kenakan pakaianmu dan berangkat segera.',
+        hint: 'Waktu lebih berharga daripada kecurigaan.',
+        tone: 'nyali',
+        next: 'brankas_1',
+      },
+    ],
+  },
+
+  surat_baca: {
+    id: 'surat_baca',
+    chapter: 1,
+    title: 'Angka di Bawah Cap Merah',
+    location: 'Kepatihan — kamar carik',
+    date: 'Maret 1912 · pukul 04.20',
+    paragraphs: [
+      'Angka itu ditulis dengan tangan rapi: f 125.000. Seratus dua puluh lima ribu gulden. Cukup untuk memberi makan seluruh kawedanan selama musim paceklik, atau membangun tiga sekolah. Di bawahnya hanya satu baris: “Kas Cagar Pangan, Gedhong Kuning. Jangan sampai Residen tahu.”',
+      'Kau membaca ulang kalimat terakhir. Tidak ada kata perintah. Tidak ada cap jabatan. Hanya cap pribadi, angka, dan satu kalimat yang cukup untuk membuat seorang carik kehilangan pekerjaan—atau nyawanya.',
+    ],
+    next: 'brankas_1',
+    nextLabel: 'Lipat surat, ambil lampu, berangkat',
+  },
+
+  brankas_1: {
+    id: 'brankas_1',
+    chapter: 1,
+    title: 'Brankas yang Menganga',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 04.50',
+    paragraphs: [
+      'Gedhong Kuning masih dingin ketika kau tiba. Di tengah ruang, sebuah brankas baja berwarna zaitun menganga seperti mulut yang lupa cara menutup. Rak-rak di sekitarnya menyimpan buku kas, kotak segel, dan beberapa peti kayu yang tutupnya terlepas. Tidak ada uang di dalam.',
+      'Mbah Joyo, juru kunci yang sudah tiga puluh tahun menjaga pintu ini, duduk di lantai dengan tatapan kosong. Di dekat tangannya ada cangkir tanah liat yang masih berbau jahe. “Aku hanya minum,” bisiknya berulang-ulang. “Aku hanya minum, Mas.”',
+      'Di ambang pintu berdiri Kanjeng Raden Tumenggung Sindunegara, wakil Kanjeng Patih. Kemeja besorohnya basah oleh keringat meski pagi belum panas. Di belakangnya, santai seperti orang yang baru pulang dari pasar, Kanjeng Pangeran Harya Suryalaga tersenyum.',
+      '“Carik Kepatihan,” kata Suryalaga. “Sinuhun memilih orang yang tepat. Atau mungkin orang yang paling mudah disalahkan. Kita akan lihat nanti.”',
+    ],
+    choices: [
+      {
+        text: 'Periksa brankas dan lantai di sekitarnya.',
+        hint: 'Cari jejak yang tidak dilihat orang lain.',
+        tone: 'nalar',
+        next: 'brankas_periksa',
+      },
+      {
+        text: 'Tenangkan Mbah Joyo, lalu tanyai dia perlahan.',
+        hint: 'Kesaksian orang tua bisa lebih berharga dari sidik jari.',
+        tone: 'rasa',
+        next: 'brankas_joyo',
+      },
+      {
+        text: 'Amati reaksi Sindunegara dan Suryalaga.',
+        hint: 'Biarkan mereka merasa aman, lalu perhatikan gerak-geriknya.',
+        tone: 'nyali',
+        next: 'brankas_amati',
+      },
+    ],
+  },
+
+  brankas_periksa: {
+    id: 'brankas_periksa',
+    chapter: 1,
+    title: 'Tidak Ada yang Dijebol',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 05.05',
+    paragraphs: [
+      'Kau berlutut di depan brankas. Tidak ada bekas congkel pada pintu baja. Engsel utuh, tuas dalam tidak bengkok. Jam kecil di balik penutup kuningan berhenti di angka dua lewat sepuluh. Brankas ini dibuka oleh orang yang tahu kuncinya, bukan oleh pencuri yang nekat.',
+      'Lalu kau melihatnya: goresan halus di sekitar lubang kunci, seperti bekas kunci yang terlalu sering diputar. Di lantai, butiran lilin merah muda menempel pada ubin. Hanya dua orang yang memegang kunci brankas ini—Kanjeng Patih dan bendahara, Raden Tumenggung Wirakusuma. Dan kau baru saja menemukan jejak kunci ketiga.',
+    ],
+    choices: [
+      {
+        text: 'Berdiri dan hadapi kedua pria di ambang pintu.',
+        tone: 'nalar',
+        effects: { addEvidence: ['brankas_paksa', 'kunci_rangkap'], trust: 2 },
+        next: 'brankas_dua',
+      },
+    ],
+  },
+
+  brankas_joyo: {
+    id: 'brankas_joyo',
+    chapter: 1,
+    title: 'Cincin Batu Hijau',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 05.05',
+    paragraphs: [
+      'Kau menyingkirkan cangkir itu dan duduk di samping Mbah Joyo. Suaramu direndahkan. Kau menyebut namanya, bukan pangkatmu. Perlahan, mata tua itu menemukan kembali sesuatu yang hilang.',
+      '“Aku tidak membukanya,” katanya. “Ada orang datang membawa surat bercap merah. Katanya perintah Kanjeng Patih. Ia menyuruhku minum dulu, supaya badanku hangat. Aku menurut. Setelah itu... lampu-lampu berpindah tempat.”',
+      'Joyo menggigil. “Pria itu masih muda. Tangannya halus. Ada cincin batu hijau di jarinya. Aku ingat, karena batu itu berkilat seperti mata katak.”',
+    ],
+    choices: [
+      {
+        text: 'Berdiri dan hadapi kedua pria di ambang pintu.',
+        tone: 'rasa',
+        effects: { addEvidence: ['kesaksian_joyo'], trust: 3, flags: ['joyo_tenang'] },
+        next: 'brankas_dua',
+      },
+    ],
+  },
+
+  brankas_amati: {
+    id: 'brankas_amati',
+    chapter: 1,
+    title: 'Dua Orang yang Tahu Terlalu Banyak',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 05.05',
+    paragraphs: [
+      'Kau tidak bergerak. Kau membiarkan kedua pria itu merasa nyaman, lalu memperhatikan hal-hal kecil yang biasanya mereka lupakan.',
+      'Suryalaga melirik jam di balik pintu brankas, lalu bertanya, “Jam berapa brankas dibuka?” Padahal belum ada yang menyebut jam. Sindunegara menekan kantong kiri jasnya berulang kali. Saat ia menarik tangan, sepotong kertas kecil terselip di ujung kantong—sobekan tiket dengan tulisan “gadai”.',
+      'Kau tidak tahu mana yang lebih berbahaya: pangeran yang tahu terlalu banyak, atau pejabat yang menyembunyikan sesuatu di kantongnya.',
+    ],
+    choices: [
+      {
+        text: 'Berdiri dan hadapi kedua pria di ambang pintu.',
+        tone: 'nyali',
+        effects: { addEvidence: ['reaksi_saksi'], trust: 1 },
+        next: 'brankas_dua',
+      },
+    ],
+  },
+
+  brankas_dua: {
+    id: 'brankas_dua',
+    chapter: 1,
+    title: 'Tuduhan Pertama',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 05.20',
+    paragraphs: [
+      '“Ini pekerjaan orang dalam,” kata Sindunegara, suaranya terlalu keras untuk ruangan sesunyi ini. “Hanya Kanjeng Patih dan bendahara Wirakusuma yang punya kunci. Aku hanya diberi surat kuasa. Jangan-jangan si tua Joyo ikut serta.”',
+      'Mbah Joyo terkejut dan hendak berdiri. Kau mengangkat tangan, menenangkannya.',
+      '“Jangan buru-buru menunjuk orang tua, Kang,” kata Suryalaga. “Di kota ini, orang paling jujur biasanya yang pertama digantung. Bukankah begitu, Sindunegara?”',
+      'Wakil patih itu memucat. Di luar, lonceng Kepatihan berdentang lima kali. Kau sadar, apa pun yang terjadi, kabar ini tidak akan bisa disembunyikan lama. Kau harus melihat Sinuhun sebelum orang lain menemukannya.',
+    ],
+    next: 'srimanganti',
+    nextLabel: 'Menghadap Sinuhun di Bangsal Srimanganti',
+  },
+
+  srimanganti: {
+    id: 'srimanganti',
+    chapter: 1,
+    title: 'Tujuh Hari Sebelum Garebeg',
+    location: 'Kraton — Bangsal Srimanganti',
+    date: 'Maret 1912 · pukul 07.15',
+    paragraphs: [
+      'Sri Sultan Hamengku Buwono VII duduk di kursi rendah di beranda Bangsal Srimanganti, dengan kandang perkutut di sampingnya. Usianya tujuh puluh tiga, punggungnya mulai membungkuk, tetapi matanya tetap tajam seperti mata orang yang biasa menilai harga tanah.',
+      'Kau menghaturkan sembah, lalu meletakkan surat bersegel itu di meja. Beliau tidak membukanya. Beliau hanya mendengarkan laporanmu sampai selesai, tanpa menyela.',
+      '“Uang itu untuk cadangan pangan,” kata beliau akhirnya. “Dan untuk membayar utang tanah kepada keluarga-keluarga di Imogiri. Jika Residen mendengar kas kami kosong, ia akan mengirim pengawas. Setelah itu, bukan lagi aku yang memutuskan harga tebu di tanah ini.” Beliau menoleh. “Tujuh hari, Wira. Sebelum Garebeg. Jangan bawa perkara ini ke Loji Kebon.”',
+      'Dari balik lengan bajunya, beliau menyerahkan sebuah cap perak kecil. “Ini membuka pintu yang dikunci orang lain. Jangan sampai jatuh ke tangan yang salah. Sekarang, tanyalah satu hal sebelum kau pergi.”',
+    ],
+    choices: [
+      {
+        text: 'Tanyakan tentang Kanjeng Pangeran Suryalaga.',
+        hint: 'Pahami adik raja yang tersenyum terlalu tenang.',
+        tone: 'nalar',
+        effects: { flags: ['cap_dalem', 'tahu_suryalaga'], trust: 2 },
+        next: 'srimanganti_jawab',
+      },
+      {
+        text: 'Tanyakan tentang Raden Ayu Wulandari dan buku kas Kepatihan.',
+        hint: 'Ia menunggu di luar, dan mungkin tahu lebih banyak darimu.',
+        tone: 'rasa',
+        effects: { flags: ['cap_dalem', 'tahu_ayu'], trust: 2, bond: 3 },
+        next: 'srimanganti_jawab',
+      },
+      {
+        text: 'Tanyakan tentang ayahmu dan utang budi Sinuhun kepadanya.',
+        hint: 'Ada masa lalu yang belum selesai antara keluargamu dan takhta.',
+        tone: 'siasat',
+        effects: { flags: ['cap_dalem', 'tahu_ayah'], trust: 2 },
+        next: 'srimanganti_jawab',
+      },
+    ],
+  },
+
+  srimanganti_jawab: {
+    id: 'srimanganti_jawab',
+    chapter: 1,
+    title: 'Jawaban Seorang Raja',
+    location: 'Kraton — Bangsal Srimanganti',
+    date: 'Maret 1912 · pukul 07.30',
+    paragraphs: [
+      'Beliau tersenyum tipis, lalu menjawab dengan suara pelan. Jawaban itu kau simpan seperti orang menyimpan kunci di balik sabuk. Cap perak itu hangat di telapak tanganmu.',
+    ],
+    branches: [
+      {
+        when: { flags: ['tahu_suryalaga'] },
+        paragraphs: [
+          '“Adikku pintar. Terlalu pintar untuk sekadar menjadi pangeran. Ia pernah berkata, tanah Jawa tidak akan merdeka dengan menunggu Belanda pergi. Aku bertanya, dengan apa? Ia menjawab, dengan uang. Aku belum tahu uang siapa yang ia maksud.”',
+        ],
+      },
+      {
+        when: { flags: ['tahu_ayu'] },
+        paragraphs: [
+          '“Ayu? Ia menulis lebih rapi daripada banyak priyayi di Kepatihan. Ayahnya, Wirakusuma, orang yang kusegani karena kesabarannya. Tetapi kesabaran bisa menjadi racun jika disimpan terlalu lama. Jangan biarkan ia sendirian malam ini.”',
+        ],
+      },
+      {
+        when: { flags: ['tahu_ayah'] },
+        paragraphs: [
+          '“Ayahmu dulu carik yang berani. Ia menemukan kecurangan di pabrik gula, lalu melaporkannya kepadaku. Aku tidak bisa melindunginya sepenuhnya. Kontrak politik membuat tanganku terikat. Itulah utang yang tidak pernah bisa kubayar.”',
+        ],
+      },
+    ],
+    next: 'regol',
+    nextLabel: 'Pergi ke regol utara',
+  },
+
+  regol: {
+    id: 'regol',
+    chapter: 1,
+    title: 'Perempuan di Bawah Beringin',
+    location: 'Kraton — regol utara',
+    date: 'Maret 1912 · pukul 07.45',
+    paragraphs: [
+      'Raden Ayu Wulandari berdiri di bawah beringin, memeluk sebuah buku besar setebal bantal. Usianya dua puluh empat. Dulu, di halaman sekolah Srimanganti, ia mengajarimu menulis aksara Jawa yang rapi, dan kau membalas dengan mengajarinya cara memanjat pohon sawo. Sekarang ia memakai kain biru tua, rambutnya disanggul sederhana, dan ada lingkaran hitam di bawah matanya.',
+      '“Kau Raden Mas Wira,” katanya, tanpa senyum. “Sinuhun memanggilmu. Berarti beliau sudah tahu.” Ia membuka buku besar itu. Di antara halaman-halaman yang rapi, satu lembar sobek. Salinan halaman itu ia sembunyikan di balik kainnya.',
+      '“Kemarin ayah tidak pulang. Ia meninggalkan ini di meja kerjaku. Katanya, kalau terjadi sesuatu, aku harus memberikannya kepada orang yang paling tidak berkepentingan.” Ia menatapmu. “Aku tidak tahu apakah itu kau.”',
+    ],
+    choices: [
+      {
+        text: 'Minta salinan halaman itu. Bukti harus aman di tanganmu.',
+        hint: 'Dapatkan dokumen; ia mungkin menganggapmu hanya peduli pada perkara.',
+        tone: 'nalar',
+        effects: { addEvidence: ['halaman_buku'], bond: 2, flags: ['ayu_memberi_buku'] },
+        next: 'bab2_intro',
+      },
+      {
+        text: 'Genggam tangannya. “Aku tidak akan membiarkanmu menghadapi ini sendiri.”',
+        hint: 'Kuatkan ikatan dengannya. Halaman itu tetap di tangannya, untuk sekarang.',
+        tone: 'rasa',
+        effects: { bond: 10, flags: ['ayu_percaya'] },
+        next: 'bab2_intro',
+      },
+      {
+        text: 'Tanya langsung: “Apakah ayahmu yang mengambil uang itu?”',
+        hint: 'Benturan langsung. Ia akan memberimu salinan, tetapi hatinya terluka.',
+        tone: 'nyali',
+        effects: { addEvidence: ['halaman_buku'], bond: -8, flags: ['ayu_tersinggung'] },
+        next: 'bab2_intro',
+      },
+    ],
+  },
+
+  bab2_intro: {
+    id: 'bab2_intro',
+    chapter: 2,
+    title: 'Tiga Lingkaran di Atas Kertas',
+    location: 'Kepatihan — meja carik',
+    date: 'Maret 1912 · selepas asar',
+    paragraphs: [
+      'Kau kembali ke meja di Kepatihan ketika matahari mulai turun. Di atas meja ada tiga berkas yang belum selesai, setumpuk surat pajak tanah, dan peta kota yang selalu membuatmu merasa Ngayogyakarta adalah labirin yang sengaja dibangun untuk menyesatkan orang jujur.',
+      'Tiga nama terus kembali ke pikiranmu. Buku besar di Kepatihan, tempat uang itu dicatat. Loji Kebon, tempat Residen dan pembantunya bernapas. Dan Tamansari, tempat Ayu berjanji menunggumu selepas asar. Kau tidak punya cukup waktu untuk salah melangkah.',
+    ],
+    next: 'hub_selidik',
+    nextLabel: 'Buka peta penyelidikan',
+  },
+
+  hub_selidik: {
+    id: 'hub_selidik',
+    chapter: 2,
+    title: 'Peta Penyelidikan',
+    location: 'Kepatihan — meja carik',
+    date: 'Maret 1912 · senja',
+    paragraphs: [
+      'Kepatihan semakin sepi. Lampu minyak di lorong berkedip setiap kali angin malam menyusup dari celah jendela. Di luar, penjual angkringan mulai menutup dagangannya. Kau membuka kembali catatanmu dan menggambar tiga lingkaran: Kepatihan, Loji Kebon, Tamansari.',
+      'Setiap tempat menyimpan satu potong kebenaran. Tetapi orang-orang di dalamnya tidak akan memberikannya dengan cuma-cuma. Kau harus memilih cara mendekat, dan setiap cara meninggalkan bekas.',
+    ],
+    choices: [
+      {
+        text: 'Telusuri arsip Kepatihan. Periksa buku besar dan surat penarikan.',
+        hint: 'Risiko: Sindunegara masih berkantor.',
+        tone: 'nalar',
+        next: 'kepatihan_1',
+        hideWhenFlag: 'kepatihan_selesai',
+      },
+      {
+        text: 'Datang ke Loji Kebon. Hadapi asisten Residen, Van Loenen.',
+        hint: 'Risiko: kau bisa masuk perangkapnya.',
+        tone: 'nyali',
+        next: 'loji_1',
+        hideWhenFlag: 'loji_selesai',
+      },
+      {
+        text: 'Temui Ayu di Tamansari selepas asar.',
+        hint: 'Risiko: hatinya, dan rahasia ayahnya.',
+        tone: 'rasa',
+        next: 'tamansari_1',
+        hideWhenFlag: 'tamansari_selesai',
+      },
+      {
+        text: 'Tutup buku catatan. Saatnya menghadapi apa pun yang menunggu di Gedhong Kuning.',
+        hint: 'Ketiga jejak sudah selesai. Fajar tinggal beberapa jam lagi.',
+        tone: 'siasat',
+        next: 'bab3_1',
+        requires: { flags: ['kepatihan_selesai', 'loji_selesai', 'tamansari_selesai'] },
+        lockText: 'Selesaikan ketiga jejak lebih dulu.',
+      },
+    ],
+  },
+
+  kepatihan_1: {
+    id: 'kepatihan_1',
+    chapter: 2,
+    title: 'Buku yang Kosong Sejak Februari',
+    location: 'Kepatihan — ruang arsip',
+    date: 'Maret 1912 · pukul 19.30',
+    paragraphs: [
+      'Arsip Kepatihan berbau kertas tua dan tembakau. Sebagai carik, kau punya kunci ruang ini. Kau menyalakan lampu di meja pojok dan membuka lemari buku besar. Di rak kedua, buku Kas Cagar Pangan tahun ini kosong sejak halaman Februari. Halaman sebelumnya bersih, ditulis tangan Wirakusuma.',
+      'Suara sandal berhenti di ambang pintu. Sindunegara berdiri di sana, masih memakai pakaian dinas, dengan mata merah dan bau tuak yang samar. “Malam-malam carik membongkar arsip?” katanya. “Kau mau mencari apa? Nama ayahmu sendiri?”',
+    ],
+    choices: [
+      {
+        text: 'Tunjukkan cap perak Sinuhun.',
+        hint: 'Gunakan wibawa raja untuk membuatnya mundur.',
+        tone: 'siasat',
+        effects: { trust: 2, flags: ['sindunegara_kooperatif'] },
+        next: 'kepatihan_2',
+      },
+      {
+        text: 'Tawarkan kesepakatan: diam soal utang judinya, asal ia jujur.',
+        hint: 'Mainkan kartu yang kau punya. Ia akan terikat padamu.',
+        tone: 'nalar',
+        effects: { flags: ['sindunegara_terikat'] },
+        next: 'kepatihan_2',
+      },
+      {
+        text: 'Tuduh dia pelakunya, lalu tekan sampai ia mengaku.',
+        hint: 'Keras. Ia mungkin bertahan, dan kau kehilangan wibawa.',
+        tone: 'nyali',
+        effects: { trust: -4, flags: ['sindunegara_musuh'] },
+        next: 'kepatihan_2',
+      },
+    ],
+  },
+
+  kepatihan_2: {
+    id: 'kepatihan_2',
+    chapter: 2,
+    title: 'Kunci yang Digadaikan',
+    location: 'Kepatihan — ruang arsip',
+    date: 'Maret 1912 · pukul 20.10',
+    paragraphs: [
+      'Di laci meja Sindunegara yang tidak terkunci, kau menemukan sobekan tiket gadai yang cocok dengan potongan di kantongnya. Tanggal 28 Januari. Barang: “kunci tembaga, satu keping”. Nilai pinjaman: f 4.000. Di belakangnya, tanda tangan Van Loenen sebagai penjamin.',
+      'Di bawah tumpukan surat pajak ada salinan surat penarikan tertanggal 2 Februari. Jumlahnya f 125.000. Cap dan tanda tangan Wirakusuma. Tanda tangan saksi: Sindunegara.',
+      '“Aku hanya menandatangani,” katanya. “Kunci itu kupinjamkan kepada Wirakusuma untuk pencocokan saldo. Aku tidak tahu ia akan menyalinnya. Dan aku tidak tahu ia akan...” Ia berhenti. “Belanda akan menggantungku.”',
+      'Kedua dokumen itu kau lipat dan simpan di dalam bajumu. Malam ini, kau tahu dua hal: kunci Patih telah disalin, dan ayah Ayu berada di ujung benang yang sama.',
+    ],
+    branches: [
+      {
+        when: { flags: ['sindunegara_kooperatif'] },
+        paragraphs: ['“Ambil saja,” katanya lesu. “Aku sudah terlanjur basah.”'],
+      },
+      {
+        when: { flags: ['sindunegara_terikat'] },
+        paragraphs: ['“Kita punya kesepakatan,” bisiknya. “Kalau Residen bertanya, aku tidak pernah melihatmu di sini.”'],
+      },
+      {
+        when: { flags: ['sindunegara_musuh'] },
+        paragraphs: ['Sindunegara pergi dengan membanting pintu. Ia lupa bahwa lacinya tidak terkunci.'],
+      },
+    ],
+    choices: [
+      {
+        text: 'Kembali ke meja carik dengan kedua dokumen.',
+        tone: 'siasat',
+        effects: {
+          addEvidence: ['tiket_gadai', 'surat_penarikan'],
+          flags: ['kepatihan_selesai'],
+        },
+        next: 'hub_selidik',
+      },
+    ],
+  },
+
+  loji_1: {
+    id: 'loji_1',
+    chapter: 2,
+    title: 'Teh di Loji Kebon',
+    location: 'Loji Kebon — ruang kerja asisten Residen',
+    date: 'Maret 1912 · pukul 11.00',
+    paragraphs: [
+      'Loji Kebon berdiri di ujung utara Malioboro, dengan serambi luas, kursi rotan, dan bendera tiga warna yang selalu basah oleh embun. Seorang pelayan Jawa membawamu ke ruang kerja Meneer Hendrik van Loenen. Di meja ada teh, cerutu, dan sebuah gramofon yang memutar lagu Prancis dengan suara pelan.',
+      'Van Loenen tidak langsung menyebut uang. Ia memuji tulisanmu, menyebut namamu dengan lafal yang dibuat-buat, lalu menawarkan posisi juru tulis di kantor Residen. “Tiga ratus gulden sebulan,” katanya. “Lima kali lipat gajimu sekarang. Cukup untuk membeli rumah, dan seorang istri yang terpelajar.”',
+      'Kau belum menyebut angka apa pun. Tetapi ia bersandar, mengetuk meja dua kali, dan berkata, “Seratus dua puluh lima ribu gulden. Jumlah yang menarik, bukan?”',
+    ],
+    choices: [
+      {
+        text: 'Pura-pura tertarik. Tanyakan apa yang harus kau laporkan.',
+        hint: 'Raih kepercayaannya, dengan risiko terlihat sebagai pengkhianat.',
+        tone: 'siasat',
+        effects: { addEvidence: ['slip_van_loenen'], flags: ['van_loenen_tertipu'] },
+        next: 'loji_2',
+      },
+      {
+        text: 'Tolak dengan sopan. “Aku sudah bersumpah kepada Sinuhun.”',
+        hint: 'Jaga integritas. Kau tidak mendapat bukti dari mulutnya.',
+        tone: 'nyali',
+        effects: { trust: 4, flags: ['van_loenen_ditolak'] },
+        next: 'loji_2',
+      },
+      {
+        text: 'Bocorkan bahwa Suryalaga disebut-sebut memegang kunci Patih.',
+        hint: 'Alihkan perhatiannya. Ia mungkin membocorkan sesuatu.',
+        tone: 'nalar',
+        effects: {
+          addEvidence: ['slip_van_loenen'],
+          flags: ['van_loenen_tertipu', 'suryalaga_dituduh'],
+          trust: -3,
+        },
+        next: 'loji_2',
+      },
+    ],
+  },
+
+  loji_2: {
+    id: 'loji_2',
+    chapter: 2,
+    title: 'Salinan Karbon',
+    location: 'Loji Kebon — koridor samping',
+    date: 'Maret 1912 · pukul 11.20',
+    paragraphs: [
+      'Van Loenen tersenyum mendengar jawabanmu. Namun sebelum ia sempat berkata lagi, seorang perempuan muda berwajah Indo masuk membawa map surat. Kau mengenalnya: Rara Warni, teman sebangku Ayu di sekolah, kini juru ketik di kantor Residen.',
+      'Ia meletakkan map itu di meja, lalu tanpa sengaja—atau sengaja—menjatuhkan selembar karbon ke lantai dekat kakimu. Kau memungutnya. Judulnya: “Ontwerp-Contract tot Invoering van een Nederlandsch Controleur over de Kas van het Sultanaat.” Rancangan kontrak untuk menempatkan pengawas Belanda atas kas Kesultanan.',
+      'Warni berbisik, hampir tak terdengar, “Ayah Ayu menyimpan buku lain. Bukan buku kas. Buku setoran.” Lalu ia keluar dengan wajah datar.',
+      'Van Loenen bangkit. “Carik Wira, pertemuan kita selesai. Sampaikan kepada Sinuhun bahwa kami hanya ingin membantu.”',
+    ],
+    choices: [
+      {
+        text: 'Pulang membawa salinan karbon itu.',
+        tone: 'siasat',
+        effects: { addEvidence: ['konsep_kontrak'], flags: ['loji_selesai', 'warni_teman'] },
+        next: 'hub_selidik',
+      },
+    ],
+  },
+
+  tamansari_1: {
+    id: 'tamansari_1',
+    chapter: 2,
+    title: 'Surat di Tepi Kolam',
+    location: 'Tamansari — dekat Sumur Gumuling',
+    date: 'Maret 1912 · pukul 17.40',
+    paragraphs: [
+      'Tamansari menjelang magrib hampir sepi. Air di kolam berhenti bergerak, dan di kejauhan, di balik tembok bata merah, rumpun bambu berbunyi seperti bisikan orang yang saling menuduh. Ayu duduk di undakan batu dekat Sumur Gumuling, masih memeluk buku besar itu.',
+      'Ia menyerahkan sebuah amplop cokelat tanpa segel. “Surat dari ayah. Ia menulis: jika ia tidak kembali, serahkan surat ini kepada Van Loenen. Jangan kepada siapa pun di Kepatihan.” Bibirnya bergetar, tetapi ia tidak menangis. “Aku tidak tahu lagi harus percaya kepada siapa.”',
+      'Di dalam amplop itu pasti ada sesuatu yang bisa menjelaskan semuanya. Atau justru menghancurkan Ayu.',
+    ],
+    choices: [
+      {
+        text: 'Buka surat itu bersama-sama. Kau tidak akan menyembunyikan apa pun darinya.',
+        hint: 'Kebenaran, dengan risiko melukainya.',
+        tone: 'rasa',
+        effects: { addEvidence: ['surat_ayah'], flags: ['baca_surat_ayah'], bond: 8 },
+        next: 'tamansari_2',
+      },
+      {
+        text: 'Biarkan Ayu menyimpannya. Minta ia menjaganya sampai kau tahu siapa yang bisa dipercaya.',
+        hint: 'Jaga hatinya. Surat itu belum menjadi bukti.',
+        tone: 'rasa',
+        effects: { flags: ['surat_di_ayu', 'ayu_percaya'], bond: 5 },
+        next: 'tamansari_2',
+      },
+      {
+        text: 'Ambil amplop itu darinya dan buka sendiri.',
+        hint: 'Cepat, tetapi ia akan merasa dilangkahi.',
+        tone: 'nyali',
+        effects: { flags: ['surat_ditolak'], bond: -8 },
+        next: 'tamansari_2',
+      },
+    ],
+  },
+
+  tamansari_2: {
+    id: 'tamansari_2',
+    chapter: 2,
+    title: 'Pangeran yang Tersenyum',
+    location: 'Tamansari — undakan batu',
+    date: 'Maret 1912 · pukul 17.55',
+    paragraphs: [
+      'Suara sepatu menghentak di batu. Kanjeng Pangeran Suryalaga turun dari atas undakan, diiringi dua priyayi muda. Ia tidak memandang Ayu. Matanya tertuju kepadamu.',
+      '“Carik Kepatihan,” katanya. “Kau sudah ke Loji Kebon, bukan? Jangan salahkan Van Loenen. Ia hanya menjalankan rancangan yang sudah disiapkan untuk ayahmu.” Ia tersenyum. “Aku tahu tentang dana gelap itu. Aku tahu tanah-tanah di Imogiri yang dirampas untuk pabrik gula. Aku juga tahu siapa yang membayar utang ayah Ayu.”',
+      'Ayu bergerak maju. “Berhenti,” katanya pelan. “Ayah tidak berutang kepadamu.”',
+      'Suryalaga mengangkat bahu. “Belum. Tetapi ia berutang kepada Belanda. Dan aku menawarkan pernikahan yang bisa menghapus utang itu. Sayangnya, ia memilih mencuri daripada berutang budi kepadaku.”',
+    ],
+    choices: [
+      {
+        text: 'Percaya padanya. “Kalau kau punya bukti dana gelap, kita bisa bekerja sama.”',
+        hint: 'Dapatkan sekutu berkuasa, dengan harga kepercayaan Ayu.',
+        tone: 'siasat',
+        effects: { flags: ['suryalaga_sekutu', 'tamansari_selesai'], bond: -5 },
+        next: 'hub_selidik',
+      },
+      {
+        text: 'Tantang dia di depan Ayu. “Kau ingin takhta, bukan keadilan.”',
+        hint: 'Tegas. Ayu melihat keberanianmu.',
+        tone: 'nyali',
+        effects: { flags: ['suryalaga_lawan', 'tamansari_selesai'], bond: 5, trust: 3 },
+        next: 'hub_selidik',
+      },
+      {
+        text: 'Diam. Biarkan ia bicara sampai kehabisan kata.',
+        hint: 'Amati apa yang ia sembunyikan.',
+        tone: 'nalar',
+        effects: { flags: ['suryalaga_diamati', 'tamansari_selesai'] },
+        next: 'hub_selidik',
+      },
+    ],
+  },
+
+  bab3_1: {
+    id: 'bab3_1',
+    chapter: 3,
+    title: 'Orang Tua di Ruang Brankas',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 23.40',
+    paragraphs: [
+      'Malam merayap ke Kepatihan. Kau baru saja menutup buku catatan ketika Kemat, utusan yang membawamu tadi pagi, muncul lagi di ambang pintu. Kali ini tanpa kain penutup wajah. Ia meletakkan sepotong kertas di meja.',
+      'Tulisan itu kau kenal dari buku besar Kepatihan: “Aku menunggumu di ruang brankas. Jangan bawa siapa-siapa. — W.”',
+      'Gedhong Kuning gelap ketika kau masuk. Hanya satu lampu menyala di dekat brankas. Raden Tumenggung Wirakusuma duduk di kursi kayu, masih memakai pakaian kerja, dengan cincin batu hijau berkilat di jari manisnya. Di depannya, brankas itu masih menganga.',
+      '“Aku tahu kau akan datang,” katanya. “Aku hanya tidak menyangka Sinuhun memilih anak carik yang dulu bermain di halaman rumahku.” Ia mengangkat wajah. Tidak ada rasa bersalah di sana. Yang ada hanya kelelahan yang sudah berumur puluhan tahun.',
+      '“Ayahmu orang jujur,” lanjutnya. “Ia melaporkan kecurangan pabrik gula kepada Sinuhun. Aku yang menyalin laporannya. Lalu Belanda memecat ayahmu, mengambil tanah kami di Imogiri untuk perkebunan tebu, dan membiarkan ibumu meninggal di rumah sakit tanpa biaya. Sinuhun tidak berdaya. Kontrak politik, katanya. Sejak itu aku tahu, keadilan di negeri ini hanya datang jika kita mengambilnya sendiri.”',
+      'Ia menceritakan semuanya dengan datar. Tujuh puluh lima ribu gulden sudah dibagikan kepada 127 keluarga di Imogiri, tanah yang dulu dirampas untuk pabrik gula. Lima puluh ribu masih utuh di sebuah gudang beras di Beringharjo, bersama daftar nama dan buku setoran dana gelap kantor Residen yang ia simpan dua puluh tahun. Ia ingin diadili di pengadilan Kraton, bukan di Loji Kebon, supaya buku itu dibacakan di depan umum.',
+      '“Tetapi Van Loenen bergerak lebih cepat,” katanya. “Pagi nanti ia akan datang membawa surat penggeledahan. Kalau aku hilang, buku itu ikut hilang. Kalau aku ditangkap Belanda, aku tidak akan sampai ke pengadilan hidup-hidup. Sekarang kau yang memegang pilihan, Nak Wira.”',
+    ],
+    choices: [
+      {
+        text: 'Tangkap dia sekarang. Serahkan kepada Kanjeng Patih sebelum Residen datang.',
+        hint: 'Selamatkan wibawa Kraton. Kau kehilangan kepercayaan Ayu dan dua bukti penting.',
+        tone: 'nyali',
+        effects: { trust: 8, bond: -12, flags: ['tangkap_awal'] },
+        next: 'bab3_2',
+      },
+      {
+        text: 'Dengarkan dia sampai selesai. Minta daftar nama dan buku dana gelap.',
+        hint: 'Kumpulkan bukti terkuat. Sinuhun mungkin menganggapmu terlalu dekat dengan pelaku.',
+        tone: 'nalar',
+        effects: {
+          addEvidence: ['daftar_imogiri', 'buku_dana_gelap', 'peta_gudang'],
+          flags: ['dengar_wirakusuma'],
+          bond: 4,
+          trust: -2,
+        },
+        next: 'bab3_2',
+      },
+      {
+        text: 'Tawarkan jalan lain: hadapkan dia kepada Sinuhun sebelum fajar, tanpa Residen.',
+        hint: 'Jaga wibawa dan dapatkan daftar, tetapi buku dana gelap tetap di tangannya.',
+        tone: 'siasat',
+        effects: {
+          addEvidence: ['daftar_imogiri', 'peta_gudang'],
+          flags: ['rencana_sowan'],
+          trust: 4,
+        },
+        next: 'bab3_2',
+      },
+    ],
+  },
+
+  bab3_2: {
+    id: 'bab3_2',
+    chapter: 3,
+    title: 'Dua Jam Sebelum Fajar',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 00.15',
+    paragraphs: [
+      'Pintu di belakangmu berderit. Ayu berdiri di ambang, wajahnya pucat. Ia melihat ayahnya, lalu melihat brankas yang menganga, lalu melihatmu. Perlahan, ia mengerti.',
+      '“Ayah...” suaranya hampir hilang. “Kau bilang kau sedang menyelidiki. Kau bilang kau tidak bersalah.”',
+      'Wirakusuma menunduk. “Aku memang tidak mengambilnya untuk diriku, Nduk. Aku mengambilnya untuk mereka yang tidak pernah mendapat apa-apa.”',
+      'Ayu menoleh kepadamu. “Dan kau? Sejak kapan kau tahu?”',
+      'Kau tidak menjawab. Waktu terus berjalan. Di luar, langkah-langkah abdi dalem mulai memenuhi koridor. Fajar tinggal dua jam lagi.',
+    ],
+    branches: [
+      {
+        when: { flags: ['tangkap_awal'] },
+        paragraphs: [
+          'Dua abdi dalem sudah menunggu di luar sejak tadi. Kemat berdiri paling depan, menunggu aba-aba terakhirmu. Wirakusuma tersenyum tipis melihat mereka. “Bagus,” katanya. “Setidaknya kau tidak ragu.”',
+        ],
+      },
+      {
+        when: { flags: ['rencana_sowan'] },
+        paragraphs: [
+          '“Ayah sudah berjanji menyerahkan diri kepada Sinuhun,” katamu. “Bukan kepada Belanda.” Wirakusuma mengangguk pelan, lalu meletakkan sebuah buku bersampul kain di atas meja. “Buku ini akan kubawa sendiri ke hadapan Dalem,” katanya. “Kalau kau membawanya, kau yang akan dituduh mencurinya.”',
+        ],
+      },
+      {
+        when: { flags: ['dengar_wirakusuma'] },
+        paragraphs: [
+          'Buku bersampul kain dan daftar bertulis tangan itu sekarang ada di balik bajumu. Ayu menatap tempat di mana buku-buku itu disembunyikan, lalu menatapmu kembali. “Jadi sekarang kau yang membawa rahasia ayahku,” katanya.',
+        ],
+      },
+    ],
+    choices: [
+      {
+        text: 'Perintahkan Kemat menggerebek gudang beras di Beringharjo.',
+        hint: 'Selamatkan f 50.000. Ayu tetap berdiri di sisimu, entah sebagai saksi atau sebagai anak yang terluka.',
+        tone: 'siasat',
+        effects: { flags: ['uang_50_diselamatkan'], trust: 5 },
+        requires: { evidence: ['peta_gudang'] },
+        lockText: 'Kau tidak tahu di mana gudang itu berada.',
+        next: 'bab3_3',
+      },
+      {
+        text: 'Minta Ayu memegang daftar nama dan bersiap menjadi saksi.',
+        hint: 'Kesaksiannya kuat dan ia akan memberimu halaman buku yang sobek. Uang di gudang belum tentu terselamatkan.',
+        tone: 'rasa',
+        effects: { flags: ['ayu_bersaksi'], bond: 6, trust: 2, addEvidence: ['halaman_buku'] },
+        requires: { minBond: 50, evidence: ['daftar_imogiri'] },
+        lockText: 'Ayu belum cukup percaya kepadamu, atau kau tidak memegang daftar nama.',
+        next: 'bab3_3',
+      },
+      {
+        text: 'Kunci ruang brankas. Hadapi mereka bertiga sampai fajar.',
+        hint: 'Tidak ada yang keluar, tidak ada yang diamankan.',
+        tone: 'nyali',
+        effects: { trust: 2, flags: ['ruang_dikunci'] },
+        next: 'bab3_3',
+      },
+    ],
+  },
+
+  bab3_3: {
+    id: 'bab3_3',
+    chapter: 3,
+    title: 'Regol Dibuka Sebelum Fajar',
+    location: 'Kraton — halaman Srimanganti',
+    date: 'Maret 1912 · pukul 05.10',
+    paragraphs: [
+      'Fajar belum sepenuhnya tiba ketika regol Srimanganti dibuka. Di halaman, dua serdadu marsose berdiri dengan senapan di bahu. Di depan mereka, Meneer Van Loenen turun dari kereta, rapi dalam setelan putih, membawa map kulit.',
+      'Di dalam bangsal, Sri Sultan sudah duduk di dampar. Kanjeng Patih berdiri di sisi kanan. Suryalaga di kiri, tangan bersedekap. Sindunegara berdiri paling belakang, wajahnya seperti kertas yang siap disobek.',
+      'Van Loenen membungkuk formal, lalu meletakkan map di meja. “Tuanku, kami menerima laporan bahwa kas Kesultanan telah dicuri. Kami tahu siapa pelakunya. Kami hanya ingin membantu menjaga kehormatan Kraton.”',
+      'Sinuhun tidak melihat map itu. Beliau melihatmu.',
+    ],
+    next: 'sidang',
+    nextLabel: 'Majulah. Taruh seluruh berkasmu di meja.',
+  },
+
+  sidang: {
+    id: 'sidang',
+    chapter: 4,
+    title: 'Sidang di Srimanganti',
+    location: 'Kraton — Bangsal Srimanganti',
+    date: 'Maret 1912 · pukul 05.30',
+    isFinal: true,
+    paragraphs: [
+      'Van Loenen lebih dulu bicara. Ia menyebut nama Kanjeng Pangeran Suryalaga: seorang pangeran yang bermimpi menjadi raja, yang bertemu bankir dan rentenir, yang konon membutuhkan banyak uang untuk membiayai rencananya. Lalu ia menyebut Sindunegara: pejabat yang menggadaikan kunci Patih karena utang judi. Bukti-bukti itu disusun rapi, seperti orang menyusun piring di meja makan.',
+      'Suryalaga tertawa pendek. “Kalau aku ingin uang, Meneer, aku tidak perlu mencuri dari brankas adikku. Aku hanya perlu menandatangani kontrak tanah dengan perusahaanmu.”',
+      'Sindunegara membuka mulut, tetapi tidak ada suara yang keluar. Ia menatapmu seperti orang yang menunggu tali gantungan.',
+      'Wirakusuma berdiri di dekat pintu, dikawal dua abdi dalem. Ayu berdiri di belakangnya. Sinuhun mengangkat tangan, dan bangsal itu menjadi sunyi.',
+      '“Carik Wira,” kata beliau. “Kau yang kupanggil sejak fajar. Kau yang melihat brankas itu lebih dulu daripada siapa pun. Sekarang, di depan semua orang, sebutkan siapa yang harus bertanggung jawab.”',
+    ],
+    choices: [
+      {
+        text: 'Bacakan semua bukti. Tuding Wirakusuma, lalu beberkan dana gelap Loji Kebon.',
+        hint: 'Kebenaran penuh. Berat, berbahaya, dan hanya berhasil bila berkasmu kuat serta uang di gudang sudah diamankan.',
+        tone: 'nalar',
+        resolve: 'expose',
+      },
+      {
+        text: 'Tawarkan kesepakatan kepada Van Loenen: kas ditutup, pengawas dibatalkan.',
+        hint: 'Kraton selamat. Ayu tidak akan memaafkanmu.',
+        tone: 'siasat',
+        resolve: 'bargain',
+      },
+      {
+        text: 'Bantu Wirakusuma lolos, lalu kirim daftar nama ke surat kabar.',
+        hint: 'Api yang menyala cepat, dengan risiko membakar rumahmu sendiri.',
+        tone: 'nyali',
+        resolve: 'flee',
+        requires: { anyFlags: ['dengar_wirakusuma', 'rencana_sowan'] },
+        lockText: 'Kau belum tahu cukup banyak tentang rencananya untuk membantunya lolos.',
+      },
+      {
+        text: 'Tuding Kanjeng Pangeran Suryalaga sebagai dalangnya.',
+        hint: 'Ia berkuasa dan berbahaya. Van Loenen akan senang.',
+        tone: 'nyali',
+        resolve: 'accuse_suryalaga',
+      },
+      {
+        text: 'Serahkan Sindunegara sebagai pelaku. Lindungi nama Wirakusuma demi Ayu.',
+        hint: 'Satu nama untuk menutup semuanya. Harga: kejujuranmu.',
+        tone: 'rasa',
+        resolve: 'sacrifice_sindunegara',
+      },
+    ],
+  },
+};
