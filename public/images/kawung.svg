@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <g id="seed">
+      <ellipse cx="0" cy="0" rx="19" ry="11" fill="none" stroke="#d7ad68" stroke-width="1.2"/>
+      <ellipse cx="0" cy="0" rx="11" ry="5.5" fill="none" stroke="#d7ad68" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1.6" fill="#d7ad68"/>
+    </g>
+  </defs>
+  <g opacity="0.38">
+    <use href="#seed" transform="translate(36 36) rotate(45)"/>
+    <use href="#seed" transform="translate(108 36) rotate(-45)"/>
+    <use href="#seed" transform="translate(36 108) rotate(-45)"/>
+    <use href="#seed" transform="translate(108 108) rotate(45)"/>
+    <use href="#seed" transform="translate(72 0) rotate(45)"/>
+    <use href="#seed" transform="translate(0 72) rotate(-45)"/>
+    <use href="#seed" transform="translate(144 72) rotate(45)"/>
+    <use href="#seed" transform="translate(72 144) rotate(-45)"/>
+  </g>
+</svg>
