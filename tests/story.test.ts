@@ -20,6 +20,7 @@ import type {
   EvidenceId,
   GameState,
   ResolveKind,
+  Scene,
   SceneId,
 } from '../src/story.ts';
 
@@ -105,6 +106,7 @@ interface ChoiceObservation {
   text: string;
   hasRequirement: boolean;
   hasHideFlag: boolean;
+  hasHideLocked: boolean;
   visible: number;
   hidden: number;
   locked: number;
@@ -135,6 +137,65 @@ function exploreStory(): ExplorationResult {
   const endingSamples: Partial<Record<EndingId, GameState>> = {};
   const variantSamples = new Map<string, GameState>();
   const resolveKinds = new Set<ResolveKind>();
+  const preHearingStates: GameState[] = [];
+
+  const observe = (
+    scene: Scene,
+    choice: Choice,
+    index: number,
+    state: GameState,
+    visibleChoices: Set<Choice>,
+  ): { visible: boolean; unlocked: boolean } => {
+    const observationKey = `${scene.id}:${index}`;
+    let obs = observations.get(observationKey);
+    if (!obs) {
+      obs = {
+        sceneId: scene.id,
+        index,
+        text: choice.text,
+        hasRequirement: Boolean(choice.requires),
+        hasHideFlag: Boolean(choice.hideWhenFlag),
+        hasHideLocked: Boolean(choice.hideWhenLocked),
+        visible: 0,
+        hidden: 0,
+        locked: 0,
+        unlocked: 0,
+      };
+      observations.set(observationKey, obs);
+    }
+
+    if (!visibleChoices.has(choice)) {
+      obs.hidden++;
+      return { visible: false, unlocked: false };
+    }
+    obs.visible++;
+
+    if (getChoiceLockReason(choice, state) !== null) {
+      obs.locked++;
+      return { visible: true, unlocked: false };
+    }
+    obs.unlocked++;
+    return { visible: true, unlocked: true };
+  };
+
+  const recordResolution = (state: GameState, kind: ResolveKind) => {
+    resolveKinds.add(kind);
+    const result = resolveEnding(state, kind);
+    const resolvedState: GameState = {
+      ...copyState(state),
+      flags: [...new Set([...state.flags, ...result.extraFlags])],
+    };
+    endingCounts[result.endingId]++;
+    if (!endingSamples[result.endingId]) {
+      endingSamples[result.endingId] = copyState(resolvedState);
+    }
+    const ending = ENDINGS[result.endingId];
+    (ending.variants ?? []).forEach((variant, variantIndex) => {
+      if (matchCondition(variant.when, resolvedState)) {
+        variantSamples.set(`${result.endingId}:${variantIndex}`, copyState(resolvedState));
+      }
+    });
+  };
 
   while (head < queue.length) {
     const state = queue[head++];
@@ -146,62 +207,66 @@ function exploreStory(): ExplorationResult {
     scenes.add(scene.id);
     for (const id of state.evidence) evidence.add(id);
 
-    if (scene.next) {
+    if (scene.id === 'sidang') {
+      preHearingStates.push(copyState(state));
+    } else if (scene.next) {
       queue.push({ ...copyState(state), sceneId: scene.next });
     }
 
     const visibleChoices = new Set(getVisibleChoices(scene, state));
     (scene.choices ?? []).forEach((choice, index) => {
-      const observationKey = `${scene.id}:${index}`;
-      let obs = observations.get(observationKey);
-      if (!obs) {
-        obs = {
-          sceneId: scene.id,
-          index,
-          text: choice.text,
-          hasRequirement: Boolean(choice.requires),
-          hasHideFlag: Boolean(choice.hideWhenFlag),
-          visible: 0,
-          hidden: 0,
-          locked: 0,
-          unlocked: 0,
-        };
-        observations.set(observationKey, obs);
-      }
-
-      if (!visibleChoices.has(choice)) {
-        obs.hidden++;
-        return;
-      }
-      obs.visible++;
-
-      if (getChoiceLockReason(choice, state) !== null) {
-        obs.locked++;
-        return;
-      }
-      obs.unlocked++;
-
+      const status = observe(scene, choice, index, state, visibleChoices);
+      if (!status.unlocked) return;
       if (choice.resolve) {
-        resolveKinds.add(choice.resolve);
-        const result = resolveEnding(state, choice.resolve);
-        const resolvedState: GameState = {
-          ...copyState(state),
-          flags: [...new Set([...state.flags, ...result.extraFlags])],
-        };
-        endingCounts[result.endingId]++;
-        if (!endingSamples[result.endingId]) {
-          endingSamples[result.endingId] = copyState(resolvedState);
-        }
-        const ending = ENDINGS[result.endingId];
-        (ending.variants ?? []).forEach((variant, variantIndex) => {
-          if (matchCondition(variant.when, resolvedState)) {
-            variantSamples.set(`${result.endingId}:${variantIndex}`, copyState(resolvedState));
-          }
-        });
+        recordResolution(state, choice.resolve);
       } else if (choice.next) {
         queue.push(nextState(state, choice, choice.next));
       }
     });
+  }
+
+  const round1 = SCENES.sidang_bantah_1;
+  const round2 = SCENES.sidang_bantah_2;
+  const verdict = SCENES.sidang_putusan;
+  if (preHearingStates.length > 0) {
+    scenes.add(round1.id);
+    scenes.add(round2.id);
+    scenes.add(verdict.id);
+  }
+
+  for (const pre of preHearingStates) {
+    const round1State: GameState = { ...copyState(pre), sceneId: round1.id };
+    const round1Visible = new Set(getVisibleChoices(round1, round1State));
+    const deltas1 = new Set<number>();
+    (round1.choices ?? []).forEach((choice, index) => {
+      const status = observe(round1, choice, index, round1State, round1Visible);
+      if (status.unlocked) deltas1.add(choice.effects?.trust ?? 0);
+    });
+
+    const round2State: GameState = { ...copyState(pre), sceneId: round2.id };
+    const round2Visible = new Set(getVisibleChoices(round2, round2State));
+    const deltas2 = new Set<number>();
+    (round2.choices ?? []).forEach((choice, index) => {
+      const status = observe(round2, choice, index, round2State, round2Visible);
+      if (status.unlocked) deltas2.add(choice.effects?.trust ?? 0);
+    });
+
+    if (deltas1.size === 0 || deltas2.size === 0) continue;
+
+    const trustCandidates = new Set<number>([
+      clamp(pre.trust + Math.min(...deltas1) + Math.min(...deltas2)),
+      clamp(pre.trust + Math.max(...deltas1) + Math.max(...deltas2)),
+    ]);
+
+    for (const trust of trustCandidates) {
+      const verdictState: GameState = { ...copyState(pre), sceneId: verdict.id, trust };
+      const verdictVisible = new Set(getVisibleChoices(verdict, verdictState));
+      (verdict.choices ?? []).forEach((choice, index) => {
+        const status = observe(verdict, choice, index, verdictState, verdictVisible);
+        if (!status.unlocked) return;
+        if (choice.resolve) recordResolution(verdictState, choice.resolve);
+      });
+    }
   }
 
   return {
@@ -285,6 +350,9 @@ test('semua adegan dan pilihan valid serta dapat dijangkau', () => {
       if (choice.resolve !== undefined) {
         assert.ok(choice.resolve in RESOLVE_OUTCOME, `${cw}: keputusan "${choice.resolve}" tidak dikenal.`);
       }
+      if (choice.hideWhenLocked) {
+        assert.ok(choice.requires, `${cw}: hideWhenLocked harus punya syarat.`);
+      }
       if (choice.requires) {
         assert.ok(
           choice.lockText !== undefined && choice.lockText.trim().length > 0,
@@ -316,8 +384,13 @@ test('semua adegan dan pilihan valid serta dapat dijangkau', () => {
       );
 
       if (choice.requires) {
-        assert.ok(obs.locked > 0, `Pilihan terkunci ${key} tidak pernah terkunci.`);
-        assert.ok(obs.unlocked > 0, `Pilihan terkunci ${key} tidak pernah terbuka.`);
+        if (choice.hideWhenLocked) {
+          assert.equal(obs.locked, 0, `Pilihan bukti ${key} tidak boleh tampil terkunci.`);
+          assert.ok(obs.unlocked > 0, `Pilihan bukti ${key} tidak pernah dapat diajukan.`);
+        } else {
+          assert.ok(obs.locked > 0, `Pilihan terkunci ${key} tidak pernah terkunci.`);
+          assert.ok(obs.unlocked > 0, `Pilihan terkunci ${key} tidak pernah terbuka.`);
+        }
       } else {
         assert.equal(obs.locked, 0, `Pilihan tanpa syarat ${key} pernah terkunci.`);
       }
@@ -325,7 +398,7 @@ test('semua adegan dan pilihan valid serta dapat dijangkau', () => {
       if (choice.hideWhenFlag) {
         assert.ok(obs.hidden > 0, `Pilihan ${key} tidak pernah disembunyikan.`);
         assert.ok(obs.visible > 0, `Pilihan ${key} tidak pernah tampil.`);
-      } else {
+      } else if (!choice.hideWhenLocked) {
         assert.equal(obs.hidden, 0, `Pilihan tanpa hideWhenFlag ${key} pernah disembunyikan.`);
       }
     });
@@ -563,12 +636,12 @@ test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
     null,
   );
 
-  const flee = sceneChoice('sidang', 'Bantu Wirakusuma lolos');
+  const flee = sceneChoice('sidang_putusan', 'Bantu Wirakusuma lolos');
   assert.equal(getChoiceLockReason(flee, stateWith()), flee.lockText);
   assert.equal(getChoiceLockReason(flee, stateWith({ flags: ['dengar_wirakusuma'] })), null);
   assert.equal(getChoiceLockReason(flee, stateWith({ flags: ['rencana_sowan'] })), null);
 
-  const patih = sceneChoice('sidang', 'Serahkan berkas kepada Kanjeng Patih');
+  const patih = sceneChoice('sidang_putusan', 'Serahkan berkas kepada Kanjeng Patih');
   const fiveEvidence: EvidenceId[] = [
     'surat_sandi',
     'tiket_gadai',
@@ -582,7 +655,7 @@ test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
     null,
   );
 
-  const pangeran = sceneChoice('sidang', 'Serahkan berkas kepada Kanjeng Pangeran Suryalaga');
+  const pangeran = sceneChoice('sidang_putusan', 'Serahkan berkas kepada Kanjeng Pangeran Suryalaga');
   assert.equal(getChoiceLockReason(pangeran, stateWith({ evidence: ['daftar_imogiri'] })), pangeran.lockText);
   assert.equal(getChoiceLockReason(pangeran, stateWith({ flags: ['suryalaga_sekutu'] })), pangeran.lockText);
   assert.equal(
@@ -591,6 +664,79 @@ test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
       stateWith({ flags: ['suryalaga_sekutu'], evidence: ['daftar_imogiri'] }),
     ),
     null,
+  );
+});
+
+test('dua putaran bantahan memakai bukti yang dimiliki', () => {
+  assert.equal(SCENES.sidang.next, 'sidang_bantah_1');
+  assert.equal(SCENES.sidang_bantah_1.isFinal, true);
+  assert.equal(SCENES.sidang_bantah_2.isFinal, true);
+  assert.equal(SCENES.sidang_putusan.isFinal, true);
+
+  const presented = new Set<EvidenceId>();
+  for (const [sceneId, expectedNext] of [
+    ['sidang_bantah_1', 'sidang_bantah_2'],
+    ['sidang_bantah_2', 'sidang_putusan'],
+  ] as const) {
+    const scene = SCENES[sceneId];
+    const choices = scene.choices ?? [];
+    assert.ok(choices.length > 0, `Adegan ${sceneId} tidak punya pilihan.`);
+    assert.ok(
+      choices.every((choice) => choice.next === expectedNext),
+      `Semua pilihan ${sceneId} harus lanjut ke ${expectedNext}.`,
+    );
+
+    const fallbacks = choices.filter((choice) => !choice.requires);
+    assert.equal(fallbacks.length, 1, `${sceneId} harus punya tepat satu pilihan cadangan.`);
+    assert.equal(
+      fallbacks[0].hideWhenLocked,
+      undefined,
+      `Pilihan cadangan ${sceneId} tidak boleh menunggu bukti.`,
+    );
+
+    for (const choice of choices) {
+      const fx = choice.effects ?? {};
+      assert.equal(typeof fx.trust, 'number', `Pilihan ${sceneId} harus mengubah kepercayaan Sinuhun.`);
+      assert.equal(fx.bond, undefined, `Pilihan ${sceneId} tidak boleh mengubah ikatan Ayu.`);
+      assert.equal(fx.addEvidence, undefined, `Pilihan ${sceneId} tidak boleh menambah bukti.`);
+      assert.equal(fx.flags, undefined, `Pilihan ${sceneId} tidak boleh menambah bendera.`);
+    }
+
+    const evidenceChoices = choices.filter((choice) => choice.hideWhenLocked);
+    assert.ok(evidenceChoices.length > 0, `${sceneId} harus meminta bukti.`);
+    for (const choice of evidenceChoices) {
+      const req = choice.requires;
+      assert.ok(req, `Pilihan ${sceneId} tanpa syarat bukti.`);
+      assert.deepEqual(
+        Object.keys(req),
+        ['evidence'],
+        `Pilihan ${sceneId} hanya boleh disyaratkan oleh bukti.`,
+      );
+      assert.equal(req.evidence?.length, 1, `Pilihan ${sceneId} harus memakai satu jenis bukti.`);
+      assert.ok(choice.lockText, `Pilihan ${sceneId} harus punya lockText.`);
+      const evidenceId = req.evidence[0];
+      presented.add(evidenceId);
+      assert.ok(
+        !getVisibleChoices(scene, stateWith()).includes(choice),
+        `Bukti ${evidenceId} tidak boleh tampil bila belum dimiliki.`,
+      );
+      assert.ok(
+        getVisibleChoices(scene, stateWith({ evidence: [evidenceId] })).includes(choice),
+        `Bukti ${evidenceId} harus tampil bila dimiliki.`,
+      );
+      assert.equal(getChoiceLockReason(choice, stateWith()), choice.lockText);
+      assert.equal(getChoiceLockReason(choice, stateWith({ evidence: [evidenceId] })), null);
+    }
+  }
+
+  assert.deepEqual(
+    [...presented].sort(),
+    [...EVIDENCE_ORDER].sort(),
+    'Setiap bukti harus dapat diajukan pada putaran bantahan.',
+  );
+  assert.ok(
+    (SCENES.sidang_putusan.choices ?? []).some((choice) => choice.resolve),
+    'Putusan harus berisi keputusan akhir.',
   );
 });
 

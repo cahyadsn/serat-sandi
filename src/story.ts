@@ -60,7 +60,10 @@ export type SceneId =
   | 'bab3_1'
   | 'bab3_2'
   | 'bab3_3'
-  | 'sidang';
+  | 'sidang'
+  | 'sidang_bantah_1'
+  | 'sidang_bantah_2'
+  | 'sidang_putusan';
 
 export interface EvidenceDef {
   id: EvidenceId;
@@ -222,6 +225,7 @@ export interface Choice {
   requires?: Requirement;
   lockText?: string;
   hideWhenFlag?: string;
+  hideWhenLocked?: boolean;
   resolve?: ResolveKind;
 }
 
@@ -1416,7 +1420,206 @@ export const SCENES: Record<SceneId, Scene> = {
       'Suryalaga tertawa pendek. “Kalau aku ingin uang, Meneer, aku tidak perlu mencuri dari brankas adikku. Aku hanya perlu menandatangani kontrak tanah dengan perusahaanmu.”',
       'Sindunegara membuka mulut, tetapi tidak ada suara yang keluar. Ia menatapmu seperti orang yang menunggu tali gantungan.',
       'Wirakusuma berdiri di dekat pintu, dikawal dua abdi dalem. Ayu berdiri di belakangnya. Sinuhun mengangkat tangan, dan bangsal itu menjadi sunyi.',
-      '“Carik Wira,” kata beliau. “Kau yang kupanggil sejak fajar. Kau yang melihat brankas itu lebih dulu daripada siapa pun. Sekarang, di depan semua orang, sebutkan siapa yang harus bertanggung jawab.”',
+      '“Carik Wira,” kata beliau. “Kau yang kupanggil sejak fajar. Kau yang melihat brankas itu lebih dulu daripada siapa pun. Sebelum kau menyebut nama, Van Loenen minta menguji berkasmu. Hadapi dia dulu.”',
+    ],
+    next: 'sidang_bantah_1',
+    nextLabel: 'Hadapi bantahan pertama Van Loenen',
+  },
+
+  sidang_bantah_1: {
+    id: 'sidang_bantah_1',
+    chapter: 4,
+    title: 'Bantahan Pertama: Brankas yang Dibuka',
+    location: 'Kraton — Bangsal Srimanganti',
+    date: 'Maret 1912 · pukul 05.45',
+    isFinal: true,
+    paragraphs: [
+      'Van Loenen bangkit sebelum kau sempat menyebut nama. “Tuanku, izinkan aku menguji kesaksian carik ini. Ia mengatakan brankas dibuka oleh orang dalam. Tetapi Mbah Joyo yang berjaga malam itu. Dari mana Carik Wira tahu brankas tidak dipecah? Dari mana ia tahu ada salinan kunci? Semua itu bisa jadi karangan seorang juru tulis yang ingin mencari muka.”',
+      'Mbah Joyo menunduk di belakang. Sindunegara menahan napas. Suryalaga menyilangkan tangan dengan wajah datar. Sinuhun menoleh kepadamu. “Jawab, Carik. Tunjukkan bukti yang kau bawa.”',
+    ],
+    choices: [
+      {
+        text: 'Ajukan pemeriksaan brankas: tidak ada bekas congkel, engsel utuh, jam berhenti di 02.10.',
+        hint: 'Bukti fisik paling kuat bahwa brankas dibuka dengan cara yang sah.',
+        tone: 'nalar',
+        requires: { evidence: ['brankas_paksa'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 4 },
+        next: 'sidang_bantah_2',
+      },
+      {
+        text: 'Tunjukkan goresan halus salinan kunci Patih di silinder kunci brankas.',
+        hint: 'Menjelaskan bagaimana kunci asli bisa dipakai tanpa merusak brankas.',
+        tone: 'nalar',
+        requires: { evidence: ['kunci_rangkap'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_bantah_2',
+      },
+      {
+        text: 'Bacakan tiket gadai: Sindunegara menggadaikan salinan kunci Patih dan Van Loenen menjadi penjamin.',
+        hint: 'Menghubungkan salinan kunci dengan Sindunegara dan Loji Kebon.',
+        tone: 'siasat',
+        requires: { evidence: ['tiket_gadai'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_bantah_2',
+      },
+      {
+        text: 'Bacakan kesaksian Mbah Joyo tentang pria bercincin batu hijau yang memberinya wedang jahe.',
+        hint: 'Kesaksian saksi mata, meski Van Loenen bisa menyebutnya kabur.',
+        tone: 'rasa',
+        requires: { evidence: ['kesaksian_joyo'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_bantah_2',
+      },
+      {
+        text: 'Tunjukkan bahwa Suryalaga menyebut jam brankas sebelum diberi tahu, dan Sindunegara menyembunyikan sobekan tiket.',
+        hint: 'Reaksi mencurigakan, tetapi belum membuktikan siapa yang membuka brankas.',
+        tone: 'nyali',
+        requires: { evidence: ['reaksi_saksi'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 2 },
+        next: 'sidang_bantah_2',
+      },
+      {
+        text: 'Berdiam. Biarkan Van Loenen mengisi keheningan.',
+        hint: 'Kau tidak mengajukan bukti. Kepercayaan Sinuhun turun.',
+        tone: 'siasat',
+        effects: { trust: -3 },
+        next: 'sidang_bantah_2',
+      },
+    ],
+  },
+
+  sidang_bantah_2: {
+    id: 'sidang_bantah_2',
+    chapter: 4,
+    title: 'Bantahan Kedua: Ke Mana Uang Itu Pergi',
+    location: 'Kraton — Bangsal Srimanganti',
+    date: 'Maret 1912 · pukul 05.55',
+    isFinal: true,
+    paragraphs: [
+      'Van Loenen membuka map kulitnya lagi. “Tuanku, bahkan bila brankas dibuka dengan kunci, itu hanya membuktikan seorang bendahara mengambil uang. Di mana bukti bahwa uang itu mengalir ke Imogiri, atau bahwa kantor Residen punya kepentingan? Carik ini menyusun cerita dari kertas yang ia kumpulkan sendiri.”',
+      'Suryalaga menatapmu tanpa berkedip. Di belakang, Ayu memegang ujung selendangnya. Sinuhun berkata pelan, “Satu bantahan lagi, Carik. Pilih bukti yang paling kuat.”',
+    ],
+    choices: [
+      {
+        text: 'Tunjukkan surat perintah Sinuhun: kas itu untuk cadangan pangan dan Imogiri, dan Residen tidak boleh tahu.',
+        hint: 'Menegaskan kas itu dana Kraton untuk rakyat, bukan uang pribadi Wirakusuma.',
+        tone: 'siasat',
+        requires: { evidence: ['surat_sandi'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 2 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Bacakan halaman buku besar: f 125.000 dicatat sebagai pinjaman tanah kepada NV Handel Maatschappij, ditandatangani “W”.',
+        hint: 'Menunjukkan uang itu dicatat sebagai pinjaman, bukan untuk keperluan pribadi Wirakusuma.',
+        tone: 'nalar',
+        requires: { evidence: ['halaman_buku'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Tunjukkan surat penarikan 2 Februari: perintah Wirakusuma, cap, dan tanda tangan saksi Sindunegara.',
+        hint: 'Membuktikan penarikan dilakukan lewat administrasi resmi Kepatihan.',
+        tone: 'nalar',
+        requires: { evidence: ['surat_penarikan'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Ulangi bahwa Van Loenen menyebut jumlah uang yang hilang sebelum pengumuman resmi.',
+        hint: 'Menunjukkan Loji Kebon sudah tahu sebelum kasus dibuka.',
+        tone: 'siasat',
+        requires: { evidence: ['slip_van_loenen'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Bacakan rancangan kontrak pengawas keuangan Belanda atas kas Kesultanan.',
+        hint: 'Memperlihatkan kepentingan Belanda terhadap kas Kraton.',
+        tone: 'nalar',
+        requires: { evidence: ['konsep_kontrak'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Tunjukkan surat Wirakusuma: “Uang itu bukan untuk diriku.”',
+        hint: 'Menjelaskan motif, meski hanya pengakuan tertulis seorang tersangka.',
+        tone: 'rasa',
+        requires: { evidence: ['surat_ayah'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 2 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Bacakan daftar 127 nama keluarga Imogiri dan catatan “tanah dirampas 1879”.',
+        hint: 'Menunjukkan ke mana f 75.000 disalurkan.',
+        tone: 'rasa',
+        requires: { evidence: ['daftar_imogiri'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 3 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Bacakan buku setoran dana gelap Loji Kebon selama dua puluh tahun.',
+        hint: 'Bukti terkuat tentang keterlibatan kantor Residen.',
+        tone: 'siasat',
+        requires: { evidence: ['buku_dana_gelap'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 4 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Tunjukkan peta gudang di Beringharjo, tempat f 50.000 masih tersimpan.',
+        hint: 'Menunjukkan sisa uang masih bisa diamankan.',
+        tone: 'nyali',
+        requires: { evidence: ['peta_gudang'] },
+        hideWhenLocked: true,
+        lockText: 'Bukti itu tidak ada di berkasmu.',
+        effects: { trust: 2 },
+        next: 'sidang_putusan',
+      },
+      {
+        text: 'Berdiam. Biarkan Van Loenen menyelesaikan tuduhannya.',
+        hint: 'Kau tidak mengajukan bukti. Kepercayaan Sinuhun turun.',
+        tone: 'siasat',
+        effects: { trust: -3 },
+        next: 'sidang_putusan',
+      },
+    ],
+  },
+
+  sidang_putusan: {
+    id: 'sidang_putusan',
+    chapter: 4,
+    title: 'Kata Terakhir Sebelum Putusan',
+    location: 'Kraton — Bangsal Srimanganti',
+    date: 'Maret 1912 · pukul 06.05',
+    isFinal: true,
+    paragraphs: [
+      'Bantahan terakhir selesai. Angin pagi masuk lewat celah jendela bangsal, membawa bau tanah basah dari alun-alun. Van Loenen menutup map kulitnya perlahan. Suryalaga tidak lagi tersenyum. Sindunegara menatap lantai seolah-olah lantai itu bisa membuka pintu baginya.',
+      'Sinuhun mengangkat tangan. Semua kepala menunduk. “Cukup. Aku sudah mendengar cukup banyak,” kata beliau. “Sekarang, Carik Wira, sebutkan siapa yang harus bertanggung jawab, dan bagaimana kas ini harus diselesaikan.”',
     ],
     choices: [
       {

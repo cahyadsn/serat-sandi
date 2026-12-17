@@ -4,7 +4,8 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 
 ## Fitur
 
-- 4 babak, 25 adegan (termasuk 3 cerita sela), 14 jenis bukti, dan 8 akhir.
+- 4 babak, 28 adegan (termasuk 3 cerita sela dan 2 putaran bantahan di sidang), 14 jenis bukti, dan 8 akhir.
+- Sidang akhir dengan dua putaran bantahan: ajukan bukti yang dimiliki untuk memengaruhi kepercayaan Sinuhun.
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
 - Catatan latar sejarah dan sumber.

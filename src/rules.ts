@@ -1,9 +1,11 @@
 import type { Choice, GameState, Scene } from './story';
 
 export function getVisibleChoices(scene: Scene, state: GameState): Choice[] {
-  return (scene.choices ?? []).filter(
-    (choice) => !(choice.hideWhenFlag && state.flags.includes(choice.hideWhenFlag)),
-  );
+  return (scene.choices ?? []).filter((choice) => {
+    if (choice.hideWhenFlag && state.flags.includes(choice.hideWhenFlag)) return false;
+    if (choice.hideWhenLocked && getChoiceLockReason(choice, state) !== null) return false;
+    return true;
+  });
 }
 
 export function getChoiceLockReason(choice: Choice, state: GameState): string | null {
