@@ -73,37 +73,41 @@ function signed(n: number) {
   return `${n > 0 ? '+' : ''}${n}`;
 }
 
-function loadGame(): GameState | null {
+function hasOwnKey(obj: object, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+export function parseSavedGame(raw: string | null): GameState | null {
   try {
-    const raw = window.localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<GameState>;
-    if (!parsed || typeof parsed.sceneId !== 'string' || !(parsed.sceneId in SCENES)) return null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if (typeof parsed.sceneId !== 'string' || !hasOwnKey(SCENES, parsed.sceneId)) return null;
     const base = createInitialState();
     const state: GameState = {
       sceneId: parsed.sceneId as SceneId,
       trust: typeof parsed.trust === 'number' ? clamp(parsed.trust) : base.trust,
       bond: typeof parsed.bond === 'number' ? clamp(parsed.bond) : base.bond,
       evidence: Array.isArray(parsed.evidence)
-        ? parsed.evidence.filter((id): id is EvidenceId => typeof id === 'string' && id in EVIDENCE)
+        ? parsed.evidence.filter((id): id is EvidenceId => typeof id === 'string' && hasOwnKey(EVIDENCE, id))
         : [],
       flags: Array.isArray(parsed.flags)
         ? parsed.flags.filter((flag): flag is string => typeof flag === 'string')
         : [],
     };
-    if (typeof parsed.endingId === 'string' && parsed.endingId in ENDINGS) {
+    if (typeof parsed.endingId === 'string' && hasOwnKey(ENDINGS, parsed.endingId)) {
       state.endingId = parsed.endingId as EndingId;
     }
     const parseSnapshot = (raw: unknown): Snapshot | undefined => {
-      if (!raw || typeof raw !== 'object') return undefined;
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
       const cp = raw as Partial<Snapshot>;
-      if (typeof cp.sceneId !== 'string' || !(cp.sceneId in SCENES)) return undefined;
+      if (typeof cp.sceneId !== 'string' || !hasOwnKey(SCENES, cp.sceneId)) return undefined;
       return {
         sceneId: cp.sceneId as SceneId,
         trust: typeof cp.trust === 'number' ? clamp(cp.trust) : base.trust,
         bond: typeof cp.bond === 'number' ? clamp(cp.bond) : base.bond,
         evidence: Array.isArray(cp.evidence)
-          ? cp.evidence.filter((id): id is EvidenceId => typeof id === 'string' && id in EVIDENCE)
+          ? cp.evidence.filter((id): id is EvidenceId => typeof id === 'string' && hasOwnKey(EVIDENCE, id))
           : [],
         flags: Array.isArray(cp.flags)
           ? cp.flags.filter((flag): flag is string => typeof flag === 'string')
@@ -120,13 +124,30 @@ function loadGame(): GameState | null {
   }
 }
 
-function loadUnlocked(): EndingId[] {
+export function parseUnlockedEndings(raw: string | null): EndingId[] {
   try {
-    const raw = window.localStorage.getItem(UNLOCK_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((id): id is EndingId => typeof id === 'string' && id in ENDINGS);
+    return parsed.filter(
+      (id): id is EndingId => typeof id === 'string' && hasOwnKey(ENDINGS, id),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function loadGame(): GameState | null {
+  try {
+    return parseSavedGame(window.localStorage.getItem(SAVE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function loadUnlocked(): EndingId[] {
+  try {
+    return parseUnlockedEndings(window.localStorage.getItem(UNLOCK_KEY));
   } catch {
     return [];
   }

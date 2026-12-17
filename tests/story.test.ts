@@ -20,6 +20,7 @@ import {
   rememberHearingStart,
   restoreHearingStart,
 } from '../src/rules.ts';
+import { parseSavedGame, parseUnlockedEndings } from '../src/App.tsx';
 import type {
   Choice,
   Condition,
@@ -907,6 +908,118 @@ test('kedelapan akhir dan semua varian epilog dapat dicapai', () => {
     [...exploration.resolveKinds].sort(),
     [...ALL_RESOLVE_KINDS].sort(),
     'Ada keputusan akhir yang tidak dapat dipilih pada jalur mana pun.',
+  );
+});
+
+test('parsing save rusak hanya menerima kunci milik objek sendiri', () => {
+  assert.equal(parseSavedGame(null), null);
+  assert.equal(parseSavedGame(''), null);
+  assert.equal(parseSavedGame('{bukan json'), null);
+  assert.equal(parseSavedGame('null'), null);
+  assert.equal(parseSavedGame('[]'), null);
+  assert.equal(parseSavedGame('"adegan"'), null);
+  assert.equal(parseSavedGame('{"sceneId":42}'), null);
+
+  for (const inherited of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+    assert.equal(
+      parseSavedGame(JSON.stringify({ sceneId: inherited, trust: 70, bond: 40 })),
+      null,
+      `Adegan "${inherited}" dari prototipe tidak boleh diterima.`,
+    );
+  }
+
+  const parsed = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang_putusan',
+      trust: 130,
+      bond: -5,
+      evidence: ['toString', 'constructor', '__proto__', 'surat_sandi', 'peta_gudang', 7, null],
+      flags: ['uang_50_diselamatkan', 12, null, '__proto__'],
+      endingId: 'toString',
+      checkpoint: { sceneId: 'constructor', trust: 10, bond: 10, evidence: ['surat_sandi'], flags: [] },
+      hearingCheckpoint: {
+        sceneId: '__proto__',
+        trust: 10,
+        bond: 10,
+        evidence: ['surat_sandi'],
+        flags: [],
+      },
+    }),
+  );
+  assert.ok(parsed, 'Save dengan adegan sah harus tetap dapat dimuat.');
+  assert.equal(parsed.sceneId, 'sidang_putusan');
+  assert.equal(parsed.trust, 100, 'Kepercayaan di luar batas harus dijepit.');
+  assert.equal(parsed.bond, 0, 'Ikatan di luar batas harus dijepit.');
+  assert.deepEqual(parsed.evidence, ['surat_sandi', 'peta_gudang']);
+  assert.deepEqual(parsed.flags, ['uang_50_diselamatkan', '__proto__']);
+  assert.equal(parsed.endingId, undefined, 'Akhir dari prototipe tidak boleh diterima.');
+  assert.equal(parsed.checkpoint, undefined, 'Snapshot dengan adegan prototipe harus dibuang.');
+  assert.equal(parsed.hearingCheckpoint, undefined, 'Titik pulih dengan adegan prototipe harus dibuang.');
+
+  const withSnapshots = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang_putusan',
+      trust: 55,
+      bond: 45,
+      evidence: ['surat_sandi'],
+      flags: [],
+      endingId: 'adil',
+      checkpoint: {
+        sceneId: 'sidang_putusan',
+        trust: 60,
+        bond: 50,
+        evidence: ['toString', 'surat_sandi', '__proto__'],
+        flags: ['bendera', 'constructor'],
+      },
+      hearingCheckpoint: {
+        sceneId: 'sidang_bantah_1',
+        trust: 50,
+        bond: 40,
+        evidence: ['constructor', 'tiket_gadai'],
+        flags: [],
+      },
+    }),
+  );
+  assert.ok(withSnapshots, 'Save dengan snapshot sah harus dapat dimuat.');
+  assert.equal(withSnapshots.endingId, 'adil');
+  assert.deepEqual(withSnapshots.checkpoint, {
+    sceneId: 'sidang_putusan',
+    trust: 60,
+    bond: 50,
+    evidence: ['surat_sandi'],
+    flags: ['bendera', 'constructor'],
+  });
+  assert.deepEqual(withSnapshots.hearingCheckpoint, {
+    sceneId: 'sidang_bantah_1',
+    trust: 50,
+    bond: 40,
+    evidence: ['tiket_gadai'],
+    flags: [],
+  });
+
+  const badSnapshots = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang',
+      trust: 50,
+      bond: 30,
+      evidence: [],
+      flags: [],
+      checkpoint: [],
+      hearingCheckpoint: 'toString',
+    }),
+  );
+  assert.ok(badSnapshots);
+  assert.equal(badSnapshots.checkpoint, undefined);
+  assert.equal(badSnapshots.hearingCheckpoint, undefined);
+
+  assert.deepEqual(parseUnlockedEndings(null), []);
+  assert.deepEqual(parseUnlockedEndings('{bukan json'), []);
+  assert.deepEqual(parseUnlockedEndings('{"0":"adil"}'), []);
+  assert.deepEqual(
+    parseUnlockedEndings(
+      JSON.stringify(['toString', 'constructor', '__proto__', 'adil', 'kompromi', 9, null]),
+    ),
+    ['adil', 'kompromi'],
   );
 });
 
