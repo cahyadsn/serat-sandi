@@ -485,7 +485,7 @@ function Landing({
               <strong>14</strong> jenis bukti
             </span>
             <span>
-              <strong>6</strong> akhir
+              <strong>{ENDING_ORDER.length}</strong> akhir
             </span>
             <span>
               <strong>±25</strong> menit
