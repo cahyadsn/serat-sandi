@@ -1,0 +1,1107 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Clock,
+  Eye,
+  Heart,
+  Info,
+  Landmark,
+  Lock,
+  MapPin,
+  RotateCcw,
+  ScrollText,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  CHAPTERS,
+  ENDINGS,
+  ENDING_ORDER,
+  EVIDENCE,
+  EVIDENCE_ORDER,
+  SCENES,
+  cleanSnapshot,
+  createInitialState,
+  matchCondition,
+  resolveEnding,
+} from './story';
+import type {
+  Choice,
+  EndingDef,
+  EndingId,
+  EvidenceId,
+  GameState,
+  Scene,
+  SceneId,
+  Tone,
+} from './story';
+
+const SAVE_KEY = 'serat-sandi-save-v1';
+const UNLOCK_KEY = 'serat-sandi-endings-v1';
+
+const TONE_LABEL: Record<Tone, string> = {
+  nalar: 'Nalar',
+  rasa: 'Rasa',
+  nyali: 'Nyali',
+  siasat: 'Siasat',
+};
+
+type ModalKind = 'history' | 'dossier' | 'reset' | null;
+
+interface Notice {
+  id: number;
+  kind: 'evidence' | 'good' | 'bad';
+  text: string;
+}
+
+function clamp(n: number) {
+  return Math.max(0, Math.min(100, n));
+}
+
+function signed(n: number) {
+  return `${n > 0 ? '+' : ''}${n}`;
+}
+
+function loadGame(): GameState | null {
+  try {
+    const raw = window.localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<GameState>;
+    if (!parsed || typeof parsed.sceneId !== 'string' || !(parsed.sceneId in SCENES)) return null;
+    const base = createInitialState();
+    const state: GameState = {
+      sceneId: parsed.sceneId as SceneId,
+      trust: typeof parsed.trust === 'number' ? clamp(parsed.trust) : base.trust,
+      bond: typeof parsed.bond === 'number' ? clamp(parsed.bond) : base.bond,
+      evidence: Array.isArray(parsed.evidence)
+        ? parsed.evidence.filter((id): id is EvidenceId => typeof id === 'string' && id in EVIDENCE)
+        : [],
+      flags: Array.isArray(parsed.flags)
+        ? parsed.flags.filter((flag): flag is string => typeof flag === 'string')
+        : [],
+    };
+    if (typeof parsed.endingId === 'string' && parsed.endingId in ENDINGS) {
+      state.endingId = parsed.endingId as EndingId;
+    }
+    const cp = parsed.checkpoint;
+    if (cp && typeof cp.sceneId === 'string' && cp.sceneId in SCENES) {
+      state.checkpoint = {
+        sceneId: cp.sceneId as SceneId,
+        trust: typeof cp.trust === 'number' ? clamp(cp.trust) : base.trust,
+        bond: typeof cp.bond === 'number' ? clamp(cp.bond) : base.bond,
+        evidence: Array.isArray(cp.evidence)
+          ? cp.evidence.filter((id): id is EvidenceId => typeof id === 'string' && id in EVIDENCE)
+          : [],
+        flags: Array.isArray(cp.flags)
+          ? cp.flags.filter((flag): flag is string => typeof flag === 'string')
+          : [],
+      };
+    }
+    return state;
+  } catch {
+    return null;
+  }
+}
+
+function loadUnlocked(): EndingId[] {
+  try {
+    const raw = window.localStorage.getItem(UNLOCK_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((id): id is EndingId => typeof id === 'string' && id in ENDINGS);
+  } catch {
+    return [];
+  }
+}
+
+function lockReason(choice: Choice, state: GameState): string | null {
+  const r = choice.requires;
+  if (!r) return null;
+  if (r.evidence && !r.evidence.every((id) => state.evidence.includes(id))) {
+    return choice.lockText ?? 'Bukti belum cukup.';
+  }
+  if (r.flags && !r.flags.every((flag) => state.flags.includes(flag))) {
+    return choice.lockText ?? 'Jalan ini belum terbuka.';
+  }
+  if (r.anyFlags && !r.anyFlags.some((flag) => state.flags.includes(flag))) {
+    return choice.lockText ?? 'Jalan ini belum terbuka.';
+  }
+  if (r.notFlags && r.notFlags.some((flag) => state.flags.includes(flag))) {
+    return choice.lockText ?? 'Jalan ini sudah tertutup.';
+  }
+  if (r.minEvidence !== undefined && state.evidence.length < r.minEvidence) {
+    return choice.lockText ?? 'Bukti belum cukup.';
+  }
+  if (r.minTrust !== undefined && state.trust < r.minTrust) {
+    return choice.lockText ?? 'Kepercayaan Sinuhun belum cukup.';
+  }
+  if (r.minBond !== undefined && state.bond < r.minBond) {
+    return choice.lockText ?? 'Ikatan dengan Ayu belum cukup kuat.';
+  }
+  return null;
+}
+
+function BrandMark() {
+  return (
+    <div className="brand">
+      <span className="brand-mark" aria-hidden="true">
+        <span />
+      </span>
+      <span className="brand-copy">
+        <span className="brand-name">Serat Sandi</span>
+        <span className="brand-sub">Kas Nagari · 1912</span>
+      </span>
+    </div>
+  );
+}
+
+function Divider() {
+  return (
+    <div className="divider" aria-hidden="true">
+      <span />
+      <i />
+      <span />
+    </div>
+  );
+}
+
+function StatBar({
+  label,
+  value,
+  icon,
+  variant,
+}: {
+  label: string;
+  value: number;
+  icon: ReactNode;
+  variant: 'trust' | 'bond';
+}) {
+  return (
+    <div className="stat">
+      <div className="stat-head">
+        <span className="stat-label">
+          {icon}
+          {label}
+        </span>
+        <span className={`stat-value stat-value--${variant}`}>{value}</span>
+      </div>
+      <div className="stat-track">
+        <span className={`stat-fill stat-fill--${variant}`} style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function CaseFile({ state }: { state: GameState }) {
+  const items = EVIDENCE_ORDER.filter((id) => state.evidence.includes(id));
+  const pct = Math.round((items.length / EVIDENCE_ORDER.length) * 100);
+  return (
+    <div className="case-file">
+      <div className="panel-kicker">
+        <span>
+          <ScrollText size={14} /> Berkas Perkara
+        </span>
+        <span className="panel-number">No. 07 / 1912</span>
+      </div>
+
+      <div className="stats">
+        <StatBar
+          label="Kepercayaan Sinuhun"
+          value={state.trust}
+          icon={<ShieldCheck size={15} />}
+          variant="trust"
+        />
+        <StatBar
+          label="Ikatan dengan Ayu"
+          value={state.bond}
+          icon={<Heart size={15} />}
+          variant="bond"
+        />
+      </div>
+
+      <div className="evidence-head">
+        <span>Bukti Terkumpul</span>
+        <span className="evidence-count">
+          <strong>{items.length}</strong> / {EVIDENCE_ORDER.length}
+        </span>
+      </div>
+      <div className="evidence-bar" aria-hidden="true">
+        <span style={{ width: `${pct}%` }} />
+      </div>
+
+      {items.length === 0 ? (
+        <div className="empty-evidence">
+          <Eye size={19} />
+          <p>
+            Berkas masih kosong. Setiap pilihan bisa menambah petunjuk, atau membuatnya hilang.
+          </p>
+        </div>
+      ) : (
+        <ol className="evidence-list">
+          {items.map((id, index) => {
+            const ev = EVIDENCE[id];
+            return (
+              <li key={id} className="evidence-item">
+                <span className="ev-no">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <div className="ev-title">
+                    {ev.title}
+                    <span className="ev-cat">{ev.category}</span>
+                  </div>
+                  <p className="ev-detail">{ev.detail}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <div className="case-foot">
+        <Info size={14} />
+        <p>
+          Bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu menentukan akhir ceritamu. Tidak semua
+          akhir bisa dibuka dalam satu kali jalan.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Modal({
+  title,
+  kicker,
+  onClose,
+  children,
+  wide = false,
+}: {
+  title: string;
+  kicker: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <div className="modal-backdrop" onMouseDown={onClose} role="presentation">
+      <div
+        className={`modal ${wide ? 'modal-wide' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="modal-head">
+          <div>
+            <p className="modal-kicker">{kicker}</p>
+            <h2>{title}</h2>
+          </div>
+          <button type="button" className="icon-btn icon-btn--dark" onClick={onClose} aria-label="Tutup">
+            <X size={19} />
+          </button>
+        </div>
+        <div className="modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function HistoryContent() {
+  return (
+    <div className="history">
+      <p className="history-lead">
+        <strong>Serat Sandi Kas Nagari</strong> adalah fiksi sejarah. Pencurian kas, brankas di
+        Gedhong Kuning, dan tokoh Wira, Ayu, Wirakusuma, Suryalaga, Sindunegara, Van Loenen, Kemat,
+        serta Rara Warni adalah rekaan. Latar waktu, tempat, jabatan, dan tokoh sejarah di
+        belakangnya mengacu pada sumber-sumber di bawah.
+      </p>
+
+      <h3>Ngayogyakarta pada 1912</h3>
+      <p>
+        Sri Sultan Hamengku Buwono VII bertakhta dari 1877 sampai 1921. Ia dijuluki{' '}
+        <em>Sultan Sugih</em> karena kas Kraton makmur dari sewa tanah dan pabrik-pabrik gula pada
+        era ekonomi liberal. Beliau juga mendukung pendidikan dan kesenian, antara lain sekolah di
+        Bangsal Srimanganti dan pertunjukan Wayang Wong. Kekuasaan politiknya tetap dibatasi
+        kontrak dengan pemerintah kolonial.
+      </p>
+      <p>
+        Kepatihan adalah kantor dan kediaman <em>Pepatih Dalem</em> bergelar Danureja, pejabat
+        setingkat perdana menteri yang menjadi penghubung Kraton dengan pemerintah kolonial. Loji
+        Kebon, kantor Residen Yogyakarta, kini menjadi Gedung Agung. Pada 1 Maret 1912, Kanjeng
+        Pangeran Harya Adipati Danureja VII mulai menjabat sebagai patih.
+      </p>
+      <p>
+        Garebeg Mulud adalah perayaan kelahiran Nabi Muhammad yang diadakan Kraton setiap bulan
+        Rabiulawal. Uang dalam cerita memakai gulden (florin) Hindia Belanda. Angka f 125.000
+        adalah jumlah yang sangat besar untuk ukuran seorang carik.
+      </p>
+
+      <h3>Yang nyata dan yang rekaan</h3>
+      <div className="history-columns">
+        <div>
+          <h4>Latar sejarah</h4>
+          <ul>
+            <li>Hamengku Buwono VII (1877–1921) dan sebutan Sultan Sugih.</li>
+            <li>Pabrik gula, sewa tanah, dan jaringan kereta api NIS.</li>
+            <li>Kepatihan, Loji Kebon, Gedhong Kuning, Tamansari, Srimanganti.</li>
+            <li>Kontrak politik dan peran Residen Yogyakarta.</li>
+            <li>Garebeg Mulud dan Wayang Wong pada masa HB VII.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Rekaan cerita</h4>
+          <ul>
+            <li>Hilangnya f 125.000 dari Kas Cagar Pangan.</li>
+            <li>Raden Mas Wira, Raden Ayu Wulandari, R.T. Wirakusuma.</li>
+            <li>KPH Suryalaga, K.R.T. Sindunegara, Hendrik van Loenen, Kemat, Rara Warni.</li>
+            <li>Buku dana gelap Loji dan rencana pengawas keuangan.</li>
+            <li>Seluruh dialog dan keputusan yang kau ambil.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Istilah</h3>
+      <dl className="glossary">
+        <div>
+          <dt>Carik</dt>
+          <dd>Juru tulis atau pegawai administrasi di lingkungan Kepatihan.</dd>
+        </div>
+        <div>
+          <dt>Abdi dalem</dt>
+          <dd>Pegawai Kraton yang mengabdi kepada Sultan dengan tugas dan pangkat tertentu.</dd>
+        </div>
+        <div>
+          <dt>Pepatih Dalem</dt>
+          <dd>Pejabat tertinggi setelah Sultan, bergelar Danureja, berkedudukan di Kepatihan.</dd>
+        </div>
+        <div>
+          <dt>Loji Kebon</dt>
+          <dd>Kantor Residen Yogyakarta dan perumahannya, sekarang Gedung Agung.</dd>
+        </div>
+        <div>
+          <dt>Garebeg</dt>
+          <dd>Upacara tahunan Kraton, termasuk Garebeg Mulud pada bulan Rabiulawal.</dd>
+        </div>
+        <div>
+          <dt>Gulden</dt>
+          <dd>Mata uang Hindia Belanda, juga disebut florin dan ditulis dengan lambang f.</dd>
+        </div>
+      </dl>
+
+      <h3>Bacaan</h3>
+      <ul className="sources">
+        <li>
+          <a
+            href="https://www.kratonjogja.id/raja-raja/8-sri-sultan-hamengku-buwono-vii"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Kraton Jogja — Sri Sultan Hamengku Buwono VII
+          </a>
+        </li>
+        <li>
+          <a
+            href="http://kratonjogja.id/ragam/3-takhta-yogyakarta-dan-gelombang-zaman"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Kraton Jogja — Takhta Yogyakarta dan Gelombang Zaman
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://www.kratonjogja.id/ragam/8-pepatih-dalem-kesultanan-yogyakarta"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Kraton Jogja — Pepatih Dalem Kesultanan Yogyakarta
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://budaya.jogjaprov.go.id/artikel/detail/369-yogyakarta-masa-kolonial"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Dinas Kebudayaan DIY — Yogyakarta Masa Kolonial
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://www.kratonjogja.id/kagungan-dalem/56-wayang-wong-drama-tari-kenegaraan-keraton-yogyakarta"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Kraton Jogja — Wayang Wong pada Masa HB VII
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://www.kratonjogja.id/abdi-dalem/3-tugas-dan-fungsi-abdi-dalem"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Kraton Jogja — Tugas dan Fungsi Abdi Dalem
+          </a>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function Landing({
+  onStart,
+  onHistory,
+  unlockedCount,
+}: {
+  onStart: () => void;
+  onHistory: () => void;
+  unlockedCount: number;
+}) {
+  return (
+    <div className="landing">
+      <div className="landing-bg" aria-hidden="true" />
+      <div className="landing-shade" aria-hidden="true" />
+
+      <header className="landing-top">
+        <BrandMark />
+        <button type="button" className="ghost-btn" onClick={onHistory}>
+          <BookOpen size={16} />
+          Latar Sejarah
+        </button>
+      </header>
+
+      <main className="landing-main">
+        <div className="landing-copy">
+          <p className="eyebrow">
+            <span aria-hidden="true" />
+            Fiksi sejarah interaktif · Ngayogyakarta, 1912
+          </p>
+          <h1 className="landing-title">
+            <span className="title-top">Serat Sandi</span>
+            <span className="title-bottom">Kas Nagari</span>
+          </h1>
+          <p className="landing-lead">
+            Seratus dua puluh lima ribu gulden lenyap dari brankas Kraton. Tujuh hari sebelum
+            Garebeg, seorang carik dipanggil raja untuk menemukannya—tanpa membangunkan Belanda.
+          </p>
+          <p className="landing-sub">
+            Pilih jalanmu. Kumpulkan bukti. Tentukan siapa yang membayar, dan siapa yang kau
+            lindungi.
+          </p>
+
+          <div className="landing-actions">
+            <button type="button" className="btn btn-primary btn-lg" onClick={onStart}>
+              Mulai Menyelidiki
+              <ArrowRight size={18} />
+            </button>
+            <button type="button" className="btn btn-ghost btn-lg" onClick={onHistory}>
+              <BookOpen size={17} />
+              Baca Latar Sejarah
+            </button>
+          </div>
+
+          <div className="landing-facts" aria-label="Ringkasan cerita">
+            <span>
+              <strong>4</strong> babak
+            </span>
+            <span>
+              <strong>14</strong> jenis bukti
+            </span>
+            <span>
+              <strong>6</strong> akhir
+            </span>
+            <span>
+              <strong>±25</strong> menit
+            </span>
+          </div>
+        </div>
+      </main>
+
+      <aside className="secret-file" aria-hidden="true">
+        <div className="secret-file-inner">
+          <p className="file-label">Berkas Rahasia · No. 07</p>
+          <p className="file-title">Kas Cagar Pangan</p>
+          <div className="file-rule" />
+          <dl>
+            <div>
+              <dt>Jumlah hilang</dt>
+              <dd>f 125.000</dd>
+            </div>
+            <div>
+              <dt>Tersangka</dt>
+              <dd>?</dd>
+            </div>
+            <div>
+              <dt>Harus selesai</dt>
+              <dd>Sebelum Garebeg</dd>
+            </div>
+          </dl>
+          <div className="wax-seal">
+            <span>VII</span>
+          </div>
+        </div>
+      </aside>
+
+      <footer className="landing-foot">
+        <span>Kraton Ngayogyakarta Hadiningrat · Masa Sri Sultan Hamengku Buwono VII</span>
+        <span>
+          {unlockedCount > 0 ? `${unlockedCount} dari 6 akhir telah terbuka` : 'Cerita fiksi sejarah'}
+        </span>
+      </footer>
+    </div>
+  );
+}
+
+function ChoiceList({
+  scene,
+  state,
+  onChoose,
+}: {
+  scene: Scene;
+  state: GameState;
+  onChoose: (choice: Choice) => void;
+}) {
+  const choices = (scene.choices ?? []).filter(
+    (c) => !(c.hideWhenFlag && state.flags.includes(c.hideWhenFlag)),
+  );
+
+  if (choices.length === 0) return null;
+
+  return (
+    <section className="choices" aria-label="Pilihan">
+      <div className="choices-head">
+        <span>Apa yang kau lakukan?</span>
+        <i aria-hidden="true" />
+      </div>
+      <div className="choice-list">
+        {choices.map((choice, index) => {
+          const locked = lockReason(choice, state);
+          const hint = locked ?? choice.hint;
+          return (
+            <button
+              key={`${index}-${choice.text}`}
+              type="button"
+              className={`choice choice--${choice.tone} ${locked ? 'is-locked' : ''}`}
+              disabled={Boolean(locked)}
+              onClick={() => onChoose(choice)}
+            >
+              <span className="choice-tone">{TONE_LABEL[choice.tone]}</span>
+              <span className="choice-copy">
+                <span className="choice-text">{choice.text}</span>
+                {hint && <span className={`choice-hint ${locked ? 'choice-hint--locked' : ''}`}>{hint}</span>}
+              </span>
+              <span className="choice-icon" aria-hidden="true">
+                {locked ? <Lock size={16} /> : <ArrowRight size={17} />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function GameScreen({
+  state,
+  onChoose,
+  onNext,
+  onOpenDossier,
+  onReset,
+  onHistory,
+}: {
+  state: GameState;
+  onChoose: (choice: Choice) => void;
+  onNext: () => void;
+  onOpenDossier: () => void;
+  onReset: () => void;
+  onHistory: () => void;
+}) {
+  const scene = SCENES[state.sceneId];
+  const chapter = CHAPTERS[scene.chapter - 1];
+  const branches = (scene.branches ?? []).filter((b) => matchCondition(b.when, state));
+  const paragraphs = [...scene.paragraphs, ...branches.flatMap((b) => b.paragraphs)];
+  const hasChoices = (scene.choices ?? []).some(
+    (c) => !(c.hideWhenFlag && state.flags.includes(c.hideWhenFlag)),
+  );
+
+  return (
+    <div className="game">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <BrandMark />
+          <nav className="chapter-steps" aria-label="Babak cerita">
+            {CHAPTERS.map((ch) => (
+              <div
+                key={ch.n}
+                className={`step ${ch.n === chapter.n ? 'is-current' : ''} ${
+                  ch.n < chapter.n ? 'is-done' : ''
+                }`}
+                aria-current={ch.n === chapter.n ? 'step' : undefined}
+              >
+                <span className="step-no">{ch.roman}</span>
+                <span className="step-title">{ch.title}</span>
+              </div>
+            ))}
+          </nav>
+          <div className="topbar-actions">
+            <button type="button" className="icon-text-btn topbar-history" onClick={onHistory}>
+              <BookOpen size={16} />
+              <span>Sejarah</span>
+            </button>
+            <button type="button" className="icon-text-btn only-compact" onClick={onOpenDossier}>
+              <ScrollText size={16} />
+              <span>Berkas</span>
+              <span className="count-pill">{state.evidence.length}</span>
+            </button>
+            <button
+              type="button"
+              className="icon-btn icon-btn--light"
+              aria-label="Ulangi cerita dari awal"
+              title="Ulangi cerita"
+              onClick={onReset}
+            >
+              <RotateCcw size={17} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mobile-hud">
+        <button type="button" className="hud-pill" onClick={onOpenDossier}>
+          <ScrollText size={14} />
+          Bukti <strong>{state.evidence.length}</strong>
+        </button>
+        <button type="button" className="hud-pill" onClick={onOpenDossier}>
+          <ShieldCheck size={14} />
+          Sinuhun <strong>{state.trust}</strong>
+        </button>
+        <button type="button" className="hud-pill" onClick={onOpenDossier}>
+          <Heart size={14} />
+          Ayu <strong>{state.bond}</strong>
+        </button>
+      </div>
+
+      <div className="game-grid">
+        <main className="story-col">
+          <article className="story-card" key={scene.id} aria-labelledby="scene-title">
+            <div className="story-topline">
+              <span className="chapter-label">Bab {chapter.roman}</span>
+              <span className="chapter-name">{chapter.title}</span>
+            </div>
+            <h1 id="scene-title" className="scene-title">
+              {scene.title}
+            </h1>
+            <div className="scene-meta">
+              <span>
+                <MapPin size={14} />
+                {scene.location}
+              </span>
+              <span>
+                <Clock size={14} />
+                {scene.date}
+              </span>
+            </div>
+            <Divider />
+
+            <div className="prose">
+              {paragraphs.map((p, index) => (
+                <p
+                  key={index}
+                  className={index === 0 && !p.startsWith('“') ? 'dropcap' : undefined}
+                >
+                  {p}
+                </p>
+              ))}
+            </div>
+
+            {scene.isFinal && (
+              <div className="case-strength" aria-label="Kekuatan berkas">
+                <div className="case-strength-head">
+                  <span>
+                    <Landmark size={15} /> Kekuatan berkasmu
+                  </span>
+                  <strong>
+                    {state.evidence.length} dari {EVIDENCE_ORDER.length} bukti
+                  </strong>
+                </div>
+                <div className="case-strength-track">
+                  <span
+                    style={{
+                      width: `${Math.min(100, (state.evidence.length / EVIDENCE_ORDER.length) * 100 * 1.15)}%`,
+                    }}
+                  />
+                </div>
+                <p>
+                  Kebenaran penuh menuntut berkas yang kuat, buku dana gelap, daftar nama, dan uang
+                  di gudang yang sudah diamankan.
+                </p>
+              </div>
+            )}
+
+            {hasChoices ? (
+              <ChoiceList scene={scene} state={state} onChoose={onChoose} />
+            ) : (
+              scene.next && (
+                <div className="continue-row">
+                  <button type="button" className="btn btn-primary btn-lg" onClick={onNext}>
+                    {scene.nextLabel ?? 'Lanjut'}
+                    <ArrowRight size={18} />
+                  </button>
+                </div>
+              )
+            )}
+          </article>
+
+          <p className="fiction-note">
+            Serat Sandi Kas Nagari adalah fiksi sejarah. Tokoh dan kasusnya rekaan; latar kota,
+            jabatan, dan masa pemerintahannya mengacu pada sumber sejarah.
+          </p>
+        </main>
+
+        <aside className="sidebar" aria-label="Berkas perkara">
+          <CaseFile state={state} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function EndingScreen({
+  state,
+  ending,
+  unlocked,
+  onBack,
+  onReset,
+  onHistory,
+}: {
+  state: GameState;
+  ending: EndingDef;
+  unlocked: EndingId[];
+  onBack: () => void;
+  onReset: () => void;
+  onHistory: () => void;
+}) {
+  const extra =
+    ending.variants
+      ?.filter((v) => matchCondition(v.when, state))
+      .flatMap((v) => v.paragraphs) ?? [];
+  const paragraphs = [...ending.paragraphs, ...extra];
+
+  return (
+    <div className="ending">
+      <header className="ending-top">
+        <BrandMark />
+        <span className="ending-top-label">Arsip Akhir · Berkas 07 / 1912</span>
+      </header>
+
+      <main className="ending-paper">
+        <div className="ending-seal" aria-hidden="true">
+          <span>{ending.roman}</span>
+        </div>
+        <p className="ending-kicker">{ending.kicker}</p>
+        <h1 className="ending-title">{ending.title}</h1>
+        <p className="ending-summary">{ending.summary}</p>
+        <Divider />
+
+        <div className="prose ending-prose">
+          {paragraphs.map((p, index) => (
+            <p key={index} className={index === 0 && !p.startsWith('“') ? 'dropcap' : undefined}>
+              {p}
+            </p>
+          ))}
+        </div>
+
+        <div className="verdict">
+          <span className="verdict-label">Akibat</span>
+          <p>{ending.verdict}</p>
+        </div>
+
+        <div className="ending-stats" aria-label="Statistik akhir">
+          <div>
+            <ShieldCheck size={16} />
+            <span>Kepercayaan Sinuhun</span>
+            <strong>{state.trust}</strong>
+          </div>
+          <div>
+            <Heart size={16} />
+            <span>Ikatan dengan Ayu</span>
+            <strong>{state.bond}</strong>
+          </div>
+          <div>
+            <ScrollText size={16} />
+            <span>Bukti di berkas</span>
+            <strong>
+              {state.evidence.length}/{EVIDENCE_ORDER.length}
+            </strong>
+          </div>
+        </div>
+
+        <div className="ending-actions">
+          {state.checkpoint && (
+            <button type="button" className="btn btn-primary" onClick={onBack}>
+              <RotateCcw size={17} />
+              Kembali ke Persidangan
+            </button>
+          )}
+          <button type="button" className="btn btn-outline" onClick={onReset}>
+            <RotateCcw size={17} />
+            Ulangi dari Awal
+          </button>
+          <button type="button" className="btn btn-outline" onClick={onHistory}>
+            <BookOpen size={17} />
+            Latar Sejarah
+          </button>
+        </div>
+      </main>
+
+      <section className="collection" aria-labelledby="collection-title">
+        <div className="collection-head">
+          <p className="eyebrow eyebrow--center">
+            <Sparkles size={14} />
+            Arsip Akhir
+          </p>
+          <h2 id="collection-title">
+            {unlocked.length} dari {ENDING_ORDER.length} akhir telah kaubuka
+          </h2>
+        </div>
+        <div className="seal-grid">
+          {ENDING_ORDER.map((id) => {
+            const def = ENDINGS[id];
+            const open = unlocked.includes(id);
+            const current = id === ending.id;
+            return (
+              <div
+                key={id}
+                className={`seal-card ${open ? 'is-open' : 'is-locked'} ${
+                  current ? 'is-current' : ''
+                }`}
+              >
+                {open ? (
+                  <>
+                    <span className="seal-roman">{def.roman}</span>
+                    <span className="seal-title">{def.title}</span>
+                    <span className="seal-tag">{current ? 'Baru saja kau capai' : 'Sudah terbuka'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock size={16} />
+                    <span className="seal-title">Tersegel</span>
+                    <span className="seal-tag">Akhir {def.roman}</span>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <p className="collection-note">
+          Kembali ke persidangan untuk mencoba keputusan lain, atau ulangi dari awal untuk menemukan
+          bukti yang terlewat.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+export default function App() {
+  const [state, setState] = useState<GameState | null>(() => loadGame());
+  const [unlocked, setUnlocked] = useState<EndingId[]>(() => loadUnlocked());
+  const [modal, setModal] = useState<ModalKind>(null);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const noticeId = useRef(0);
+
+  useEffect(() => {
+    try {
+      if (state) window.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      else window.localStorage.removeItem(SAVE_KEY);
+    } catch {
+      /* Penyimpanan lokal tidak tersedia; cerita tetap bisa dimainkan. */
+    }
+  }, [state]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(UNLOCK_KEY, JSON.stringify(unlocked));
+    } catch {
+      /* Abaikan bila penyimpanan lokal tidak tersedia. */
+    }
+  }, [unlocked]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [state?.sceneId, state?.endingId]);
+
+  useEffect(() => {
+    if (!modal) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setModal(null);
+    };
+    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [modal]);
+
+  const pushNotices = (items: Omit<Notice, 'id'>[]) => {
+    if (items.length === 0) return;
+    const withId = items.map((item) => ({ ...item, id: ++noticeId.current }));
+    setNotices((prev) => [...prev, ...withId].slice(-4));
+    window.setTimeout(() => {
+      setNotices((prev) => prev.filter((n) => !withId.some((w) => w.id === n.id)));
+    }, 5200);
+  };
+
+  const handleStart = () => {
+    setState(createInitialState());
+    setModal(null);
+  };
+
+  const handleReset = () => {
+    setState(null);
+    setModal(null);
+    setNotices([]);
+    window.scrollTo(0, 0);
+  };
+
+  const handleChoice = (choice: Choice) => {
+    if (!state) return;
+
+    if (choice.resolve) {
+      const snapshot = cleanSnapshot(state);
+      const { endingId, extraFlags } = resolveEnding(state, choice.resolve);
+      const nextState: GameState = {
+        ...state,
+        flags: Array.from(new Set([...state.flags, ...extraFlags])),
+        endingId,
+        checkpoint: snapshot,
+      };
+      setState(nextState);
+      setNotices([]);
+      setUnlocked((prev) => (prev.includes(endingId) ? prev : [...prev, endingId]));
+      return;
+    }
+
+    if (!choice.next) return;
+    const fx = choice.effects ?? {};
+    const freshEvidence = (fx.addEvidence ?? []).filter((id) => !state.evidence.includes(id));
+    const nextState: GameState = {
+      sceneId: choice.next,
+      trust: clamp(state.trust + (fx.trust ?? 0)),
+      bond: clamp(state.bond + (fx.bond ?? 0)),
+      evidence: [...state.evidence, ...freshEvidence],
+      flags: Array.from(new Set([...state.flags, ...(fx.flags ?? [])])),
+    };
+
+    const items: Omit<Notice, 'id'>[] = freshEvidence.map((id) => ({
+      kind: 'evidence',
+      text: `Bukti baru · ${EVIDENCE[id].title}`,
+    }));
+    if (fx.trust) {
+      items.push({
+        kind: fx.trust > 0 ? 'good' : 'bad',
+        text: `Kepercayaan Sinuhun ${signed(fx.trust)}`,
+      });
+    }
+    if (fx.bond) {
+      items.push({
+        kind: fx.bond > 0 ? 'good' : 'bad',
+        text: `Ikatan dengan Ayu ${signed(fx.bond)}`,
+      });
+    }
+
+    pushNotices(items);
+    setState(nextState);
+  };
+
+  const handleNext = () => {
+    if (!state) return;
+    const scene = SCENES[state.sceneId];
+    if (!scene.next) return;
+    setState({ ...state, sceneId: scene.next });
+  };
+
+  const handleBackToHearing = () => {
+    if (!state?.checkpoint) return;
+    const cp = state.checkpoint;
+    setState({ ...cp });
+    setNotices([]);
+  };
+
+  const ending = state?.endingId ? ENDINGS[state.endingId] : null;
+  const unlockedCount = unlocked.length;
+
+  return (
+    <>
+      {!state && (
+        <Landing onStart={handleStart} onHistory={() => setModal('history')} unlockedCount={unlockedCount} />
+      )}
+
+      {state && !ending && (
+        <GameScreen
+          state={state}
+          onChoose={handleChoice}
+          onNext={handleNext}
+          onOpenDossier={() => setModal('dossier')}
+          onReset={() => setModal('reset')}
+          onHistory={() => setModal('history')}
+        />
+      )}
+
+      {state && ending && (
+        <EndingScreen
+          state={state}
+          ending={ending}
+          unlocked={unlocked}
+          onBack={handleBackToHearing}
+          onReset={handleReset}
+          onHistory={() => setModal('history')}
+        />
+      )}
+
+      <div className="notice-stack" aria-live="polite" aria-atomic="false">
+        {notices.map((notice) => (
+          <div key={notice.id} className={`notice notice--${notice.kind}`}>
+            <span className="notice-dot" aria-hidden="true" />
+            {notice.text}
+          </div>
+        ))}
+      </div>
+
+      {modal === 'history' && (
+        <Modal title="Latar Sejarah & Catatan" kicker="Ngayogyakarta, 1912" wide onClose={() => setModal(null)}>
+          <HistoryContent />
+        </Modal>
+      )}
+
+      {modal === 'dossier' && state && (
+        <Modal title="Berkas Perkara" kicker="No. 07 / 1912" onClose={() => setModal(null)}>
+          <CaseFile state={state} />
+        </Modal>
+      )}
+
+      {modal === 'reset' && (
+        <Modal title="Ulangi dari awal?" kicker="Mulai kembali" onClose={() => setModal(null)}>
+          <div className="confirm">
+            <p>
+              Progres cerita, bukti, dan statistik saat ini akan dihapus. Akhir yang sudah pernah
+              kaubuka tetap tersimpan di Arsip Akhir.
+            </p>
+            <div className="confirm-actions">
+              <button type="button" className="btn btn-primary" onClick={handleReset}>
+                Ya, ulangi dari awal
+              </button>
+              <button type="button" className="btn btn-outline" onClick={() => setModal(null)}>
+                Batal
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
