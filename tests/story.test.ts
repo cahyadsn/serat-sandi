@@ -17,9 +17,15 @@ import {
   carryHearingStart,
   getChoiceLockReason,
   getVisibleChoices,
+  recordPresentedEvidence,
   rememberHearingStart,
   restoreHearingStart,
 } from '../src/rules.ts';
+import {
+  buildEndingSummary,
+  inferFinalResolve,
+  listUnmetRequirements,
+} from '../src/summary.ts';
 import { parseSavedGame, parseUnlockedEndings } from '../src/App.tsx';
 import type {
   Choice,
@@ -909,6 +915,180 @@ test('kedelapan akhir dan semua varian epilog dapat dicapai', () => {
     [...ALL_RESOLVE_KINDS].sort(),
     'Ada keputusan akhir yang tidak dapat dipilih pada jalur mana pun.',
   );
+});
+
+test('bukti yang diajukan saat bantahan tercatat tanpa duplikat', () => {
+  const first = sceneChoice('sidang_bantah_1', 'Ajukan pemeriksaan brankas');
+  const silence = sceneChoice('sidang_bantah_1', 'Berdiam');
+  const second = sceneChoice('sidang_bantah_2', 'Bacakan buku setoran dana gelap');
+  const start = stateWith({
+    sceneId: 'sidang_bantah_1',
+    evidence: ['brankas_paksa', 'kunci_rangkap', 'buku_dana_gelap'],
+  });
+
+  assert.deepEqual(recordPresentedEvidence(start, first), ['brankas_paksa']);
+  assert.deepEqual(recordPresentedEvidence(start, silence), undefined);
+
+  const afterRoundOne: GameState = { ...start, presentedEvidence: ['brankas_paksa'] };
+  assert.deepEqual(recordPresentedEvidence(afterRoundOne, silence), ['brankas_paksa']);
+
+  const roundTwo: GameState = { ...afterRoundOne, sceneId: 'sidang_bantah_2' };
+  assert.deepEqual(recordPresentedEvidence(roundTwo, second), ['brankas_paksa', 'buku_dana_gelap']);
+
+  const outsideHearing = stateWith({ sceneId: 'sidang_putusan', presentedEvidence: ['surat_sandi'] });
+  assert.deepEqual(recordPresentedEvidence(outsideHearing, first), ['surat_sandi']);
+
+  const repeated: GameState = { ...roundTwo, presentedEvidence: ['brankas_paksa'] };
+  const repeatedChoice: Choice = { ...second, requires: { evidence: ['brankas_paksa'] } };
+  assert.deepEqual(recordPresentedEvidence(repeated, repeatedChoice), ['brankas_paksa']);
+});
+
+test('ringkasan akhir menjelaskan bukti bantahan, keputusan, syarat kurang, dan petunjuk', () => {
+  const failedExpose = stateWith({
+    sceneId: 'sidang_putusan',
+    trust: 20,
+    bond: 45,
+    evidence: ['surat_sandi', 'brankas_paksa', 'tiket_gadai', 'surat_penarikan', 'slip_van_loenen'],
+    flags: [
+      'sindunegara_kooperatif',
+      'van_loenen_tertipu',
+      'baca_surat_ayah',
+      'suryalaga_lawan',
+      'rencana_sowan',
+      'ruang_dikunci',
+    ],
+    endingId: 'gagal',
+    finalResolve: 'expose',
+    presentedEvidence: ['brankas_paksa', 'slip_van_loenen'],
+  });
+  const summary = buildEndingSummary(failedExpose);
+
+  assert.deepEqual(summary.presentedEvidence, ['brankas_paksa', 'slip_van_loenen']);
+  assert.deepEqual(
+    summary.decisions.map((decision) => decision.topic),
+    [
+      'Sindunegara',
+      'Van Loenen',
+      'Surat Wirakusuma',
+      'Suryalaga',
+      'Wirakusuma di ruang brankas',
+      'Sebelum fajar',
+      'Putusan akhir',
+    ],
+  );
+  assert.equal(summary.decisions[summary.decisions.length - 1]?.text, 'Membacakan semua bukti dan menuding Wirakusuma.');
+  assert.deepEqual(summary.unmetRequirements, [
+    'Buku Dana Gelap Loji belum ada di berkas.',
+    'Daftar 127 Nama belum ada di berkas.',
+    'Bukti di berkas baru 5 dari 6 yang dibutuhkan.',
+    'f 50.000 di gudang Beringharjo belum diamankan.',
+    'Kepercayaan Sinuhun baru 20, minimal 25.',
+  ]);
+  assert.equal(summary.missedHints.length, 2);
+  assert.deepEqual(summary.missedHints[0].evidence, ['daftar_imogiri', 'buku_dana_gelap', 'peta_gudang']);
+  assert.deepEqual(summary.missedHints[1].evidence, ['kunci_rangkap']);
+  assert.ok(summary.missedHints.every((hint) => hint.evidence.every((id) => !failedExpose.evidence.includes(id))));
+});
+
+test('syarat kurang mengikuti jenis akhir dan sisa bukti', () => {
+  const allEvidence = [...EVIDENCE_ORDER];
+  const adil = stateWith({
+    endingId: 'adil',
+    finalResolve: 'expose',
+    trust: 50,
+    evidence: allEvidence,
+    flags: ['uang_50_diselamatkan'],
+    presentedEvidence: ['brankas_paksa', 'buku_dana_gelap'],
+  });
+  const adilSummary = buildEndingSummary(adil);
+  assert.deepEqual(adilSummary.unmetRequirements, []);
+  assert.deepEqual(adilSummary.missedHints, []);
+  assert.deepEqual(adilSummary.presentedEvidence, ['brankas_paksa', 'buku_dana_gelap']);
+
+  const setengah = stateWith({
+    endingId: 'setengah',
+    finalResolve: 'expose',
+    trust: 50,
+    evidence: allEvidence.slice(0, 8),
+    presentedEvidence: ['brankas_paksa', 'halaman_buku'],
+  });
+  assert.deepEqual(listUnmetRequirements(setengah), [
+    'Buku Dana Gelap Loji belum ada di berkas.',
+    'Daftar 127 Nama belum ada di berkas.',
+    'f 50.000 di gudang Beringharjo belum diamankan.',
+  ]);
+
+  const gagalBargain = stateWith({
+    endingId: 'gagal',
+    finalResolve: 'bargain',
+    trust: 24,
+    evidence: allEvidence.slice(0, 4),
+  });
+  assert.deepEqual(listUnmetRequirements(gagalBargain), [
+    'Bukti di berkas baru 4 dari 5 yang dibutuhkan.',
+    'Kepercayaan Sinuhun baru 24, minimal 25.',
+  ]);
+
+  const salah = stateWith({
+    endingId: 'salah',
+    evidence: allEvidence.slice(0, 3),
+    flags: ['target_suryalaga'],
+  });
+  assert.equal(inferFinalResolve(salah), 'accuse_suryalaga');
+  const salahSummary = buildEndingSummary(salah);
+  assert.deepEqual(salahSummary.unmetRequirements, []);
+  assert.equal(
+    salahSummary.decisions[salahSummary.decisions.length - 1]?.text,
+    'Menuding Suryalaga sebagai dalang.',
+  );
+
+  const legacyGagal = stateWith({ endingId: 'gagal', evidence: allEvidence.slice(0, 2) });
+  assert.deepEqual(listUnmetRequirements(legacyGagal), [
+    'Pilihan akhir tidak tercatat pada save lama. Ulangi putusan untuk melihat syarat yang kurang.',
+  ]);
+
+  for (const id of ENDING_ORDER) {
+    const sample = exploration.endingSamples[id];
+    assert.ok(sample, `Akhir ${id} harus punya contoh keadaan.`);
+    const built = buildEndingSummary(sample);
+    assert.ok(built.missedHints.length <= 2, `Akhir ${id} tidak boleh memberi lebih dari dua petunjuk.`);
+  }
+});
+
+test('parsing save memvalidasi pilihan akhir dan bukti bantahan', () => {
+  const parsed = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang_putusan',
+      trust: 30,
+      bond: 40,
+      evidence: ['surat_sandi'],
+      flags: [],
+      endingId: 'gagal',
+      finalResolve: 'expose',
+      presentedEvidence: ['brankas_paksa', 'toString', '__proto__', 'brankas_paksa', 5, null],
+    }),
+  );
+  assert.ok(parsed);
+  assert.equal(parsed.finalResolve, 'expose');
+  assert.deepEqual(parsed.presentedEvidence, ['brankas_paksa']);
+
+  for (const badResolve of ['toString', 'constructor', '__proto__', 'menyerah', 42]) {
+    const bad = parseSavedGame(
+      JSON.stringify({
+        sceneId: 'sidang_putusan',
+        trust: 30,
+        bond: 40,
+        evidence: [],
+        flags: [],
+        endingId: 'gagal',
+        finalResolve: badResolve,
+        presentedEvidence: ['constructor', 'kunci_rangkap', '__proto__'],
+      }),
+    );
+    assert.ok(bad);
+    assert.equal(bad.finalResolve, undefined, `Pilihan akhir "${badResolve}" tidak boleh diterima.`);
+    assert.deepEqual(bad.presentedEvidence, ['kunci_rangkap']);
+  }
 });
 
 test('parsing save rusak hanya menerima kunci milik objek sendiri', () => {

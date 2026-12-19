@@ -22,6 +22,7 @@ import {
   ENDING_ORDER,
   EVIDENCE,
   EVIDENCE_ORDER,
+  RESOLVE_KINDS,
   SCENES,
   cleanSnapshot,
   createInitialState,
@@ -32,15 +33,18 @@ import {
   carryHearingStart,
   getChoiceLockReason,
   getVisibleChoices,
+  recordPresentedEvidence,
   rememberHearingStart,
   restoreHearingStart,
 } from './rules';
+import { buildEndingSummary } from './summary';
 import type {
   Choice,
   EndingDef,
   EndingId,
   EvidenceId,
   GameState,
+  ResolveKind,
   Scene,
   SceneId,
   Snapshot,
@@ -97,6 +101,21 @@ export function parseSavedGame(raw: string | null): GameState | null {
     };
     if (typeof parsed.endingId === 'string' && hasOwnKey(ENDINGS, parsed.endingId)) {
       state.endingId = parsed.endingId as EndingId;
+    }
+    if (
+      typeof parsed.finalResolve === 'string' &&
+      RESOLVE_KINDS.includes(parsed.finalResolve as ResolveKind)
+    ) {
+      state.finalResolve = parsed.finalResolve as ResolveKind;
+    }
+    if (Array.isArray(parsed.presentedEvidence)) {
+      state.presentedEvidence = Array.from(
+        new Set(
+          parsed.presentedEvidence.filter(
+            (id): id is EvidenceId => typeof id === 'string' && hasOwnKey(EVIDENCE, id),
+          ),
+        ),
+      );
     }
     const parseSnapshot = (raw: unknown): Snapshot | undefined => {
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
@@ -810,6 +829,7 @@ function EndingScreen({
       ?.filter((v) => matchCondition(v.when, state))
       .flatMap((v) => v.paragraphs) ?? [];
   const paragraphs = [...ending.paragraphs, ...extra];
+  const summary = buildEndingSummary(state);
 
   return (
     <div className="ending">
@@ -859,6 +879,84 @@ function EndingScreen({
             </strong>
           </div>
         </div>
+
+        <section className="debrief" aria-labelledby="debrief-title">
+          <div className="debrief-head">
+            <p className="debrief-kicker">Sebab-akibat</p>
+            <h2 id="debrief-title">Berkas Putusan</h2>
+          </div>
+
+          <div className="debrief-grid">
+            <div className="debrief-block">
+              <h3>Bukti yang kau ajukan saat bantahan</h3>
+              {summary.presentedEvidence.length > 0 ? (
+                <ul className="debrief-list">
+                  {summary.presentedEvidence.map((id) => (
+                    <li key={id}>{EVIDENCE[id].title}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="debrief-empty">
+                  Kau tidak mengajukan bukti saat bantahan. Kepercayaan Sinuhun turun, dan berkasmu
+                  tidak berbicara.
+                </p>
+              )}
+            </div>
+
+            <div className="debrief-block">
+              <h3>Syarat yang kurang</h3>
+              {summary.unmetRequirements.length > 0 ? (
+                <ul className="debrief-list debrief-list--warning">
+                  {summary.unmetRequirements.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="debrief-empty">
+                  Semua syarat untuk pilihan ini terpenuhi. Akhir ini lahir dari keputusanmu.
+                </p>
+              )}
+            </div>
+
+            <div className="debrief-block debrief-block--wide">
+              <h3>Keputusan penting</h3>
+              {summary.decisions.length > 0 ? (
+                <ol className="debrief-decisions">
+                  {summary.decisions.map((decision) => (
+                    <li key={`${decision.topic}-${decision.text}`}>
+                      <span>{decision.topic}</span>
+                      {decision.text}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="debrief-empty">
+                  Save lama ini belum mencatat keputusan pentingmu.
+                </p>
+              )}
+            </div>
+
+            <div className="debrief-block debrief-block--wide">
+              <h3>Petunjuk bukti yang terlewat</h3>
+              {summary.missedHints.length > 0 ? (
+                <ul className="debrief-hints">
+                  {summary.missedHints.map((hint) => (
+                    <li key={hint.text}>
+                      <p>{hint.text}</p>
+                      <span>
+                        Terlewat: {hint.evidence.map((id) => EVIDENCE[id].title).join(', ')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="debrief-empty">
+                  Semua bukti sudah ada di berkasmu. Tidak ada yang terlewat.
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
 
         <div className="ending-actions">
           {state.checkpoint && (
@@ -1006,6 +1104,7 @@ export default function App() {
         flags: Array.from(new Set([...state.flags, ...extraFlags])),
         endingId,
         checkpoint: snapshot,
+        finalResolve: choice.resolve,
       };
       setState(nextState);
       setNotices([]);
@@ -1016,12 +1115,14 @@ export default function App() {
     if (!choice.next) return;
     const fx = choice.effects ?? {};
     const freshEvidence = (fx.addEvidence ?? []).filter((id) => !state.evidence.includes(id));
+    const presentedEvidence = recordPresentedEvidence(state, choice);
     const nextState: GameState = {
       sceneId: choice.next,
       trust: clamp(state.trust + (fx.trust ?? 0)),
       bond: clamp(state.bond + (fx.bond ?? 0)),
       evidence: [...state.evidence, ...freshEvidence],
       flags: Array.from(new Set([...state.flags, ...(fx.flags ?? [])])),
+      ...(presentedEvidence ? { presentedEvidence } : {}),
     };
 
     const items: Omit<Notice, 'id'>[] = freshEvidence.map((id) => ({

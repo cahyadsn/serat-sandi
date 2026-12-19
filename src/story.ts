@@ -9,6 +9,16 @@ export type ResolveKind =
   | 'serahkan_patih'
   | 'dukung_suryalaga';
 
+export const RESOLVE_KINDS: ResolveKind[] = [
+  'expose',
+  'bargain',
+  'flee',
+  'accuse_suryalaga',
+  'sacrifice_sindunegara',
+  'serahkan_patih',
+  'dukung_suryalaga',
+];
+
 export type EndingId =
   | 'adil'
   | 'setengah'
@@ -289,6 +299,8 @@ export interface GameState extends Snapshot {
   endingId?: EndingId;
   checkpoint?: Snapshot;
   hearingCheckpoint?: Snapshot;
+  finalResolve?: ResolveKind;
+  presentedEvidence?: EvidenceId[];
 }
 
 export interface SaveData {

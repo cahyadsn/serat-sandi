@@ -1983,6 +1983,140 @@ button {
   color: #2b241c;
 }
 
+.debrief {
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(90, 65, 30, 0.18);
+}
+
+.debrief-head {
+  margin-bottom: 15px;
+}
+
+.debrief-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: #8a5a2c;
+}
+
+.debrief-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  color: #241d15;
+}
+
+.debrief-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.debrief-block {
+  padding: 16px 18px;
+  border: 1px solid rgba(90, 65, 30, 0.16);
+  background: rgba(255, 252, 246, 0.55);
+}
+
+.debrief-block--wide {
+  grid-column: 1 / -1;
+}
+
+.debrief-block h3 {
+  margin: 0 0 9px;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #7a2b2f;
+}
+
+.debrief-list,
+.debrief-decisions,
+.debrief-hints {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.debrief-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: #3d3428;
+}
+
+.debrief-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  background: #9b6a2f;
+  transform: rotate(45deg);
+}
+
+.debrief-list--warning li::before {
+  background: #7a2b2f;
+}
+
+.debrief-decisions li {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.32fr) 1fr;
+  gap: 10px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #3d3428;
+}
+
+.debrief-decisions li span {
+  padding-top: 2px;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a5a32;
+}
+
+.debrief-hints li {
+  padding: 10px 12px;
+  border-left: 2px solid #9b6a2f;
+  background: rgba(155, 106, 47, 0.06);
+}
+
+.debrief-hints p {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #3d3428;
+}
+
+.debrief-hints span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #7a5a32;
+}
+
+.debrief-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: #6b5d4c;
+}
+
 .ending-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2454,6 +2588,19 @@ button {
 
   .ending-prose p {
     font-size: 1.22rem;
+  }
+
+  .debrief-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .debrief-block--wide {
+    grid-column: auto;
+  }
+
+  .debrief-decisions li {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 
   .ending-actions .btn {

@@ -1,5 +1,5 @@
 import { cleanSnapshot } from './story';
-import type { Choice, GameState, Scene, SceneId } from './story';
+import type { Choice, EvidenceId, GameState, Scene, SceneId } from './story';
 
 export const HEARING_START: SceneId = 'sidang_bantah_1';
 
@@ -37,6 +37,18 @@ export function restoreHearingStart(state: GameState): GameState | null {
       flags: [...cp.flags],
     },
   };
+}
+
+export function recordPresentedEvidence(
+  state: GameState,
+  choice: Choice,
+): EvidenceId[] | undefined {
+  if (state.sceneId !== 'sidang_bantah_1' && state.sceneId !== 'sidang_bantah_2') {
+    return state.presentedEvidence;
+  }
+  const shown = choice.requires?.evidence ?? [];
+  if (shown.length === 0) return state.presentedEvidence;
+  return Array.from(new Set([...(state.presentedEvidence ?? []), ...shown]));
 }
 
 export function getVisibleChoices(scene: Scene, state: GameState): Choice[] {
