@@ -889,7 +889,11 @@ function EndingScreen({
           <div className="debrief-grid">
             <div className="debrief-block">
               <h3>Bukti yang kau ajukan saat bantahan</h3>
-              {summary.presentedEvidence.length > 0 ? (
+              {summary.presentedEvidence === null ? (
+                <p className="debrief-empty">
+                  Save lama ini belum mencatat bukti yang kau ajukan saat bantahan.
+                </p>
+              ) : summary.presentedEvidence.length > 0 ? (
                 <ul className="debrief-list">
                   {summary.presentedEvidence.map((id) => (
                     <li key={id}>{EVIDENCE[id].title}</li>
@@ -1160,6 +1164,9 @@ export default function App() {
       ...cp,
       evidence: [...cp.evidence],
       flags: [...cp.flags],
+      ...(state.presentedEvidence !== undefined
+        ? { presentedEvidence: [...state.presentedEvidence] }
+        : {}),
     };
     if (state.hearingCheckpoint) {
       next.hearingCheckpoint = {

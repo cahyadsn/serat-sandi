@@ -12,7 +12,7 @@ export interface MissedEvidenceHint {
 }
 
 export interface EndingSummary {
-  presentedEvidence: EvidenceId[];
+  presentedEvidence: EvidenceId[] | null;
   decisions: SummaryDecision[];
   unmetRequirements: string[];
   missedHints: MissedEvidenceHint[];
@@ -238,9 +238,10 @@ export function listUnmetRequirements(state: GameState): string[] {
 }
 
 export function buildEndingSummary(state: GameState): EndingSummary {
-  const presentedEvidence = Array.from(
-    new Set((state.presentedEvidence ?? []).filter((id) => hasEvidence(id))),
-  );
+  const presentedEvidence =
+    state.presentedEvidence === undefined
+      ? null
+      : Array.from(new Set(state.presentedEvidence.filter((id) => hasEvidence(id))));
   const missedHints = EVIDENCE_HINTS.map((group) => ({
     evidence: group.evidence.filter((id) => !state.evidence.includes(id)),
     text: group.text,

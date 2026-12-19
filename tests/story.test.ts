@@ -927,7 +927,7 @@ test('bukti yang diajukan saat bantahan tercatat tanpa duplikat', () => {
   });
 
   assert.deepEqual(recordPresentedEvidence(start, first), ['brankas_paksa']);
-  assert.deepEqual(recordPresentedEvidence(start, silence), undefined);
+  assert.deepEqual(recordPresentedEvidence(start, silence), []);
 
   const afterRoundOne: GameState = { ...start, presentedEvidence: ['brankas_paksa'] };
   assert.deepEqual(recordPresentedEvidence(afterRoundOne, silence), ['brankas_paksa']);
@@ -988,6 +988,15 @@ test('ringkasan akhir menjelaskan bukti bantahan, keputusan, syarat kurang, dan 
   assert.deepEqual(summary.missedHints[0].evidence, ['daftar_imogiri', 'buku_dana_gelap', 'peta_gudang']);
   assert.deepEqual(summary.missedHints[1].evidence, ['kunci_rangkap']);
   assert.ok(summary.missedHints.every((hint) => hint.evidence.every((id) => !failedExpose.evidence.includes(id))));
+});
+
+test('save lama tanpa catatan bukti bantahan tidak dianggap diam', () => {
+  const legacy = stateWith({ endingId: 'gagal', finalResolve: 'expose', evidence: ['surat_sandi'] });
+  assert.equal(legacy.presentedEvidence, undefined);
+  assert.equal(buildEndingSummary(legacy).presentedEvidence, null);
+
+  const silent = stateWith({ endingId: 'gagal', finalResolve: 'expose', presentedEvidence: [] });
+  assert.deepEqual(buildEndingSummary(silent).presentedEvidence, []);
 });
 
 test('syarat kurang mengikuti jenis akhir dan sisa bukti', () => {

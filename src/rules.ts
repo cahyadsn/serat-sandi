@@ -47,7 +47,7 @@ export function recordPresentedEvidence(
     return state.presentedEvidence;
   }
   const shown = choice.requires?.evidence ?? [];
-  if (shown.length === 0) return state.presentedEvidence;
+  if (shown.length === 0) return state.presentedEvidence ?? [];
   return Array.from(new Set([...(state.presentedEvidence ?? []), ...shown]));
 }
 
