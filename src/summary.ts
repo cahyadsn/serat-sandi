@@ -27,6 +27,9 @@ const RESOLVE_BY_ENDING: Partial<Record<EndingId, ResolveKind>> = {
   dendam: 'flee',
   adat: 'serahkan_patih',
   pangeran: 'dukung_suryalaga',
+  pasar: 'serahkan_rakyat',
+  loji: 'bekerja_loji',
+  imogiri: 'kembalikan_tanah',
 };
 
 const FINAL_DECISION_TEXT: Record<ResolveKind, string> = {
@@ -37,6 +40,9 @@ const FINAL_DECISION_TEXT: Record<ResolveKind, string> = {
   sacrifice_sindunegara: 'Menyerahkan Sindunegara dan melindungi nama Wirakusuma.',
   serahkan_patih: 'Menyerahkan berkas kepada Kanjeng Patih.',
   dukung_suryalaga: 'Menyerahkan berkas kepada Suryalaga.',
+  serahkan_rakyat: 'Menyerahkan daftar nama dan buku dana gelap kepada rakyat lewat pasar dan surau.',
+  bekerja_loji: 'Menerima tawaran Van Loenen dan menyerahkan berkas kepada Loji Kebon.',
+  kembalikan_tanah: 'Membawa f 50.000 dan daftar nama ke Imogiri untuk dibagikan langsung kepada pemiliknya.',
 };
 
 const DECISION_RULES: Array<{ topic: string; text: string; when: (state: GameState) => boolean }> = [

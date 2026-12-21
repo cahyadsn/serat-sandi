@@ -361,8 +361,21 @@ function HistoryContent() {
       </p>
       <p>
         Garebeg Mulud adalah perayaan kelahiran Nabi Muhammad yang diadakan Kraton setiap bulan
-        Rabiulawal. Uang dalam cerita memakai gulden (florin) Hindia Belanda. Angka f 125.000
-        adalah jumlah yang sangat besar untuk ukuran seorang carik.
+        Rabiulawal, dengan Sekaten sebagai rangkaiannya. Uang dalam cerita memakai gulden (florin)
+        Hindia Belanda. Angka f 125.000 adalah jumlah yang sangat besar untuk ukuran seorang carik.
+      </p>
+      <p>
+        Tamansari dibangun pada masa Hamengku Buwono I (1758–1765) sebagai taman air dan tempat
+        perlindungan. Sumur Gumuling di kompleks itu dulu dipakai sebagai masjid dan dicapai lewat
+        lorong bawah tanah. Pasar Gedhe, yang kelak bernama Pasar Beringharjo, sudah menjadi tempat
+        berdagang sejak 1758 dan pada 1912 masih berupa los-los kayu di ujung selatan Malioboro.
+        Abdi dalem mengabdi tanpa gaji bulanan dan menerima sambatan pada hari-hari besar.
+      </p>
+      <p>
+        Pada 1920 pemerintah Hindia Belanda mendesak reorganisasi agraria yang menempatkan
+        pengelolaan tanah Kraton di bawah pengawasan Residen. Pada Januari 1921 Hamengku Buwono VII
+        turun takhta dan menetap di Ambarrukmo, lalu putranya, GPH Puruboyo, dinobatkan sebagai
+        Hamengku Buwono VIII pada 8 Februari 1921.
       </p>
 
       <h3>Yang nyata dan yang rekaan</h3>
@@ -473,6 +486,24 @@ function HistoryContent() {
             Kraton Jogja — Tugas dan Fungsi Abdi Dalem
           </a>
         </li>
+        <li>
+          <a
+            href="https://www.kratonjogja.id/tata-rakiting/13-tamansari"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Kraton Jogja — Tamansari
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://www.kratonjogja.id/raja-raja/9-sri-sultan-hamengku-buwono-viii"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Kraton Jogja — Sri Sultan Hamengku Buwono VIII
+          </a>
+        </li>
       </ul>
     </div>
   );
@@ -541,7 +572,7 @@ function Landing({
               <strong>{ENDING_ORDER.length}</strong> akhir
             </span>
             <span>
-              <strong>±25</strong> menit
+              <strong>±30</strong> menit
             </span>
           </div>
         </div>

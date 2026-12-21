@@ -7,7 +7,10 @@ export type ResolveKind =
   | 'accuse_suryalaga'
   | 'sacrifice_sindunegara'
   | 'serahkan_patih'
-  | 'dukung_suryalaga';
+  | 'dukung_suryalaga'
+  | 'serahkan_rakyat'
+  | 'bekerja_loji'
+  | 'kembalikan_tanah';
 
 export const RESOLVE_KINDS: ResolveKind[] = [
   'expose',
@@ -17,6 +20,9 @@ export const RESOLVE_KINDS: ResolveKind[] = [
   'sacrifice_sindunegara',
   'serahkan_patih',
   'dukung_suryalaga',
+  'serahkan_rakyat',
+  'bekerja_loji',
+  'kembalikan_tanah',
 ];
 
 export type EndingId =
@@ -27,7 +33,10 @@ export type EndingId =
   | 'salah'
   | 'gagal'
   | 'adat'
-  | 'pangeran';
+  | 'pangeran'
+  | 'pasar'
+  | 'loji'
+  | 'imogiri';
 
 export type EvidenceId =
   | 'surat_sandi'
@@ -73,7 +82,11 @@ export type SceneId =
   | 'sidang'
   | 'sidang_bantah_1'
   | 'sidang_bantah_2'
-  | 'sidang_putusan';
+  | 'sidang_putusan'
+  | 'sela_garebeg'
+  | 'sela_pasar'
+  | 'sela_tamansari'
+  | 'sela_kemat';
 
 export interface EvidenceDef {
   id: EvidenceId;
@@ -348,6 +361,12 @@ export const RESOLVE_OUTCOME: Record<ResolveKind, string> = {
     'Menyerahkan berkas kepada Kanjeng Patih untuk diadili secara tertutup menurut adat Kraton.',
   dukung_suryalaga:
     'Menyerahkan berkas kepada Kanjeng Pangeran Suryalaga untuk menekan Loji Kebon dari dalam Kraton.',
+  serahkan_rakyat:
+    'Menyerahkan salinan daftar nama dan buku dana gelap kepada rakyat lewat Pasar Gedhe dan surau-surau Kauman.',
+  bekerja_loji:
+    'Menerima tawaran Van Loenen dan menyerahkan seluruh berkas kepada Loji Kebon.',
+  kembalikan_tanah:
+    'Membawa f 50.000 dan daftar nama ke Imogiri untuk dikembalikan langsung kepada pemiliknya.',
 };
 
 export function resolveEnding(
@@ -383,6 +402,12 @@ export function resolveEnding(
       return { endingId: 'adat', extraFlags: [] };
     case 'dukung_suryalaga':
       return { endingId: 'pangeran', extraFlags: [] };
+    case 'serahkan_rakyat':
+      return { endingId: 'pasar', extraFlags: [] };
+    case 'bekerja_loji':
+      return { endingId: 'loji', extraFlags: [] };
+    case 'kembalikan_tanah':
+      return { endingId: 'imogiri', extraFlags: [] };
   }
 }
 
@@ -395,6 +420,9 @@ export const ENDING_ORDER: EndingId[] = [
   'gagal',
   'adat',
   'pangeran',
+  'pasar',
+  'loji',
+  'imogiri',
 ];
 
 export const ENDINGS: Record<EndingId, EndingDef> = {
@@ -671,6 +699,128 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     verdict:
       'Loji Kebon mundur dan Kraton belajar memakai pangerannya sendiri. Kebenaran menjadi alat kekuasaan, dan kau duduk di dekat alat itu.',
   },
+  pasar: {
+    id: 'pasar',
+    roman: 'IX',
+    title: 'Suara dari Pasar',
+    kicker: 'Akhir IX · Api dari bawah',
+    summary:
+      'Kau tidak menunggu putusan Sinuhun. Kau membawa daftar 127 nama ke pasar dan surau, dan kota yang selama ini diam mulai bicara.',
+    paragraphs: [
+      'Kau tidak menaruh map itu di meja Sinuhun. Kau memanggil Kemat, menyerahkan salinan daftar nama dan ringkasan buku setoran Loji Kebon, lalu berkata pelan, “Bawalah ke Pasar Gedhe dan ke surau-surau Kauman. Jangan bilang dari siapa.” Kemat menatapmu sejenak, membungkuk, lalu keluar dari bangsal sebelum Van Loenen sempat berdiri.',
+      'Van Loenen menuntut agar penjaga regol menahan utusan itu. Sinuhun hanya berkata, “Biarkan.” Beliau melihatmu lama sekali, seperti orang yang baru pertama kali melihat wajahmu. “Kau tahu apa yang kau lakukan, Carik?” tanya beliau. “Aku tahu, Dalem,” jawabmu. “Ini bukan lagi perkara brankas.”',
+      'Menjelang tengah hari, salinan daftar itu sudah berpindah dari tangan ke tangan di los batik dan di serambi surau. Tidak ada surat kabar yang mencetaknya, tetapi di kota sekecil Ngayogyakarta kabar berjalan lebih cepat daripada delman. Orang-orang menyebut angka f 75.000, tanah di Imogiri, dan nama pejabat yang menandatangani surat penarikan. Para pedagang batik, yang di Surakarta sudah sejak 1905 berkelompok dalam Sarekat Dagang Islam, menyimpan selembar salinan di balik meja mereka.',
+      'Kantor Residen membantah. Daftar itu disebut “surat palsu yang dibuat seorang carik”. Tetapi ketika para juru tulis pribumi di Loji Kebon sendiri mulai berbisik, dan ketika utusan-utusan dari kampung datang ke Kepatihan menanyakan tanah mereka, bantahan itu terdengar seperti orang yang berbicara di ruang kosong. Rancangan kontrak pengawas keuangan ditarik kembali ke Batavia; Residen tidak mau menandatangani surat yang bisa dibacakan di depan parlemen.',
+      'Pada September 1912, di Surakarta perkumpulan pedagang batik itu berganti nama menjadi Sarekat Islam dan mendapat pengesahan pemerintah pada 14 September. Di Yogyakarta, daftar 127 nama menjadi bahan rapat di banyak surau. Pada November tahun yang sama, sebuah perkumpulan bernama Muhammadiyah berdiri di Kauman, dan surau-suraunya ikut membicarakan nasib keluarga Imogiri.',
+      'Sinuhun membatalkan utang tanah Imogiri dan mengesahkan pemberian kepada 127 keluarga, tetapi beliau tidak memanggilmu lagi ke Srimanganti. Bulan berikutnya kau diberhentikan dengan hormat dari jabatan carik. “Kau menang, Wira,” kata Kanjeng Patih kepadamu. “Tetapi kau membuat Kraton menang bersama pasar. Itu tidak akan dimaafkan.”',
+      'Van Loenen dipindahkan. Wirakusuma diadili di pengadilan Kraton dan dijatuhi hukuman ringan; buku dana gelapnya tidak pernah menjadi barang bukti resmi, karena tidak ada satu pun meja yang mau mencatatnya. Kau membuka kelas menulis di serambi surau Kauman, dan murid-muridmu lebih banyak daripada yang bisa kau tampung.',
+    ],
+    variants: [
+      {
+        when: { flags: ['ayu_bersaksi'] },
+        paragraphs: [
+          'Ayu adalah orang pertama yang membacakan daftar itu dengan suara lantang di halaman surau. Ia tidak meminta izin, dan tidak ada yang berani menghentikannya. Setelah selesai, ia duduk di sampingmu tanpa berkata apa-apa. “Ayah akan membenciku,” katanya kemudian. “Tetapi tidak ada lagi yang bisa kusembunyikan.”',
+        ],
+      },
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Ayu mengajar bersamamu di kelas tulis itu, duduk di bangku paling depan membersihkan papan dan merapikan meja. Pada malam-malam ketika hujan turun, kalian membaca kembali daftar nama yang sudah tidak lagi rahasia, dan ia menyebut setiap nama tanpa terhenti.',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu pergi ke rumah kerabat ibunya di Bantul sebelum musim kemarau. Ia meninggalkan catatan pendek di serambi surau: “Terima kasih sudah membuat nama ayahku tidak dibeli Belanda. Aku belum bisa berterima kasih untuk hal yang lain.”',
+        ],
+      },
+    ],
+    verdict:
+      'Kebenaran keluar lewat pasar dan surau, bukan lewat meja sidang. Loji Kebon mundur, tetapi Kraton harus berbagi ruang dengan suara rakyat, dan kau membayar harga itu dengan kursimu.',
+  },
+  loji: {
+    id: 'loji',
+    roman: 'X',
+    title: 'Tiga Ratus Gulden',
+    kicker: 'Akhir X · Menyeberang ke Loji',
+    summary:
+      'Kau meletakkan berkas di meja Van Loenen dan menerima tawarannya. Kasus selesai, kas selamat, dan kau menjadi orang yang paling tahu harga dirinya.',
+    paragraphs: [
+      'Kau berjalan dua langkah ke kanan, ke meja Van Loenen, lalu meletakkan map itu di depannya. “Tiga ratus gulden sebulan,” katamu pelan. “Itu tawaranku, Meneer.”',
+      'Ruang bangsal hening. Suryalaga mengangkat alis. Sindunegara membuka mulut seperti ikan yang terlempar ke darat. Wirakusuma menatapmu lama, lalu menunduk. Sinuhun tidak berkata apa-apa. Beliau hanya memandangmu sampai kau harus mengalihkan pandangan.',
+      'Van Loenen menerima map itu dengan dua tangan, seperti menerima hadiah ulang tahun. Surat penarikan, tiket gadai, salinan karbon, daftar nama, buku setoran dana gelap—semuanya dibaca dan dicatat oleh juru tulisnya sendiri. Di depan sidang, kasus berubah menjadi “perkara penggelapan yang berhasil diungkap berkat kerja sama Carik Kepatihan dengan kantor Residen”.',
+      'Dalam waktu sebulan, kas Kesultanan dinyatakan defisit. Seorang pengawas Belanda duduk di Kepatihan dengan meja sendiri, dan kontrak yang kau bawa dari Loji Kebon ditandatangani dengan cap Residen. Suryalaga mengecamnya di depan orang banyak, lalu diam-diam meminta bertemu Van Loenen di luar kota. Sindunegara diberhentikan tanpa hormat. Wirakusuma diangkut ke Batavia dan bukunya masuk lemari arsip Loji Kebon.',
+      'Kau mendapat meja di ruang juru tulis Residen, dekat jendela yang menghadap Malioboro. Gajimu tepat tiga ratus gulden setiap bulan. Rumahmu beratap genteng, dengan kamar belakang dan pembantu yang memasak nasi setiap pagi. Setiap kali kau melewati regol utara, kau mempercepat langkah.',
+      'Ayu menunggumu sekali di dekat Pasar Gedhe. Ia tidak marah, dan itu lebih buruk. “Ayah diseret Belanda,” katanya. “Kau yang memegang kuncinya.” Kau ingin mengatakan bahwa ayahnya mencuri, bahwa kau menyelamatkan Kraton dari utang, bahwa semuanya lebih rumit. Tetapi di depan mata Ayu, semuanya terdengar seperti harga yang sudah kau terima.',
+      'Delapan tahun kemudian, apa yang dimulai di meja Van Loenen menjadi kenyataan. Pemerintah Hindia Belanda mendesak reorganisasi agraria, dan pengelolaan tanah-tanah Kraton harus lewat kas daerah di bawah pengawasan Residen. Pada Januari 1921 Sinuhun turun takhta dan menetap di Ambarrukmo; putra beliau, GPH Puruboyo, dinobatkan sebagai Hamengku Buwono VIII pada 8 Februari 1921. Kau masih duduk di meja Loji Kebon ketika itu, dan kau tahu bahwa salah satu jalan menuju hari itu dimulai dari map yang kau letakkan di depan Van Loenen.',
+    ],
+    variants: [
+      {
+        when: { flags: ['uang_50_diselamatkan'] },
+        paragraphs: [
+          'Lima puluh ribu gulden dari gudang Beringharjo dicatat sebagai “barang temuan” dan diantar ke Loji Kebon. Meneer Van Loenen menyebutnya bukti kerja sama yang baik. Di Imogiri, 127 keluarga tetap memegang uang yang sudah dibagikan, lalu diperiksa satu per satu sebagai penerima barang curian.',
+        ],
+      },
+      {
+        when: { evidence: ['buku_dana_gelap'] },
+        paragraphs: [
+          'Buku setoran dana gelap tidak pernah dibacakan di depan Sinuhun. Ia disimpan dalam lemari besi di Loji Kebon, dan suatu sore Van Loenen menunjukkannya kepadamu sambil tersenyum. “Ini catatan paling berharga di kantor ini,” katanya. “Dan sekarang kau ikut menjaganya.”',
+        ],
+      },
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Beberapa bulan kemudian, Ayu menulis surat dari Imogiri. Isinya hanya tiga baris: ia menanyakan apakah kau masih ingat sekolah Srimanganti, lalu meminta agar kau tidak mengirim apa pun. Kau melipat surat itu dan menyimpannya di laci meja Loji, tempat yang tidak pernah dibuka siapa pun.',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu pergi dari Yogyakarta tanpa pesan. Suatu hari kau melihat namanya tertulis di daftar murid sebuah sekolah putri di Bantul, di kertas pengumuman yang ditempel di dinding kantor Residen. Kau membaca baris itu dua kali, lalu kembali bekerja.',
+        ],
+      },
+    ],
+    verdict:
+      'Kas selamat dan Kraton berdiri di bawah pengawasan. Kau mendapat rumah, meja, dan gaji yang cukup, tetapi setiap gulden di meja itu mengingatkan siapa yang membayarnya.',
+  },
+  imogiri: {
+    id: 'imogiri',
+    roman: 'XI',
+    title: 'Jalan Kembali ke Imogiri',
+    kicker: 'Akhir XI · Keadilan dengan tangan sendiri',
+    summary:
+      'Kau mengangkat f 50.000 dari gudang Beringharjo dan membawanya ke Imogiri. Tidak ada pengadilan, tidak ada surat kabar—hanya uang yang kembali ke tangan pemiliknya.',
+    paragraphs: [
+      'Kau tidak menunggu Sinuhun memutuskan. Kau menghaturkan sembah, lalu berkata dengan suara yang terdengar sampai ke sudut bangsal: “Dalem, berkas ini bukan milik Kraton dan bukan milik Loji Kebon. Pemiliknya tinggal di kaki lereng Imogiri. Izinkan hamba mengembalikannya.”',
+      'Sinuhun tidak menjawab. Van Loenen bangkit memprotes, tetapi Kemat sudah memegang peta gudang dan dua abdi dalem sudah menunggu di halaman. Kau keluar dari Srimanganti bersama mereka, membuka gudang beras di belakang Toko Sumber Rejeki, dan mengangkat peti f 50.000 di bawah pandangan penjaga pasar yang tidak berani bertanya.',
+      'Perjalanan ke Imogiri memakan waktu hampir setengah hari. Di halaman surau di kaki lereng makam raja-raja, kau meletakkan daftar 127 nama di atas meja kayu didampingi para juru kunci. Uang itu dibagi di depan semua orang, satu nama demi satu nama, disaksikan para lurah dan guru mengaji. Tidak ada yang berteriak, dan tidak ada yang bersujud kepadamu. Seorang perempuan tua hanya berkata, “Dua puluh tahun, Mas.”',
+      'Van Loenen menuntut agar uang itu dikembalikan ke Loji Kebon sebagai barang bukti. Sinuhun menolak dengan jawaban pendek: uang Kas Cagar Pangan sudah kembali kepada yang berhak, dan kekurangan kas Kraton akan ditambal dari kas pribadi Dalem supaya Residen tidak punya alasan mengirim pengawas. Para priyayi di Kepatihan mengeluh, tetapi tidak ada yang berani menentangnya di muka umum.',
+      'Konsekuensinya jatuh kepadamu. Kau diberhentikan dengan hormat dari jabatan carik, dan Van Loenen mencatat namamu sebagai “orang yang menyalahgunakan kepercayaan”. Rancangan kontrak pengawas keuangan ditarik, Wirakusuma tetap diadili tertutup oleh Kraton, dan buku dana gelap Loji beserta daftar setorannya tidak pernah dibacakan. Kau memilih uang yang kembali, bukan rahasia yang terbongkar.',
+      'Kau tinggal di Imogiri. Kau menjadi juru tulis bagi para juru kunci makam, mencatat kelahiran, kematian, dan pembagian sawah di buku yang kau jahit sendiri. Setiap Garebeg, orang-orang dari Kraton datang membawa sambatan; setiap kali mereka lewat, kau menunduk seperti dulu, tetapi tanganmu tidak lagi memegang pena untuk Kepatihan.',
+    ],
+    variants: [
+      {
+        when: { evidence: ['buku_dana_gelap'] },
+        paragraphs: [
+          'Sebelum meninggalkan Gedhong Kuning, kau menyalin beberapa halaman buku setoran Loji dan menitipkannya kepada seorang guru mengaji di Imogiri. “Kalau kelak ada yang bertanya siapa yang membayar,” katamu, “buku ini akan menjawab.” Guru itu menyimpannya di bawah balok surau, dan tidak pernah menyebutnya kepada siapa pun.',
+        ],
+      },
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Ayu menyusulmu ke Imogiri dua minggu kemudian dengan dua koper dan buku besar yang sudah bersih dari lembaran sobek. Ia mengajar membaca dan menulis di serambi surau, dan pada sore hari kalian duduk di bawah pohon sawo yang baru berbuah. “Ayah tetap harus membayar,” katanya suatu hari. “Tetapi setidaknya tidak ada lagi yang membayar untukku.”',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu tidak menyusulmu. Ia menulis sekali, dari Bantul, meminta agar kau tidak mencarinya. “Ayah berhak diadili,” tulisnya, “tetapi aku tidak bisa tinggal di rumah yang uangnya berasal dari tanganku sendiri.” Kau menyimpan surat itu di dalam buku catatan kelahiran Imogiri.',
+        ],
+      },
+    ],
+    verdict:
+      'Uang kembali kepada pemiliknya dan Kraton lolos dari pengawas Belanda. Tetapi kebenaran tentang Loji Kebon tetap tersimpan, dan kau menukar kursi di Kepatihan dengan sebidang tanah di kaki lereng Imogiri.',
+  },
 };
 
 export const SCENES: Record<SceneId, Scene> = {
@@ -901,8 +1051,35 @@ export const SCENES: Record<SceneId, Scene> = {
         ],
       },
     ],
+    choices: [
+      {
+        text: 'Pergi ke regol utara.',
+        tone: 'siasat',
+        next: 'regol',
+      },
+      {
+        text: 'Mampir sebentar ke pagongan Sekaten di alun-alun utara.',
+        hint: 'Gamelan belum ditabuh, tetapi kota sudah mulai bersiap menyambut Garebeg.',
+        tone: 'rasa',
+        next: 'sela_garebeg',
+      },
+    ],
+  },
+
+  sela_garebeg: {
+    id: 'sela_garebeg',
+    chapter: 1,
+    title: 'Cerita Sela: Pagongan yang Masih Sunyi',
+    location: 'Kraton — pagongan Sekaten, alun-alun utara',
+    date: 'Maret 1912 · pukul 07.35',
+    paragraphs: [
+      'Jalan dari Srimanganti ke regol utara melewati alun-alun. Di sisi utara lapangan, dua pagongan beratap joglo berdiri di antara pohon beringin. Di bawahnya, para abdi dalem sedang membersihkan tempat gamelan Sekaten—Kanjeng Kyai Guntur Madu dan Kanjeng Kyai Nagawilaga—yang beberapa hari lagi akan ditabuh siang malam sampai Garebeg Mulud.',
+      'Beberapa bakul sudah mendirikan lapak beratap seng dan tikar di sepanjang jalan. Mereka menjual rengginang, kacang, wedang jahe, dan mainan kayu untuk anak-anak yang akan berdatangan dari kampung-kampung. Seorang lelaki tua sedang menyapu sisa kemenyan di depan pagongan sambil bersenandung pelan. “Belum mulai, Mas,” katanya tanpa menoleh. “Besok atau lusa gamelan baru dibuka. Sekarang yang datang hanya orang yang perlu bersiap.”',
+      'Kau memperlambat langkah. Kata orang, nama Sekaten berasal dari syahadatain, dua kalimat yang dibacakan ketika gamelan pertama kali ditabuh untuk mengundang orang memeluk Islam. Di masa Sultan Sugih, Kraton bisa membawa ribuan orang ke alun-alun hanya dengan membuka pintu pagongan. Tahun ini pun pasar akan penuh, gamelan akan ditabuh, dan orang-orang akan menunduk ketika Sinuhun melintas. Tidak seorang pun di antara mereka tahu bahwa brankas di Gedhong Kuning sekarang kosong.',
+      'Seorang abdi dalem muda mengetuk salah satu instrumen dengan sendok kayu. Bunyinya satu dentang pelan, lalu hilang ditelan angin pagi. Kau melanjutkan jalan ke regol utara, membawa dentang itu di telinga seperti pengingat: Garebeg tidak bisa ditunda, dan utang kas Kraton harus dilunasi sebelum gamelan selesai berbunyi.',
+    ],
     next: 'regol',
-    nextLabel: 'Pergi ke regol utara',
+    nextLabel: 'Lanjut ke regol utara',
   },
 
   regol: {
@@ -1166,6 +1343,12 @@ export const SCENES: Record<SceneId, Scene> = {
         tone: 'nalar',
         next: 'sela_warung',
       },
+      {
+        text: 'Mampir ke Pasar Gedhe di ujung Malioboro. Lihat sendiri bagaimana harga beras dan gula bergerak.',
+        hint: 'Tidak ada dokumen baru. Tetapi kau melihat siapa yang menanggung harga gula.',
+        tone: 'rasa',
+        next: 'sela_pasar',
+      },
     ],
   },
 
@@ -1185,6 +1368,29 @@ export const SCENES: Record<SceneId, Scene> = {
       {
         text: 'Kembali ke meja carik. Biar salinan karbon itu yang bicara.',
         hint: 'Kabar dari warung memperkuat keyakinanmu, meski tidak menjadi bukti resmi.',
+        tone: 'nalar',
+        effects: { addEvidence: ['konsep_kontrak'], flags: ['loji_selesai'], trust: 2 },
+        next: 'hub_selidik',
+      },
+    ],
+  },
+
+  sela_pasar: {
+    id: 'sela_pasar',
+    chapter: 2,
+    title: 'Cerita Sela: Timbangan di Pasar Gedhe',
+    location: 'Pasar Gedhe — los batik dan los beras',
+    date: 'Maret 1912 · pukul 11.50',
+    paragraphs: [
+      'Pasar Gedhe berdiri di ujung selatan Malioboro, di utara Benteng Vredeburg, di tempat yang menurut cerita orang dulu berupa hutan beringin. Sultan pertama Ngayogyakarta membuka tempat ini untuk berdagang pada 1758. Bangunannya masih sederhana: los-los bertiang kayu, atap welit, dan lantai tanah yang basah oleh air cucian sayur. Berbeda dengan pasar lain yang mengikuti hari pasaran, pasar ini buka setiap hari.',
+      'Kau masuk lewat sisi barat, tempat para pedagang batik menggantungkan kain-kain mereka. Seorang perempuan paruh baya sedang melipat kain lurik sambil mengobrol dengan pembeli. “Gula lagi mahal,” katanya. “Pabrik-pabrik lebih suka mengirim gula ke Eropa daripada menjualnya di sini.” Seorang laki-laki di sebelahnya menimpali bahwa harga beras juga naik sejak dua bulan lalu, dan bahwa para pedagang batik di Surakarta sudah lama berkumpul dalam Sarekat Dagang Islam supaya bisa membeli bahan kain tanpa perantara.',
+      'Di los beras, seorang bakul menimbang karung dengan dacing besi. Bau gabah bercampur aroma terasi dan tembakau. Kau berdiri di antara orang-orang yang mengangkut karung di punggung dan perempuan-perempuan yang menawar harga dengan suara keras. Di sini uang bergerak dalam kepingan kecil: satu sen demi satu sen, jauh dari angka f 125.000 yang ditulis di surat Sinuhun.',
+      'Seorang pedagang tua membungkus dagangannya dengan kertas bekas. Di sudut kertas itu masih tercetak iklan toko dari Loji. “Semua di kota ini lewat meja tuan-tuan Belanda,” katanya sambil menyodorkan bungkusan itu. Kau tidak membeli apa-apa, tetapi kau pulang dengan telinga yang lebih panas.',
+    ],
+    choices: [
+      {
+        text: 'Kembali ke meja carik. Biar salinan karbon itu yang bicara.',
+        hint: 'Pasar mengajarmu siapa yang menanggung harga gula dan beras, meski itu tidak menjadi bukti resmi.',
         tone: 'nalar',
         effects: { addEvidence: ['konsep_kontrak'], flags: ['loji_selesai'], trust: 2 },
         next: 'hub_selidik',
@@ -1268,6 +1474,12 @@ export const SCENES: Record<SceneId, Scene> = {
         tone: 'nalar',
         next: 'sela_imogiri',
       },
+      {
+        text: 'Turuni lorong urung-urung menuju Sumur Gumuling.',
+        hint: 'Di bawah kolam yang kering ada masjid tua yang hanya bisa dicapai lewat lorong.',
+        tone: 'rasa',
+        next: 'sela_tamansari',
+      },
     ],
   },
 
@@ -1287,6 +1499,29 @@ export const SCENES: Record<SceneId, Scene> = {
       {
         text: 'Kembali ke meja carik. Simpan nama-nama itu baik-baik.',
         hint: 'Kau membawa pemahaman baru tentang Imogiri, tanpa dokumen tambahan.',
+        tone: 'nalar',
+        effects: { flags: ['tamansari_selesai'], trust: 2 },
+        next: 'hub_selidik',
+      },
+    ],
+  },
+
+  sela_tamansari: {
+    id: 'sela_tamansari',
+    chapter: 2,
+    title: 'Cerita Sela: Lorong di Bawah Segaran',
+    location: 'Tamansari — urung-urung menuju Sumur Gumuling',
+    date: 'Maret 1912 · pukul 18.05',
+    paragraphs: [
+      'Kau menuruni tangga batu di sisi kolam, lalu masuk ke lorong urung-urung yang curam. Udara di dalam berbau lumut dan air tua. Dinding bata merahnya sempit, sehingga bahumu hampir menyentuh kedua sisinya. Di atas kepalamu dulu terbentang Segaran, danau buatan yang memantulkan gedhong-gedhong Tamansari.',
+      'Kompleks ini dibangun pada masa Sultan Hamengku Buwono I, dimulai tahun 1758 dan selesai sekitar 1765. Gambar-gambar teknisnya dikerjakan seorang berkebangsaan Portugis yang dikenal sebagai Demang Tegis. Di masanya, tempat ini adalah taman air untuk Sultan dan keluarganya, dan juga jalan pelarian bila Kraton diserang: pintu air bisa dibuka untuk menenggelamkan lorong-lorong seperti ini.',
+      'Lorong berbelok dan bermuara di Sumur Gumuling, bangunan bundar berlantai dua yang dari luar tampak seperti sumur di tengah bekas danau. Di tengahnya, lima tangga bertemu di satu tempat tinggi seperti mimbar. Orang-orang tua mengatakan lima tangga itu lambang lima waktu salat. Dulu ruang bawah tanah ini dipakai sebagai masjid, dengan ceruk-ceruk di dinding sebagai mihrab. Sekarang kolam-kolamnya kering dan beberapa bagian rusak oleh gempa, tinggal dinding dan ceruk yang menyimpan gema.',
+      'Kau berdiri di tengah Sumur Gumuling. Suara air menetes dari langit-langit, dan untuk sesaat kau merasa sedang berada di bawah kota yang sama sekali lain: kota yang lebih tua daripada Loji Kebon, lebih tua daripada kontrak-kontrak, dan tidak bisa dibeli dengan gulden. Ketika kau menaiki tangga kembali ke permukaan, lampu-lampu Kepatihan sudah mulai dinyalakan di kejauhan.',
+    ],
+    choices: [
+      {
+        text: 'Naik kembali ke permukaan, lalu pulang ke meja carik.',
+        hint: 'Kau membawa pemahaman baru tentang kota tua ini, tanpa dokumen tambahan.',
         tone: 'nalar',
         effects: { flags: ['tamansari_selesai'], trust: 2 },
         next: 'hub_selidik',
@@ -1401,6 +1636,35 @@ export const SCENES: Record<SceneId, Scene> = {
         tone: 'nyali',
         effects: { trust: 2, flags: ['ruang_dikunci'] },
         next: 'bab3_3',
+      },
+      {
+        text: 'Ikuti Kemat ke lorong. Tanyai dia mengapa ia membawamu kemari.',
+        hint: 'Utusan yang membawa lilin itu tahu lebih banyak daripada yang ia katakan.',
+        tone: 'rasa',
+        next: 'sela_kemat',
+        hideWhenFlag: 'kemat_bercerita',
+      },
+    ],
+  },
+
+  sela_kemat: {
+    id: 'sela_kemat',
+    chapter: 3,
+    title: 'Cerita Sela: Abdi Dalem yang Menunggu Fajar',
+    location: 'Kraton — lorong Gedhong Kuning',
+    date: 'Maret 1912 · pukul 00.30',
+    paragraphs: [
+      'Kau mengikuti Kemat ke lorong di samping Gedhong Kuning. Lampu minyak di tangannya membuat bayang-bayang kalian memanjang di dinding bata. Di luar, halaman Kraton sunyi; hanya sesekali terdengar bunyi sandal abdi dalem yang berjalan berganti jaga.',
+      '“Saya sudah dua belas tahun ngabdi,” kata Kemat pelan, tanpa diminta. “Bapak saya juga abdi dalem. Kami tidak digaji seperti carik di Kepatihan. Upah kami sambatan, dibagi menjelang Garebeg atau Sekaten, dan kadang-kadang hanya cukup untuk membeli beras seminggu. Karena itu banyak abdi dalem berdagang di pasar atau membatik di rumah. Ngabdi itu bukan pekerjaan, Mas. Itu utang kepada Dalem.”',
+      'Ia berhenti di depan jendela yang menghadap ke utara, ke arah alun-alun. “Surat yang saya antar kemarin subuh bukan surat pertama. Bulan lalu saya juga membawa surat bercap merah kepada Mbah Joyo. Saya tidak tahu isinya. Yang saya tahu, orang yang menyuruh saya selalu memakai cincin batu hijau.” Ia menoleh. “Saya membawamu kemari karena orang tua itu pernah memberi saya pekerjaan di rumahnya waktu saya belum punya apa-apa. Saya tidak tahu apakah itu berarti saya berkhianat kepada Dalem.”',
+      'Kau tidak menjawab. Di ujung lorong, lampu di ruang brankas masih menyala. Kemat meniup lampunya sebentar, lalu menyalakannya kembali, seolah memastikan api itu tetap hidup untuk beberapa jam lagi.',
+    ],
+    choices: [
+      {
+        text: 'Kembali ke ruang brankas. Perkara ini harus selesai sebelum fajar.',
+        tone: 'siasat',
+        effects: { flags: ['kemat_bercerita'] },
+        next: 'bab3_2',
       },
     ],
   },
@@ -1682,6 +1946,30 @@ export const SCENES: Record<SceneId, Scene> = {
         resolve: 'dukung_suryalaga',
         requires: { flags: ['suryalaga_sekutu'], evidence: ['daftar_imogiri'] },
         lockText: 'Suryalaga belum menganggapmu sekutunya, atau daftar nama belum ada di tanganmu.',
+      },
+      {
+        text: 'Serahkan salinan daftar nama ke pasar dan surau. Biar rakyat yang menuntut.',
+        hint: 'Kebenaran yang keluar dari bangsal tidak bisa ditarik kembali. Van Loenen tidak bisa membungkam seluruh kota.',
+        tone: 'nyali',
+        resolve: 'serahkan_rakyat',
+        requires: { evidence: ['daftar_imogiri', 'buku_dana_gelap'] },
+        lockText: 'Kau belum memegang daftar nama dan buku dana gelap yang bisa menggerakkan rakyat.',
+      },
+      {
+        text: 'Terima tawaran Van Loenen. Serahkan seluruh berkas kepada Loji Kebon.',
+        hint: 'Kas selamat, Kraton aman, dan kau mendapat rumah serta gaji tiga ratus gulden. Ayu tidak akan memaafkanmu.',
+        tone: 'siasat',
+        resolve: 'bekerja_loji',
+        requires: { anyFlags: ['van_loenen_tertipu'] },
+        lockText: 'Van Loenen belum pernah menawarkan pekerjaan kepadamu.',
+      },
+      {
+        text: 'Bawa f 50.000 dan daftar nama ke Imogiri. Kembalikan langsung kepada pemiliknya.',
+        hint: 'Tanpa pengadilan dan tanpa surat kabar. Kau menukar kursimu dengan uang yang kembali ke tangan yang berhak.',
+        tone: 'rasa',
+        resolve: 'kembalikan_tanah',
+        requires: { evidence: ['daftar_imogiri', 'peta_gudang'], flags: ['uang_50_diselamatkan'] },
+        lockText: 'Kau harus sudah mengamankan f 50.000 di gudang Beringharjo dan memegang daftar nama.',
       },
     ],
   },

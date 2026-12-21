@@ -679,6 +679,33 @@ test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
     ),
     null,
   );
+
+  const kePasar = sceneChoice('sidang_putusan', 'Serahkan salinan daftar nama ke pasar');
+  assert.equal(kePasar.resolve, 'serahkan_rakyat');
+  assert.equal(getChoiceLockReason(kePasar, stateWith({ evidence: ['daftar_imogiri'] })), kePasar.lockText);
+  assert.equal(
+    getChoiceLockReason(kePasar, stateWith({ evidence: ['daftar_imogiri', 'buku_dana_gelap'] })),
+    null,
+  );
+
+  const keLoji = sceneChoice('sidang_putusan', 'Terima tawaran Van Loenen');
+  assert.equal(keLoji.resolve, 'bekerja_loji');
+  assert.equal(getChoiceLockReason(keLoji, stateWith()), keLoji.lockText);
+  assert.equal(getChoiceLockReason(keLoji, stateWith({ flags: ['van_loenen_tertipu'] })), null);
+
+  const keImogiri = sceneChoice('sidang_putusan', 'Bawa f 50.000 dan daftar nama ke Imogiri');
+  assert.equal(keImogiri.resolve, 'kembalikan_tanah');
+  assert.equal(
+    getChoiceLockReason(keImogiri, stateWith({ evidence: ['daftar_imogiri', 'peta_gudang'] })),
+    keImogiri.lockText,
+  );
+  assert.equal(
+    getChoiceLockReason(
+      keImogiri,
+      stateWith({ evidence: ['daftar_imogiri', 'peta_gudang'], flags: ['uang_50_diselamatkan'] }),
+    ),
+    null,
+  );
 });
 
 test('dua putaran bantahan memakai bukti yang dimiliki', () => {
@@ -870,9 +897,9 @@ test('bantahan dapat diulang dari putusan atau akhir dengan berkas semula', () =
   );
 });
 
-test('kedelapan akhir dan semua varian epilog dapat dicapai', () => {
-  assert.equal(ENDING_ORDER.length, 8, 'Cerita harus punya delapan akhir.');
-  assert.equal(new Set(ENDING_ORDER).size, 8, 'Daftar akhir tidak boleh berisi id ganda.');
+test('kesebelas akhir dan semua varian epilog dapat dicapai', () => {
+  assert.equal(ENDING_ORDER.length, 11, 'Cerita harus punya sebelas akhir.');
+  assert.equal(new Set(ENDING_ORDER).size, 11, 'Daftar akhir tidak boleh berisi id ganda.');
   assert.deepEqual(
     Object.keys(ENDINGS).sort(),
     [...ENDING_ORDER].sort(),
@@ -1083,6 +1110,35 @@ test('syarat kurang mengikuti jenis akhir dan sisa bukti', () => {
   );
   assert.equal(emptySummary.missedHints.length, 10);
   assert.ok(emptySummary.missedHints.every((hint) => hint.scene.length > 0 && hint.place.length > 0));
+
+  const pasar = stateWith({
+    endingId: 'pasar',
+    finalResolve: 'serahkan_rakyat',
+    evidence: allEvidence.slice(0, 9),
+  });
+  assert.deepEqual(listUnmetRequirements(pasar), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'pasar' })), 'serahkan_rakyat');
+  const pasarDecisions = buildEndingSummary(pasar).decisions;
+  assert.equal(
+    pasarDecisions[pasarDecisions.length - 1]?.text,
+    'Menyerahkan daftar nama dan buku dana gelap kepada rakyat lewat pasar dan surau.',
+  );
+
+  const loji = stateWith({
+    endingId: 'loji',
+    finalResolve: 'bekerja_loji',
+    evidence: allEvidence.slice(0, 5),
+  });
+  assert.deepEqual(listUnmetRequirements(loji), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'loji' })), 'bekerja_loji');
+
+  const imogiri = stateWith({
+    endingId: 'imogiri',
+    finalResolve: 'kembalikan_tanah',
+    evidence: allEvidence.slice(0, 6),
+  });
+  assert.deepEqual(listUnmetRequirements(imogiri), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'imogiri' })), 'kembalikan_tanah');
 
   for (const id of ENDING_ORDER) {
     const sample = exploration.endingSamples[id];
@@ -1312,4 +1368,36 @@ test('resolveEnding memilih akhir sesuai kekuatan berkas', () => {
     endingId: 'pangeran',
     extraFlags: [],
   });
+  assert.deepEqual(resolveEnding(stateWith(), 'serahkan_rakyat'), {
+    endingId: 'pasar',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding(stateWith(), 'bekerja_loji'), {
+    endingId: 'loji',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding(stateWith(), 'kembalikan_tanah'), {
+    endingId: 'imogiri',
+    extraFlags: [],
+  });
+});
+
+test('cerita sela baru terjangkau dan tidak mengubah syarat akhir', () => {
+  const sela: SceneId[] = ['sela_garebeg', 'sela_pasar', 'sela_tamansari', 'sela_kemat'];
+  for (const id of sela) {
+    assert.ok(exploration.scenes.has(id), `Adegan ${id} harus dapat dijangkau.`);
+    assert.ok(SCENES[id].title.startsWith('Cerita Sela:'), `Adegan ${id} harus berjudul Cerita Sela.`);
+    assert.ok(SCENES[id].paragraphs.length >= 3, `Adegan ${id} harus punya beberapa paragraf.`);
+  }
+
+  const bab3 = SCENES.bab3_2;
+  const kemat = bab3.choices?.find((choice) => choice.next === 'sela_kemat');
+  const flag = kemat?.hideWhenFlag;
+  assert.ok(kemat, 'Pilihan cerita sela Kemat harus ada di bab3_2.');
+  assert.ok(flag, 'Pilihan cerita sela Kemat harus punya hideWhenFlag.');
+  assert.ok(getVisibleChoices(bab3, stateWith()).includes(kemat));
+  assert.ok(
+    !getVisibleChoices(bab3, stateWith({ flags: [flag] })).includes(kemat),
+    'Pilihan cerita sela Kemat harus tersembunyi setelah diceritakan.',
+  );
 });
