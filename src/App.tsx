@@ -367,9 +367,22 @@ function HistoryContent() {
       <p>
         Tamansari dibangun pada masa Hamengku Buwono I (1758–1765) sebagai taman air dan tempat
         perlindungan. Sumur Gumuling di kompleks itu dulu dipakai sebagai masjid dan dicapai lewat
-        lorong bawah tanah. Pasar Gedhe, yang kelak bernama Pasar Beringharjo, sudah menjadi tempat
-        berdagang sejak 1758 dan pada 1912 masih berupa los-los kayu di ujung selatan Malioboro.
-        Abdi dalem mengabdi tanpa gaji bulanan dan menerima sambatan pada hari-hari besar.
+        lorong bawah tanah. Abdi dalem mengabdi tanpa gaji bulanan dan menerima sambatan pada
+        hari-hari besar.
+      </p>
+      <p>
+        Pasar Gedhe dibuka untuk berdagang sejak 1758 pada masa Hamengku Buwono I. Pada 1912
+        bangunannya masih berupa los-los bertiang kayu beratap welit di ujung selatan Malioboro,
+        dan pasar ini buka setiap hari, berbeda dari pasar lain yang mengikuti hari pasaran. Nama
+        Pasar Beringharjo baru dipakai kemudian pada masa Hamengku Buwono VIII. Di kaki lereng
+        Gunung Merak, Bantul, berdiri Makam Pajimatan Imogiri yang dibangun Sultan Agung sekitar
+        1632–1640. Makam ini menjadi tempat peristirahatan raja-raja Mataram dan Sultan
+        Ngayogyakarta.
+      </p>
+      <p>
+        Dalam cerita, f 75.000 dari f 125.000 yang hilang sudah dibagikan kepada 127 keluarga di
+        Imogiri, sedangkan f 50.000 masih tersimpan di gudang beras Beringharjo. Angka, nama
+        keluarga, dan perampasan tanah 1879 adalah rekaan.
       </p>
       <p>
         Pada 1920 pemerintah Hindia Belanda mendesak reorganisasi agraria yang menempatkan
@@ -386,6 +399,7 @@ function HistoryContent() {
             <li>Hamengku Buwono VII (1877–1921) dan sebutan Sultan Sugih.</li>
             <li>Pabrik gula, sewa tanah, dan jaringan kereta api NIS.</li>
             <li>Kepatihan, Loji Kebon, Gedhong Kuning, Tamansari, Srimanganti.</li>
+            <li>Pasar Gedhe pada 1912 (kelak Pasar Beringharjo) dan Makam Pajimatan Imogiri.</li>
             <li>Kontrak politik dan peran Residen Yogyakarta.</li>
             <li>Garebeg Mulud dan Wayang Wong pada masa HB VII.</li>
           </ul>
@@ -394,6 +408,7 @@ function HistoryContent() {
           <h4>Rekaan cerita</h4>
           <ul>
             <li>Hilangnya f 125.000 dari Kas Cagar Pangan.</li>
+            <li>Daftar 127 nama keluarga Imogiri, gudang f 50.000 di Beringharjo, dan perampasan tanah 1879.</li>
             <li>Raden Mas Wira, Raden Ayu Wulandari, R.T. Wirakusuma.</li>
             <li>KPH Suryalaga, K.R.T. Sindunegara, Hendrik van Loenen, Kemat, Rara Warni.</li>
             <li>Buku dana gelap Loji dan rencana pengawas keuangan.</li>
@@ -502,6 +517,24 @@ function HistoryContent() {
             rel="noreferrer"
           >
             Kraton Jogja — Sri Sultan Hamengku Buwono VIII
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://jogjacagar.jogjaprov.go.id/detail/203/pasar-beringharjo"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Jogjacagar — Pasar Beringharjo
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://budaya.jogjaprov.go.id/berita/detail/1306-makam-imogiri-oleh-sultan-agung-1632-m"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Dinas Kebudayaan DIY — Makam Imogiri oleh Sultan Agung (1632 M)
           </a>
         </li>
       </ul>

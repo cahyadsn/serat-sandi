@@ -5,7 +5,9 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 ## Fitur
 
 - 4 babak, 32 adegan (termasuk 7 cerita sela dan 2 putaran bantahan di sidang), 14 jenis bukti, dan 11 akhir.
-- Cerita sela menjaga latar sejarah: Sekaten, Pasar Gedhe, Tamansari, dan kehidupan abdi dalem.
+- Tiga akhir tambahan di luar delapan akhir lama: IX Suara dari Pasar, X Tiga Ratus Gulden, dan XI Jalan Kembali ke Imogiri.
+- Cerita sela menjaga latar sejarah: Sekaten dan Garebeg Mulud, Pasar Gedhe, Tamansari, dan kehidupan abdi dalem.
+- Peran f 50.000: dari f 125.000 yang hilang, f 75.000 sudah dibagikan kepada 127 keluarga di Imogiri dan f 50.000 masih tersimpan di gudang beras Beringharjo. Mengamankan f 50.000 membuka pilihan untuk membawanya langsung ke Imogiri (Akhir XI).
 - Sidang akhir dengan dua putaran bantahan: ajukan bukti yang dimiliki untuk memengaruhi kepercayaan Sinuhun.
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
@@ -33,6 +35,14 @@ Buka `http://localhost:3000`. Build produksi memakai `npm run build`. Tes cerita
 - `src/styles.css` — tata visual.
 - `tests/story.test.ts` — tes otomatis untuk adegan, pilihan terkunci, bukti, dan akhir.
 - `public/images` — ilustrasi dan motif.
+
+## Latar sejarah
+
+Cerita mengambil latar Ngayogyakarta pada Maret 1912, tiga hari menjelang Garebeg Mulud. Pasar Gedhe di ujung selatan Malioboro sudah dibuka untuk berdagang sejak 1758 pada masa Hamengku Buwono I. Pada 1912 bangunannya masih sederhana: los-los bertiang kayu beratap welit, dan pasar ini buka setiap hari, berbeda dari pasar lain yang mengikuti hari pasaran. Nama Pasar Beringharjo baru dipakai kemudian pada masa Hamengku Buwono VIII. Di cerita, Pasar Gedhe menjadi tempat salinan daftar 127 nama menyebar dalam Akhir IX dan tempat gudang beras berisi f 50.000.
+
+Di kaki lereng Gunung Merak, Bantul, berdiri Makam Pajimatan Imogiri yang dibangun Sultan Agung sekitar 1632–1640. Makam ini menjadi tempat peristirahatan raja-raja Mataram dan Sultan Ngayogyakarta. Dalam cerita, f 50.000 dari gudang Beringharjo dibawa pulang ke Imogiri dan dibagikan kepada 127 keluarga pemilik tanah. Angka, nama keluarga, dan perampasan tanah 1879 adalah rekaan.
+
+Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Hamengku Buwono VII turun takhta pada Januari 1921, dan Hamengku Buwono VIII dinobatkan pada 8 Februari 1921.
 
 ## Catatan
 
