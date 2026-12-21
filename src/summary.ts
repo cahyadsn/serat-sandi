@@ -1,5 +1,5 @@
-import { EVIDENCE } from './story';
-import type { EndingId, EvidenceId, GameState, ResolveKind } from './story';
+import { EVIDENCE, SCENES } from './story';
+import type { EndingId, EvidenceId, GameState, ResolveKind, SceneId } from './story';
 
 export interface SummaryDecision {
   topic: string;
@@ -8,6 +8,8 @@ export interface SummaryDecision {
 
 export interface MissedEvidenceHint {
   evidence: EvidenceId[];
+  scene: string;
+  place: string;
   text: string;
 }
 
@@ -130,46 +132,56 @@ const DECISION_RULES: Array<{ topic: string; text: string; when: (state: GameSta
   },
 ];
 
-const EVIDENCE_HINTS: Array<{ evidence: EvidenceId[]; text: string }> = [
+const EVIDENCE_HINTS: Array<{ evidence: EvidenceId[]; sceneId: SceneId; text: string }> = [
   {
-    evidence: ['daftar_imogiri', 'buku_dana_gelap', 'peta_gudang'],
-    text: 'Dengarkan pengakuan Wirakusuma sampai selesai di ruang brankas. Ia menyerahkan daftar nama, buku dana gelap, dan peta gudang.',
+    evidence: ['surat_sandi'],
+    sceneId: 'surat',
+    text: 'Di adegan pertama, periksa segel dan angka pada surat sebelum berangkat.',
   },
   {
     evidence: ['brankas_paksa', 'kunci_rangkap'],
-    text: 'Di Gedhong Kuning, periksa brankas dengan saksama. Goresan halus di silinder kuncinya menunjukkan salinan kunci Patih.',
+    sceneId: 'brankas_periksa',
+    text: 'Di Gedhong Kuning, periksa brankas dan lantai di sekitarnya. Goresan halus di silinder kuncinya menunjukkan salinan kunci Patih.',
   },
   {
-    evidence: ['tiket_gadai', 'surat_penarikan'],
-    text: 'Telusuri arsip Kepatihan di Bab II sampai kau membawa tiket gadai dan surat penarikan.',
+    evidence: ['kesaksian_joyo'],
+    sceneId: 'brankas_joyo',
+    text: 'Di Gedhong Kuning, tenangkan Mbah Joyo lalu tanyai dia tentang pria bercincin batu hijau.',
+  },
+  {
+    evidence: ['reaksi_saksi'],
+    sceneId: 'brankas_amati',
+    text: 'Di Gedhong Kuning, amati reaksi Suryalaga dan Sindunegara sebelum menghadapi mereka.',
   },
   {
     evidence: ['halaman_buku'],
-    text: 'Minta salinan halaman buku besar kepada Ayu di regol, atau minta ia menjadi saksi di ruang brankas.',
+    sceneId: 'regol',
+    text: 'Di regol utara, minta salinan halaman buku besar kepada Ayu atau tanyakan langsung apakah ayahnya yang mengambil uang itu. Kau juga bisa mendapatkannya di Bab III saat meminta Ayu menjadi saksi.',
+  },
+  {
+    evidence: ['tiket_gadai', 'surat_penarikan'],
+    sceneId: 'kepatihan_2',
+    text: 'Telusuri arsip Kepatihan di Bab II. Selesaikan kunjungan itu sampai kau membawa tiket gadai dan surat penarikan.',
   },
   {
     evidence: ['slip_van_loenen'],
+    sceneId: 'loji_1',
     text: 'Di Loji Kebon, pancing Van Loenen agar menyebut jumlah uang yang hilang.',
   },
   {
     evidence: ['konsep_kontrak'],
+    sceneId: 'loji_2',
     text: 'Selesaikan kunjungan ke Loji Kebon di Bab II untuk membawa salinan karbon kontrak pengawas.',
   },
   {
     evidence: ['surat_ayah'],
-    text: 'Buka surat Wirakusuma bersama Ayu di Tamansari.',
+    sceneId: 'tamansari_1',
+    text: 'Buka surat Wirakusuma bersama Ayu di Tamansari. Membiarkan Ayu menyimpannya tidak menghasilkan bukti ini.',
   },
   {
-    evidence: ['surat_sandi'],
-    text: 'Di adegan pertama, periksa segel dan angka pada surat sebelum berangkat.',
-  },
-  {
-    evidence: ['kesaksian_joyo'],
-    text: 'Di ruang brankas, tanyai Mbah Joyo tentang pria bercincin batu hijau.',
-  },
-  {
-    evidence: ['reaksi_saksi'],
-    text: 'Di ruang brankas, amati reaksi Suryalaga dan Sindunegara sebelum menghadapi mereka.',
+    evidence: ['daftar_imogiri', 'buku_dana_gelap', 'peta_gudang'],
+    sceneId: 'bab3_1',
+    text: 'Dengarkan pengakuan Wirakusuma sampai selesai di ruang brankas. Ia menyerahkan daftar nama, buku dana gelap, dan peta gudang. Buku dana gelap hanya kau dapat dari pilihan ini.',
   },
 ];
 
@@ -242,12 +254,19 @@ export function buildEndingSummary(state: GameState): EndingSummary {
     state.presentedEvidence === undefined
       ? null
       : Array.from(new Set(state.presentedEvidence.filter((id) => hasEvidence(id))));
-  const missedHints = EVIDENCE_HINTS.map((group) => ({
-    evidence: group.evidence.filter((id) => !state.evidence.includes(id)),
-    text: group.text,
-  }))
-    .filter((hint) => hint.evidence.length > 0)
-    .slice(0, 2);
+  const missedHints = EVIDENCE_HINTS.flatMap((group) => {
+    const missing = group.evidence.filter((id) => !state.evidence.includes(id));
+    if (missing.length === 0) return [];
+    const scene = SCENES[group.sceneId];
+    return [
+      {
+        evidence: missing,
+        scene: `Bab ${scene.chapter} · ${scene.title}`,
+        place: scene.location,
+        text: group.text,
+      },
+    ];
+  });
 
   return {
     presentedEvidence,

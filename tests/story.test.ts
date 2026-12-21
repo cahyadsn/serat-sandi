@@ -984,10 +984,29 @@ test('ringkasan akhir menjelaskan bukti bantahan, keputusan, syarat kurang, dan 
     'f 50.000 di gudang Beringharjo belum diamankan.',
     'Kepercayaan Sinuhun baru 20, minimal 25.',
   ]);
-  assert.equal(summary.missedHints.length, 2);
-  assert.deepEqual(summary.missedHints[0].evidence, ['daftar_imogiri', 'buku_dana_gelap', 'peta_gudang']);
-  assert.deepEqual(summary.missedHints[1].evidence, ['kunci_rangkap']);
+  assert.ok(summary.missedHints.length > 0);
   assert.ok(summary.missedHints.every((hint) => hint.evidence.every((id) => !failedExpose.evidence.includes(id))));
+  assert.deepEqual(
+    summary.missedHints.flatMap((hint) => hint.evidence).sort(),
+    EVIDENCE_ORDER.filter((id) => !failedExpose.evidence.includes(id)).sort(),
+    'Setiap bukti yang terlewat harus punya petunjuk.',
+  );
+  for (const hint of summary.missedHints) {
+    assert.ok(hint.scene.startsWith('Bab '), `Petunjuk "${hint.text}" harus menyebut adegan.`);
+    assert.ok(hint.place.length > 0, `Petunjuk "${hint.text}" harus menyebut tempat.`);
+  }
+  const kunciHint = summary.missedHints.find((hint) => hint.evidence.includes('kunci_rangkap'));
+  assert.ok(kunciHint);
+  assert.equal(kunciHint.scene, 'Bab 1 · Tidak Ada yang Dijebol');
+  assert.equal(kunciHint.place, 'Kraton — Gedhong Kuning');
+  const bukuHint = summary.missedHints.find((hint) => hint.evidence.includes('buku_dana_gelap'));
+  assert.ok(bukuHint);
+  assert.equal(bukuHint.scene, 'Bab 3 · Orang Tua di Ruang Brankas');
+  assert.equal(bukuHint.place, 'Kraton — Gedhong Kuning');
+  const halamanHint = summary.missedHints.find((hint) => hint.evidence.includes('halaman_buku'));
+  assert.ok(halamanHint);
+  assert.equal(halamanHint.scene, 'Bab 1 · Perempuan di Bawah Beringin');
+  assert.equal(halamanHint.place, 'Kraton — regol utara');
 });
 
 test('save lama tanpa catatan bukti bantahan tidak dianggap diam', () => {
@@ -1056,11 +1075,28 @@ test('syarat kurang mengikuti jenis akhir dan sisa bukti', () => {
     'Pilihan akhir tidak tercatat pada save lama. Ulangi putusan untuk melihat syarat yang kurang.',
   ]);
 
+  const emptySummary = buildEndingSummary(stateWith());
+  assert.deepEqual(
+    emptySummary.missedHints.flatMap((hint) => hint.evidence).sort(),
+    [...EVIDENCE_ORDER].sort(),
+    'Tanpa bukti, semua jenis bukti harus diberi petunjuk.',
+  );
+  assert.equal(emptySummary.missedHints.length, 10);
+  assert.ok(emptySummary.missedHints.every((hint) => hint.scene.length > 0 && hint.place.length > 0));
+
   for (const id of ENDING_ORDER) {
     const sample = exploration.endingSamples[id];
     assert.ok(sample, `Akhir ${id} harus punya contoh keadaan.`);
     const built = buildEndingSummary(sample);
-    assert.ok(built.missedHints.length <= 2, `Akhir ${id} tidak boleh memberi lebih dari dua petunjuk.`);
+    assert.deepEqual(
+      built.missedHints.flatMap((hint) => hint.evidence).sort(),
+      EVIDENCE_ORDER.filter((evidenceId) => !sample.evidence.includes(evidenceId)).sort(),
+      `Akhir ${id} harus memberi petunjuk untuk setiap bukti yang terlewat.`,
+    );
+    assert.ok(
+      built.missedHints.every((hint) => hint.scene.length > 0 && hint.place.length > 0),
+      `Petunjuk akhir ${id} harus menyebut adegan dan tempat.`,
+    );
   }
 });
 

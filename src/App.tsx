@@ -948,6 +948,9 @@ function EndingScreen({
                     <li key={hint.text}>
                       <p>{hint.text}</p>
                       <span>
+                        Adegan: {hint.scene} · {hint.place}
+                      </span>
+                      <span>
                         Terlewat: {hint.evidence.map((id) => EVIDENCE[id].title).join(', ')}
                       </span>
                     </li>

@@ -2103,6 +2103,7 @@ button {
 }
 
 .debrief-hints span {
+  display: block;
   font-size: 0.68rem;
   font-weight: 600;
   line-height: 1.45;
