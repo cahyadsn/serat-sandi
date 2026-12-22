@@ -10,7 +10,10 @@ export type ResolveKind =
   | 'dukung_suryalaga'
   | 'serahkan_rakyat'
   | 'bekerja_loji'
-  | 'kembalikan_tanah';
+  | 'kembalikan_tanah'
+  | 'bela_wirakusuma'
+  | 'akui_leluhur'
+  | 'bongkar_van_loenen';
 
 export const RESOLVE_KINDS: ResolveKind[] = [
   'expose',
@@ -23,6 +26,9 @@ export const RESOLVE_KINDS: ResolveKind[] = [
   'serahkan_rakyat',
   'bekerja_loji',
   'kembalikan_tanah',
+  'bela_wirakusuma',
+  'akui_leluhur',
+  'bongkar_van_loenen',
 ];
 
 export type EndingId =
@@ -36,7 +42,10 @@ export type EndingId =
   | 'pangeran'
   | 'pasar'
   | 'loji'
-  | 'imogiri';
+  | 'imogiri'
+  | 'tangan_dalem'
+  | 'nama_pertama'
+  | 'buku_kedua';
 
 export type EvidenceId =
   | 'surat_sandi'
@@ -86,7 +95,11 @@ export type SceneId =
   | 'sela_garebeg'
   | 'sela_pasar'
   | 'sela_tamansari'
-  | 'sela_kemat';
+  | 'sela_kemat'
+  | 'sela_ibunda'
+  | 'sela_tulisan'
+  | 'sela_loji'
+  | 'sela_kauman';
 
 export interface EvidenceDef {
   id: EvidenceId;
@@ -367,6 +380,12 @@ export const RESOLVE_OUTCOME: Record<ResolveKind, string> = {
     'Menerima tawaran Van Loenen dan menyerahkan seluruh berkas kepada Loji Kebon.',
   kembalikan_tanah:
     'Membawa f 50.000 dan daftar nama ke Imogiri untuk dikembalikan langsung kepada pemiliknya.',
+  bela_wirakusuma:
+    'Membela Wirakusuma dengan menunjukkan bahwa surat bercap merah itu ditulisnya sendiri atas perintah Sinuhun.',
+  akui_leluhur:
+    'Mengakui nama keluarga sendiri sebagai nama pertama di daftar Imogiri dan menghadap sebagai ahli waris pemilik tanah.',
+  bongkar_van_loenen:
+    'Membongkar buku rekening pribadi Van Loenen dan menunjukkan bahwa dana gelap masuk ke kantongnya sendiri.',
 };
 
 export function resolveEnding(
@@ -408,6 +427,12 @@ export function resolveEnding(
       return { endingId: 'loji', extraFlags: [] };
     case 'kembalikan_tanah':
       return { endingId: 'imogiri', extraFlags: [] };
+    case 'bela_wirakusuma':
+      return { endingId: 'tangan_dalem', extraFlags: [] };
+    case 'akui_leluhur':
+      return { endingId: 'nama_pertama', extraFlags: [] };
+    case 'bongkar_van_loenen':
+      return { endingId: 'buku_kedua', extraFlags: [] };
   }
 }
 
@@ -423,6 +448,9 @@ export const ENDING_ORDER: EndingId[] = [
   'pasar',
   'loji',
   'imogiri',
+  'tangan_dalem',
+  'nama_pertama',
+  'buku_kedua',
 ];
 
 export const ENDINGS: Record<EndingId, EndingDef> = {
@@ -711,7 +739,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
       'Van Loenen menuntut agar penjaga regol menahan utusan itu. Sinuhun hanya berkata, “Biarkan.” Beliau melihatmu lama sekali, seperti orang yang baru pertama kali melihat wajahmu. “Kau tahu apa yang kau lakukan, Carik?” tanya beliau. “Aku tahu, Dalem,” jawabmu. “Ini bukan lagi perkara brankas.”',
       'Menjelang tengah hari, salinan daftar itu sudah berpindah dari tangan ke tangan di los batik dan di serambi surau. Tidak ada surat kabar yang mencetaknya, tetapi di kota sekecil Ngayogyakarta kabar berjalan lebih cepat daripada delman. Orang-orang menyebut angka f 75.000, tanah di Imogiri, dan nama pejabat yang menandatangani surat penarikan. Para pedagang batik, yang di Surakarta sudah sejak 1905 berkelompok dalam Sarekat Dagang Islam, menyimpan selembar salinan di balik meja mereka.',
       'Kantor Residen membantah. Daftar itu disebut “surat palsu yang dibuat seorang carik”. Tetapi ketika para juru tulis pribumi di Loji Kebon sendiri mulai berbisik, dan ketika utusan-utusan dari kampung datang ke Kepatihan menanyakan tanah mereka, bantahan itu terdengar seperti orang yang berbicara di ruang kosong. Rancangan kontrak pengawas keuangan ditarik kembali ke Batavia; Residen tidak mau menandatangani surat yang bisa dibacakan di depan parlemen.',
-      'Pada September 1912, di Surakarta perkumpulan pedagang batik itu berganti nama menjadi Sarekat Islam dan mendapat pengesahan pemerintah pada 14 September. Di Yogyakarta, daftar 127 nama menjadi bahan rapat di banyak surau. Pada November tahun yang sama, sebuah perkumpulan bernama Muhammadiyah berdiri di Kauman, dan surau-suraunya ikut membicarakan nasib keluarga Imogiri.',
+      'Di Surakarta, perkumpulan pedagang batik itu sudah berganti nama menjadi Sarekat Islam pada 1911, dan pemerintah mengesahkan badannya pada 14 September 1912. Di Yogyakarta, daftar 127 nama menjadi bahan rapat di banyak surau. Pada November tahun yang sama, sebuah perkumpulan bernama Muhammadiyah berdiri di Kauman, dan surau-suraunya ikut membicarakan nasib keluarga Imogiri.',
       'Sinuhun membatalkan utang tanah Imogiri dan mengesahkan pemberian kepada 127 keluarga, tetapi beliau tidak memanggilmu lagi ke Srimanganti. Bulan berikutnya kau diberhentikan dengan hormat dari jabatan carik. “Kau menang, Wira,” kata Kanjeng Patih kepadamu. “Tetapi kau membuat Kraton menang bersama pasar. Itu tidak akan dimaafkan.”',
       'Van Loenen dipindahkan. Wirakusuma diadili di pengadilan Kraton dan dijatuhi hukuman ringan; buku dana gelapnya tidak pernah menjadi barang bukti resmi, karena tidak ada satu pun meja yang mau mencatatnya. Kau membuka kelas menulis di serambi surau Kauman, dan murid-muridmu lebih banyak daripada yang bisa kau tampung.',
     ],
@@ -821,6 +849,117 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     verdict:
       'Uang kembali kepada pemiliknya dan Kraton lolos dari pengawas Belanda. Tetapi kebenaran tentang Loji Kebon tetap tersimpan, dan kau menukar kursi di Kepatihan dengan sebidang tanah di kaki lereng Imogiri.',
   },
+  tangan_dalem: {
+    id: 'tangan_dalem',
+    roman: 'XII',
+    title: 'Tangan Kanan Dalem',
+    kicker: 'Akhir XII · Pengkhianat yang sebenarnya',
+    summary:
+      'Surat bercap merah itu tidak ditulis Sinuhun. Kau mengenali tangannya: Wirakusuma menulisnya sendiri, dan brankas yang menganga adalah jebakan untuk memancing Loji Kebon.',
+    paragraphs: [
+      'Kau tidak menunjuk Wirakusuma. Kau mengangkat surat bercap merah yang memanggilmu sejak dini hari, lalu meletakkannya di samping surat-surat dinas Kepatihan yang selama ini kau salin. “Dalem, surat ini bukan tulisan Dalem,” katamu. “Lihat angka tujuhnya. Tanpa ekor. Ini tangan Kanjeng Raden Tumenggung Wirakusuma.”',
+      'Wirakusuma tidak membantah. Ia hanya tersenyum lelah, seperti orang yang akhirnya boleh meletakkan beban yang terlalu lama dipikulnya. Sinuhun memandang surat itu lama sekali, lalu berkata pelan, “Aku yang menyuruhnya.”',
+      'Beliau menjelaskan: selama dua puluh tahun setoran gelap Loji Kebon bocor ke kantor Residen. Setiap kali Kraton hendak menutupnya, Residen punya alasan untuk mengirim pengawas. “Aku butuh alasan yang lebih besar untuk menolaknya di depan sidang,” kata beliau. “Surat itu, brankas yang kosong, dan uang yang berpindah sebelum Loji sempat menghitungnya. Aku tidak bisa memakai tangan sendiri, Wira. Tangan seorang raja selalu diawasi.”',
+      'Van Loenen bangkit dan menuntut agar rancangan kontrak pengawas keuangan segera ditandatangani. Sinuhun menjawab dengan suara tenang bahwa Kas Cagar Pangan dibuka atas perintahnya sendiri, bahwa uang itu sedang dibagikan kepada orang-orang yang tanahnya diambil untuk pabrik gula, dan bahwa tidak ada satu pun pasal dalam kontrak politik yang melarang seorang Sultan membayar utang tanahnya sendiri. Map kulit itu tetap tertutup. Rancangan kontrak ditarik kembali ke Batavia.',
+      'Wirakusuma diberhentikan selama tiga bulan, lalu diangkat kembali dengan nama yang sudah dibersihkan. Tanah di Imogiri diganti dengan surat kekancingan atas nama para pemilik lama, dan sisa uang yang belum dibagikan dititipkan kepada lumbung desa di kaki Gunung Merak. Di Kepatihan, Sindunegara mendapat hukuman pangkat karena menguncir kunci Patih.',
+      'Kau tidak lagi menyimpan rahasia di balik bajumu. Surat-surat Kepatihan kau catat rangkap dua, dan setiap malam kau memeriksa sendiri angka-angka itu. Bulan November 1912, ketika perkumpulan Muhammadiyah berdiri di Kauman, sekolah-sekolahnya memakai cara mencatat yang rapi; kau sering mampir melihat murid-muridnya menulis angka.',
+      'Wirakusuma terus mengajarimu, bukan cara menulis, melainkan cara membaca tangan orang. “Surat yang paling berbahaya,” katanya suatu sore, “adalah surat yang ditulis oleh orang yang paling dipercaya.” Kau tidak pernah lagi lupa melihat angka tujuh tanpa ekor.',
+    ],
+    variants: [
+      {
+        when: { flags: ['ayu_bersaksi'] },
+        paragraphs: [
+          'Ayu berdiri di samping ayahnya ketika Sinuhun memulihkan nama baik Wirakusuma. Ia tidak berkata apa-apa, tetapi tangannya menggenggam lengan baju ayahnya seperti anak kecil. Sesudah sidang, ia menoleh kepadamu. “Kau menebak tangan ayahku dari angka tujuh,” katanya. “Aku tidak tahu apakah aku harus marah atau bangga.”',
+        ],
+      },
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Ayu tetap mengajar di serambi rumahnya pada pagi hari, dan sorenya ia menyalin surat-surat Kepatihan bersamamu. Ia menertawakan dirimu karena tidak bisa membedakan angka satu dan tujuh, lalu mengajarkan cara membacanya sampai kau hafal.',
+        ],
+      },
+      {
+        when: { maxBond: 49 },
+        paragraphs: [
+          'Ayu menghadap ayahnya sekali di ruang tamu Kepatihan, lalu kembali ke Bantul. Ia mengirim catatan pendek: “Terima kasih sudah menjaga nama ayahku.” Tidak ada alamat pengirim. Kau melipat catatan itu dan menyimpannya di antara salinan surat-surat dinas.',
+        ],
+      },
+    ],
+    verdict:
+      'Pencuri yang kau kejar ternyata tangan kanan raja. Kraton menang tanpa membacakan rahasia Loji di depan umum, dan kau belajar bahwa pengkhianat dan orang paling setia kadang menulis dengan tangan yang sama.',
+  },
+  nama_pertama: {
+    id: 'nama_pertama',
+    roman: 'XIII',
+    title: 'Nama Pertama di Daftar',
+    kicker: 'Akhir XIII · Penyelidik yang ternyata korban',
+    summary:
+      'Kau membuka daftar 127 nama, dan baris pertama membuatmu berhenti bernapas: Nyai Martorejo, ibumu. Sawah di Imogiri yang dirampas pada 1879 adalah warisan keluargamu sendiri.',
+    paragraphs: [
+      'Kau membentangkan daftar nama itu di depan sidang, lalu berhenti di baris pertama. “Nyai Martorejo. Imogiri. Dua bahu sawah di lereng Gunung Merak.” Nama itu kau kenal dari batu nisan di makam keluarga, dari peti kayu di bawah tempat tidurmu, dan dari kertas tua yang kau simpan di saku sejak sebelum fajar.',
+      'Ibumu lahir di Imogiri. Ketika Undang-undang Agraria 1870 membuka jalan bagi konsesi tebu bermodal besar, sawah nenekmu disewa paksa dengan surat pengakuan utang bertahun 1879. Ayahmu, carik muda di Kepatihan, adalah orang yang menyalin surat itu, dan namanya tertulis di kolom saksi. Sejak itu ibumu tidak pernah mau kembali ke kampungnya.',
+      'Selama ini kau mengira kau hanya mencatat urusan orang lain. Di depan mata para priyayi yang menunduk, kau menyadari bahwa surat-surat yang kau salin setiap hari adalah surat yang sama yang mengusir keluargamu sendiri dari tanahnya.',
+      '“Aku bukan saksi yang berdiri di luar daftar ini, Dalem,” katamu. “Aku orang pertama di daftar ini.” Wirakusuma menatapmu dengan pandangan yang aneh, seperti orang yang baru melihat wajahmu untuk pertama kali. “Kalau aku tahu nama ibumu ada di situ,” katanya pelan, “aku tidak akan membiarkanmu ikut perkara ini.”',
+      'Sinuhun memerintahkan agar nama itu dicatat sebagai nama pertama yang dikembalikan. Tanah di Imogiri diserahkan kembali kepada para pemilik lama dengan surat kekancingan, dan f 50.000 yang tersisa di gudang beras Beringharjo dibagi di depan surau di kaki lereng. Bagianmu tidak kau ambil. Kau titipkan untuk lumbung desa. “Tanah ini milik semua orang di lereng ini,” katamu. “Termasuk anak-anak yang belum lahir.”',
+      'Wirakusuma diadili oleh Kraton secara tertutup dan dijatuhi hukuman yang ringan karena ia telah mengembalikan uang pada bagian yang lebih besar. Kau meletakkan jabatan carik, lalu pindah ke Imogiri. Di sana kau mendirikan kelas menulis di serambi surau, tepat di bawah pohon sawo, dan mencatat kelahiran serta kematian warga di buku yang kau jahit sendiri.',
+      'Bertahun-tahun kemudian, ketika juru kunci menunjukkan baris nama di batu nisan keluarga, kau hanya mengangguk. Nama pertama di daftar itu sudah lama tidak lagi menjadi rahasia.',
+    ],
+    variants: [
+      {
+        when: { flags: ['ayu_bersaksi'] },
+        paragraphs: [
+          'Ayu membacakan daftar itu dari baris kedua sampai terakhir, karena kau tidak sanggup melanjutkan setelah baris pertama. Suaranya tidak bergetar. Setelah selesai, ia berkata, “Sekarang aku tahu mengapa kau begitu keras kepala soal tanah di Imogiri.”',
+        ],
+      },
+      {
+        when: { maxBond: 49 },
+        paragraphs: [
+          'Ayu tidak mengikutimu ke Imogiri. Ia menulis sekali dari Bantul: “Ayahku mencuri uang untuk orang-orang yang tanahnya diambil, dan kau salah seorang dari mereka. Aku tidak tahu lagi harus malu kepada siapa.” Kau menyimpan surat itu di dalam buku catatan kelahiran Imogiri.',
+        ],
+      },
+    ],
+    verdict:
+      'Penyelidik yang paling keras mengejar pencuri ternyata korban pertama dalam daftar. Kau menukar kursi Kepatihan dengan sebidang tanah di kaki Gunung Merak, dan kali ini kau tahu persis untuk siapa tanah itu.',
+  },
+  buku_kedua: {
+    id: 'buku_kedua',
+    roman: 'XIV',
+    title: 'Buku Kedua Tuan Van Loenen',
+    kicker: 'Akhir XIV · Pencuri di mejanya sendiri',
+    summary:
+      'Buku setoran gelap dan buku rekening pribadi Van Loenen saling melengkapi: uang yang dicuri dari Kraton tidak pernah sampai ke Batavia. Selama ini kau berhadapan dengan pencuri, bukan wakil pemerintah.',
+    paragraphs: [
+      'Kau membuka dua buku berdampingan di atas meja Srimanganti. Di kiri, buku setoran dana gelap Loji Kebon. Di kanan, buku kecil bersampul hijau yang kau lihat di ruang juru tulis: rekening pribadi H. van Loenen di De Javasche Bank. Angka demi angka cocok, sampai ke sen terakhir.',
+      '“Dana gelap itu tidak pernah masuk kas Loji Kebon, Meneer,” katamu. “Tidak pernah sampai ke Batavia. Setoran sindikat gula masuk ke rekening Tuan sendiri. Rancangan pengawas keuangan itu bukan untuk menjaga kas Kraton, melainkan untuk menutup kekurangan Tuan dan membuka jalan ke uang Dalem.”',
+      'Ruang bangsal hening. Suryalaga tertawa pendek, lalu berhenti, karena ia sadar tawaran pernikahan dan utang yang ia banggakan itu hanyalah umpan orang yang lebih lapar darinya. Van Loenen membuka mulut, menutupnya, lalu duduk kembali perlahan. Slip setoran yang kau pegang menunjukkan bahwa uang muka dari sindikat gula dibayarkan kepada seorang pejabat, bukan kepada pemerintah.',
+      'Sinuhun memandang Van Loenen lama sekali. “Aku mengira aku berhadapan dengan pemerintah Hindia Belanda,” kata beliau. “Ternyata aku berhadapan dengan seorang pencuri.” Beliau memerintahkan surat disiapkan untuk Gubernur Jenderal di Batavia. Pemeriksa keuangan pemerintah kolonial datang tiga minggu kemudian, dan lemari besi di Loji Kebon dibuka di depan notaris.',
+      'Van Loenen diberhentikan dari jabatannya dan dikirim pulang dengan kapal Pos. Buku setoran dan rekening pribadinya menjadi barang bukti di pengadilan kolonial. Sindikat gula yang selama ini membayar setoran diam-diam harus mengembalikan uang yang pernah diambil dari kas Kraton. Rancangan kontrak pengawas keuangan dibatalkan karena yang menandatanganinya sendiri sudah ternyata curang.',
+      'Wirakusuma tetap diadili oleh Kraton, tetapi Sinuhun mengakui bahwa sebagian uang telah dipakai untuk hal yang beliau sendiri restui. Hukuman itu ringan, dan tanah di Imogiri tidak lagi menjadi sengketa. Di Kepatihan, Kau diminta menyusun tata tertib pencatatan kas: setiap setoran dicatat rangkap dua dan ditandatangani tiga orang.',
+      'Suatu pagi kau berdiri di depan jendela ruang juru tulis Loji Kebon yang sudah berganti nama. Di jalan bawah sana, orang-orang lewat seperti biasa. Kau mengingat ketakutanmu pagi itu, dan tertawa pelan: orang yang paling kau takuti sejak fajar ternyata adalah orang yang paling takut.',
+    ],
+    variants: [
+      {
+        when: { flags: ['ayu_bersaksi'] },
+        paragraphs: [
+          'Ayu membacakan nama-nama di buku rekening itu dengan suara jernih, satu per satu, di depan para priyayi yang tidak berani berpaling. Ketika sampai pada angka terakhir, ia menoleh kepada Van Loenen dan berkata, “Sekarang kau tahu bagaimana rasanya diawasi.”',
+        ],
+      },
+      {
+        when: { flags: ['uang_50_diselamatkan'] },
+        paragraphs: [
+          'Lima puluh ribu gulden dari gudang beras Beringharjo dikembalikan ke kas Kraton setelah diperiksa sebagai barang bukti. Kemat mengawal angkutan itu dengan dua abdi dalem, dan tidak seorang pun di sepanjang jalan bertanya apa isi peti yang mereka bawa.',
+        ],
+      },
+      {
+        when: { maxBond: 49 },
+        paragraphs: [
+          'Ayu menikah dengan seorang guru sekolah di Bantul tiga tahun kemudian. Ia mengirim kabar lewat Rara Warni. Kau tidak datang, tetapi kau mengirim buku tulis dan pensil untuk sekolah di kampungnya.',
+        ],
+      },
+    ],
+    verdict:
+      'Musuh yang paling kau takuti ternyata mencuri dari kantornya sendiri. Kraton selamat, Batavia membuka lemari besinya, dan kau tetap di Kepatihan dengan cara mencatat yang baru.',
+  },
 };
 
 export const SCENES: Record<SceneId, Scene> = {
@@ -856,6 +995,12 @@ export const SCENES: Record<SceneId, Scene> = {
         tone: 'nyali',
         next: 'brankas_1',
       },
+      {
+        text: 'Buka peti kayu ibumu sebelum berangkat. Ada kertas tua di dalamnya.',
+        hint: 'Ibumu berasal dari Imogiri. Ada nama dan selembar surat yang belum pernah kau baca.',
+        tone: 'rasa',
+        next: 'sela_ibunda',
+      },
     ],
   },
 
@@ -871,6 +1016,28 @@ export const SCENES: Record<SceneId, Scene> = {
     ],
     next: 'brankas_1',
     nextLabel: 'Lipat surat, ambil lampu, berangkat',
+  },
+
+  sela_ibunda: {
+    id: 'sela_ibunda',
+    chapter: 1,
+    title: 'Cerita Sela: Peti Kayu di Bawah Tempat Tidur',
+    location: 'Kepatihan — kamar carik',
+    date: 'Maret 1912 · pukul 04.25',
+    paragraphs: [
+      'Sebelum keluar, kau menarik peti kayu dari bawah tempat tidur. Peti itu peninggalan ibumu, dan sejak ia meninggal sepuluh tahun lalu belum pernah kau buka. Bau kapur barus dan kain tua langsung memenuhi kamar. Di dalamnya ada sehelai kain batik lereng, surat pengakuan utang bertahun 1879, dan sepotong kertas berisi nama.',
+      'Ibumu lahir di Imogiri, di kaki Gunung Merak, tempat para juru kunci menjaga makam raja-raja. Pada 1879, ketika Undang-undang Agraria 1870 sudah membuka jalan bagi konsesi tebu bermodal besar, dua bahu sawah nenekmu disewa paksa untuk perkebunan. Surat pengakuan utang itu ditandatangani di hadapan priyayi kecamatan, dan saksi pertamanya adalah ayahmu, carik muda yang menyalin surat itu dengan tangan rapi.',
+      'Ibumu tidak pernah mau membicarakan tanah itu. Ia hanya menyimpan kain batiknya, lalu pindah ke Kepatihan mengikuti ayahmu. Pada 1902 ayahmu melaporkan kecurangan sebuah pabrik gula kepada Sinuhun, seperti yang ditulisnya dalam catatan kecil di sela buku besar; ia dipecat tidak lama kemudian. Ibumu jatuh sakit dan meninggal di rumah sakit tanpa biaya. Sejak itu kau mengira keluargamu hanya korban orang Belanda.',
+      'Kau membaca kertas tua itu di bawah lampu. Tulisannya sudah pudar, tetapi satu baris masih jelas: “Nyai Martorejo, Imogiri, dua bahu sawah di lereng.” Ibumu. Kau melipat kertas itu dan menyimpannya di saku dalam, lalu mengambil lampu dan keluar.',
+    ],
+    choices: [
+      {
+        text: 'Bawa kertas itu. Baca surat Sinuhun di meja.',
+        hint: 'Kau mengingat asal ibumu. Untuk apa ingatan itu nanti, belum kau tahu.',
+        tone: 'rasa',
+        next: 'surat_baca',
+      },
+    ],
   },
 
   brankas_1: {
@@ -1349,6 +1516,12 @@ export const SCENES: Record<SceneId, Scene> = {
         tone: 'rasa',
         next: 'sela_pasar',
       },
+      {
+        text: 'Kembali ke Loji sebentar. Perhatikan buku kecil di meja juru tulis.',
+        hint: 'Juru tulis Loji menyimpan sebuah buku rekening yang bukan milik kantor.',
+        tone: 'nalar',
+        next: 'sela_loji',
+      },
     ],
   },
 
@@ -1393,6 +1566,38 @@ export const SCENES: Record<SceneId, Scene> = {
         hint: 'Pasar mengajarmu siapa yang menanggung harga gula dan beras, meski itu tidak menjadi bukti resmi.',
         tone: 'nalar',
         effects: { addEvidence: ['konsep_kontrak'], flags: ['loji_selesai'], trust: 2 },
+        next: 'hub_selidik',
+      },
+      {
+        text: 'Mampir ke Kauman. Singgah sebentar di langgar dekat Masjid Gedhe.',
+        hint: 'Di gang Kauman, seorang khatib mengajar anak-anak menulis. Kau ingin melihatnya.',
+        tone: 'rasa',
+        next: 'sela_kauman',
+      },
+    ],
+  },
+
+  sela_loji: {
+    id: 'sela_loji',
+    chapter: 2,
+    title: 'Cerita Sela: Buku yang Tidak Ikut Dicatat',
+    location: 'Loji Kebon — ruang juru tulis',
+    date: 'Maret 1912 · pukul 11.30',
+    paragraphs: [
+      'Pintu ruang juru tulis Loji Kebon terbuka sedikit. Dari koridor, kau melihat Rara Warni meletakkan map di rak, lalu kembali ke mejanya. Seorang juru tulis pribumi sedang membubuhkan cap pada deretan buku besar, dan di sudut meja ada sebuah buku kecil bersampul hijau yang tidak berjajar dengan buku lain.',
+      '“Buku besar untuk kas Loji, Mas,” kata juru tulis itu tanpa mengangkat kepala, seolah sudah biasa ditanya orang asing. “Yang masuk ke kas dicatat di situ. Yang tidak masuk kas dicatat di buku kecil Tuan Asisten. Katanya untuk jaga-jaga kalau Batavia bertanya.” Ia tertawa pendek, lalu menutup mulutnya sendiri.',
+      'Kau sempat membaca tulisan di kulit buku kecil itu sebelum Warni menutup pintu: rekening atas nama H. van Loenen di De Javasche Bank, bank sirkulasi yang mencetak uang Hindia Belanda. Di sampingnya ada angka-angka rapi yang tidak pernah kau lihat di buku besar mana pun.',
+      'Warni berbisik ketika kau berpamitan, “Tuan Van Loenen menyimpan sendiri salinan setoran gula. Aku hanya mengetik. Jangan tanya aku lagi soal itu.” Ia menyerahkan salinan karbon kontrak yang tadi kau pungut tanpa menoleh.',
+    ],
+    choices: [
+      {
+        text: 'Pulang membawa salinan karbon dan ingatan tentang buku kecil itu.',
+        hint: 'Kau tahu kini bahwa ada dua buku di Loji Kebon: satu untuk kas, satu untuk Tuan Van Loenen sendiri.',
+        tone: 'nalar',
+        effects: {
+          addEvidence: ['konsep_kontrak'],
+          flags: ['loji_selesai', 'warni_teman'],
+        },
         next: 'hub_selidik',
       },
     ],
@@ -1529,6 +1734,29 @@ export const SCENES: Record<SceneId, Scene> = {
     ],
   },
 
+  sela_kauman: {
+    id: 'sela_kauman',
+    chapter: 2,
+    title: 'Cerita Sela: Langgar di Kauman',
+    location: 'Kauman — langgar dekat Masjid Gedhe',
+    date: 'Maret 1912 · pukul 18.25',
+    paragraphs: [
+      'Kauman adalah kampung sempit di sebelah barat alun-alun, di belakang Masjid Gedhe. Rumah-rumahnya rapat, berhalaman batu, dan di antara rumah-rumah itu berdiri langgar-langgar kayu tempat anak-anak belajar mengaji setelah magrib. Bau kemenyan dan nasi goreng bercampur di gang.',
+      'Di salah satu langgar, seorang khatib mengajar sepuluh anak menulis huruf di papan kecil. Ia beberapa tahun lalu pulang dari Mekah, dan caranya mengajar berbeda dari guru agama lain: anak-anak boleh bertanya, dan perempuan juga diberi papan tulis. Orang Kauman menyebutnya Kiai Ahmad Dahlan. Pada November tahun itu juga, murid-muridnya akan mendirikan perkumpulan bernama Muhammadiyah dan membuka sekolah dengan bangku serta papan tulis seperti sekolah negeri.',
+      'Kau berdiri di ambang pintu. Anak-anak itu menulis dengan kapur, menghapus dengan kain, lalu menulis lagi. Salah seorang perempuan kecil menoleh kepadamu dan menyodorkan papannya: satu huruf Jawa yang belum selesai. Kau mengangguk, lalu ia tersenyum dan kembali menulis.',
+      'Dari surau sebelah terdengar orang membicarakan harga beras dan tanah di Imogiri. Di Surakarta, Sarekat Dagang Islam sudah berganti nama menjadi Sarekat Islam pada 1911 dan akan disahkan pemerintah pada 14 September 1912. Di Kauman, kabar berjalan lewat mulut, dari langgar ke langgar, sebelum sampai ke Kepatihan. Kau menyerahkan beberapa sen ke kotak kayu di depan pintu, lalu berjalan kembali ke Kepatihan.',
+    ],
+    choices: [
+      {
+        text: 'Kembali ke meja carik. Biar salinan karbon itu yang bicara.',
+        hint: 'Kau melihat siapa yang kelak mengurus sekolah dan surau di kota ini, tanpa dokumen tambahan.',
+        tone: 'rasa',
+        effects: { addEvidence: ['konsep_kontrak'], flags: ['loji_selesai'], trust: 2 },
+        next: 'hub_selidik',
+      },
+    ],
+  },
+
   bab3_1: {
     id: 'bab3_1',
     chapter: 3,
@@ -1644,6 +1872,12 @@ export const SCENES: Record<SceneId, Scene> = {
         next: 'sela_kemat',
         hideWhenFlag: 'kemat_bercerita',
       },
+      {
+        text: 'Amati tangan Wirakusuma dan surat bercap merah di meja. Bandingkan tulisannya.',
+        hint: 'Kau menyalin surat Kepatihan setiap hari. Ada tanda tangan yang tidak bisa kau lupakan.',
+        tone: 'nalar',
+        next: 'sela_tulisan',
+      },
     ],
   },
 
@@ -1664,6 +1898,28 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Kembali ke ruang brankas. Perkara ini harus selesai sebelum fajar.',
         tone: 'siasat',
         effects: { flags: ['kemat_bercerita'] },
+        next: 'bab3_2',
+      },
+    ],
+  },
+
+  sela_tulisan: {
+    id: 'sela_tulisan',
+    chapter: 3,
+    title: 'Cerita Sela: Angka Tujuh Tanpa Ekor',
+    location: 'Kraton — Gedhong Kuning',
+    date: 'Maret 1912 · pukul 00.40',
+    paragraphs: [
+      'Kau memandang surat bercap merah yang sejak pagi memanggilmu. Surat itu kau letakkan di bawah lampu minyak, tepat di samping kertas bertanda “W.” yang ditulis Wirakusuma untuk memanggilmu ke ruang brankas.',
+      'Angka f 125.000 di surat Sinuhun ditulis dengan tangan rapi. Angka tujuhnya tanpa ekor, dan angka satunya ditarik panjang di ujung. Di kertas bertanda “W.”, angka tujuh itu sama persis. Kau pernah melihat tulisan yang sama di buku besar Kepatihan, pada kolom persetujuan yang ditandatangani Wirakusuma setiap bulan.',
+      '“Kau menyalin suratku terlalu lama,” kata Wirakusuma dari kursinya, tanpa marah. “Seorang carik harus bisa mengenali tulisan siapa pun di Kepatihan, termasuk tulisan pejabat yang paling rapi.” Ia meletakkan tangannya di samping surat itu, dan cincin batu hijau berkilat sekali di bawah lampu. “Kelak, kalau kau harus memilih antara orang yang menandatangani dan orang yang menulis, ingat angka tujuh ini.”',
+      'Kau tidak bertanya lebih jauh. Kau hanya menyimpan ingatan itu baik-baik: tangan yang menulis surat bercap merah itu sudah kau kenal sebelum fajar.',
+    ],
+    choices: [
+      {
+        text: 'Kembali ke hadapan Wirakusuma dan Ayu. Ingat angka tujuh itu.',
+        hint: 'Kau tahu kini bahwa surat bercap merah ditulis dengan tangan Wirakusuma sendiri.',
+        tone: 'nalar',
         next: 'bab3_2',
       },
     ],
@@ -1970,6 +2226,30 @@ export const SCENES: Record<SceneId, Scene> = {
         resolve: 'kembalikan_tanah',
         requires: { evidence: ['daftar_imogiri', 'peta_gudang'], flags: ['uang_50_diselamatkan'] },
         lockText: 'Kau harus sudah mengamankan f 50.000 di gudang Beringharjo dan memegang daftar nama.',
+      },
+      {
+        text: 'Bela Wirakusuma. Surat bercap merah itu ditulis oleh tangannya sendiri atas perintah Sinuhun.',
+        hint: 'Pencuri yang kau kejar ternyata menjalankan perintah rahasia. Brankas kosong itu umpan untuk Loji Kebon.',
+        tone: 'nalar',
+        resolve: 'bela_wirakusuma',
+        requires: { evidence: ['surat_sandi', 'surat_ayah'], flags: ['baca_surat_ayah'] },
+        lockText: 'Kau harus memegang surat bercap merah dan sudah membuka surat Wirakusuma bersama Ayu.',
+      },
+      {
+        text: 'Akui nama pertama di daftar itu. Sawah keluargamu sendiri ada di Imogiri.',
+        hint: 'Nama pertama di daftar 127 nama adalah nama ibumu. Kau bukan lagi orang luar dalam perkara ini.',
+        tone: 'rasa',
+        resolve: 'akui_leluhur',
+        requires: { evidence: ['daftar_imogiri'] },
+        lockText: 'Kau belum memegang daftar 127 nama yang memuat nama ibumu.',
+      },
+      {
+        text: 'Bongkar buku kedua Van Loenen. Dana gelap itu masuk ke kantongnya sendiri.',
+        hint: 'Musuh di depan sidang ternyata mencuri dari kantornya sendiri. Ia bisa jatuh tanpa Kraton kehilangan apa pun.',
+        tone: 'siasat',
+        resolve: 'bongkar_van_loenen',
+        requires: { evidence: ['buku_dana_gelap', 'slip_van_loenen', 'konsep_kontrak'] },
+        lockText: 'Kau harus memegang buku dana gelap, slip setoran, dan salinan kontrak pengawas.',
       },
     ],
   },

@@ -706,6 +706,28 @@ test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
     ),
     null,
   );
+
+  const bela = sceneChoice('sidang_putusan', 'Bela Wirakusuma');
+  assert.equal(bela.resolve, 'bela_wirakusuma');
+  assert.equal(getChoiceLockReason(bela, stateWith({ evidence: ['surat_sandi', 'surat_ayah'] })), bela.lockText);
+  assert.equal(
+    getChoiceLockReason(
+      bela,
+      stateWith({ evidence: ['surat_sandi', 'surat_ayah'], flags: ['baca_surat_ayah'] }),
+    ),
+    null,
+  );
+
+  const akui = sceneChoice('sidang_putusan', 'Akui nama pertama');
+  assert.equal(akui.resolve, 'akui_leluhur');
+  assert.equal(getChoiceLockReason(akui, stateWith()), akui.lockText);
+  assert.equal(getChoiceLockReason(akui, stateWith({ evidence: ['daftar_imogiri'] })), null);
+
+  const bongkar = sceneChoice('sidang_putusan', 'Bongkar buku kedua Van Loenen');
+  assert.equal(bongkar.resolve, 'bongkar_van_loenen');
+  const tigaBukti: EvidenceId[] = ['buku_dana_gelap', 'slip_van_loenen', 'konsep_kontrak'];
+  assert.equal(getChoiceLockReason(bongkar, stateWith({ evidence: tigaBukti.slice(0, 2) })), bongkar.lockText);
+  assert.equal(getChoiceLockReason(bongkar, stateWith({ evidence: tigaBukti })), null);
 });
 
 test('dua putaran bantahan memakai bukti yang dimiliki', () => {
@@ -897,9 +919,9 @@ test('bantahan dapat diulang dari putusan atau akhir dengan berkas semula', () =
   );
 });
 
-test('kesebelas akhir dan semua varian epilog dapat dicapai', () => {
-  assert.equal(ENDING_ORDER.length, 11, 'Cerita harus punya sebelas akhir.');
-  assert.equal(new Set(ENDING_ORDER).size, 11, 'Daftar akhir tidak boleh berisi id ganda.');
+test('keempat belas akhir dan semua varian epilog dapat dicapai', () => {
+  assert.equal(ENDING_ORDER.length, 14, 'Cerita harus punya empat belas akhir.');
+  assert.equal(new Set(ENDING_ORDER).size, 14, 'Daftar akhir tidak boleh berisi id ganda.');
   assert.deepEqual(
     Object.keys(ENDINGS).sort(),
     [...ENDING_ORDER].sort(),
@@ -1139,6 +1161,30 @@ test('syarat kurang mengikuti jenis akhir dan sisa bukti', () => {
   });
   assert.deepEqual(listUnmetRequirements(imogiri), []);
   assert.equal(inferFinalResolve(stateWith({ endingId: 'imogiri' })), 'kembalikan_tanah');
+
+  const tanganDalem = stateWith({ endingId: 'tangan_dalem', finalResolve: 'bela_wirakusuma' });
+  assert.deepEqual(listUnmetRequirements(tanganDalem), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'tangan_dalem' })), 'bela_wirakusuma');
+  assert.equal(
+    buildEndingSummary(tanganDalem).decisions.slice(-1)[0]?.text,
+    'Membela Wirakusuma dan menunjukkan bahwa surat bercap merah itu ditulisnya sendiri atas perintah Sinuhun.',
+  );
+
+  const namaPertama = stateWith({ endingId: 'nama_pertama', finalResolve: 'akui_leluhur' });
+  assert.deepEqual(listUnmetRequirements(namaPertama), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'nama_pertama' })), 'akui_leluhur');
+  assert.equal(
+    buildEndingSummary(namaPertama).decisions.slice(-1)[0]?.text,
+    'Mengakui nama keluarga sendiri sebagai nama pertama di daftar Imogiri dan menghadap sebagai ahli waris pemilik tanah.',
+  );
+
+  const bukuKedua = stateWith({ endingId: 'buku_kedua', finalResolve: 'bongkar_van_loenen' });
+  assert.deepEqual(listUnmetRequirements(bukuKedua), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'buku_kedua' })), 'bongkar_van_loenen');
+  assert.equal(
+    buildEndingSummary(bukuKedua).decisions.slice(-1)[0]?.text,
+    'Membongkar buku rekening pribadi Van Loenen dan menunjukkan bahwa dana gelap masuk ke kantongnya sendiri.',
+  );
 
   for (const id of ENDING_ORDER) {
     const sample = exploration.endingSamples[id];
@@ -1380,10 +1426,31 @@ test('resolveEnding memilih akhir sesuai kekuatan berkas', () => {
     endingId: 'imogiri',
     extraFlags: [],
   });
+  assert.deepEqual(resolveEnding(stateWith(), 'bela_wirakusuma'), {
+    endingId: 'tangan_dalem',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding(stateWith(), 'akui_leluhur'), {
+    endingId: 'nama_pertama',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding(stateWith(), 'bongkar_van_loenen'), {
+    endingId: 'buku_kedua',
+    extraFlags: [],
+  });
 });
 
 test('cerita sela baru terjangkau dan tidak mengubah syarat akhir', () => {
-  const sela: SceneId[] = ['sela_garebeg', 'sela_pasar', 'sela_tamansari', 'sela_kemat'];
+  const sela: SceneId[] = [
+    'sela_garebeg',
+    'sela_pasar',
+    'sela_tamansari',
+    'sela_kemat',
+    'sela_ibunda',
+    'sela_tulisan',
+    'sela_loji',
+    'sela_kauman',
+  ];
   for (const id of sela) {
     assert.ok(exploration.scenes.has(id), `Adegan ${id} harus dapat dijangkau.`);
     assert.ok(SCENES[id].title.startsWith('Cerita Sela:'), `Adegan ${id} harus berjudul Cerita Sela.`);

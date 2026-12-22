@@ -30,6 +30,9 @@ const RESOLVE_BY_ENDING: Partial<Record<EndingId, ResolveKind>> = {
   pasar: 'serahkan_rakyat',
   loji: 'bekerja_loji',
   imogiri: 'kembalikan_tanah',
+  tangan_dalem: 'bela_wirakusuma',
+  nama_pertama: 'akui_leluhur',
+  buku_kedua: 'bongkar_van_loenen',
 };
 
 const FINAL_DECISION_TEXT: Record<ResolveKind, string> = {
@@ -43,6 +46,12 @@ const FINAL_DECISION_TEXT: Record<ResolveKind, string> = {
   serahkan_rakyat: 'Menyerahkan daftar nama dan buku dana gelap kepada rakyat lewat pasar dan surau.',
   bekerja_loji: 'Menerima tawaran Van Loenen dan menyerahkan berkas kepada Loji Kebon.',
   kembalikan_tanah: 'Membawa f 50.000 dan daftar nama ke Imogiri untuk dibagikan langsung kepada pemiliknya.',
+  bela_wirakusuma:
+    'Membela Wirakusuma dan menunjukkan bahwa surat bercap merah itu ditulisnya sendiri atas perintah Sinuhun.',
+  akui_leluhur:
+    'Mengakui nama keluarga sendiri sebagai nama pertama di daftar Imogiri dan menghadap sebagai ahli waris pemilik tanah.',
+  bongkar_van_loenen:
+    'Membongkar buku rekening pribadi Van Loenen dan menunjukkan bahwa dana gelap masuk ke kantongnya sendiri.',
 };
 
 const DECISION_RULES: Array<{ topic: string; text: string; when: (state: GameState) => boolean }> = [

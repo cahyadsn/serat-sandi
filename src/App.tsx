@@ -390,6 +390,20 @@ function HistoryContent() {
         turun takhta dan menetap di Ambarrukmo, lalu putranya, GPH Puruboyo, dinobatkan sebagai
         Hamengku Buwono VIII pada 8 Februari 1921.
       </p>
+      <p>
+        Undang-undang Agraria 1870 membuka jalan bagi konsesi tebu bermodal besar, termasuk di
+        sekitar Imogiri. Di Surakarta, Sarekat Dagang Islam berganti nama menjadi Sarekat Islam
+        pada 1911 dan disahkan pemerintah pada 14 September 1912. Di Kauman, K.H. Ahmad Dahlan
+        mengajar di langgar, lalu murid-muridnya mendirikan Muhammadiyah pada 18 November 1912.
+        De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, mencetak dan
+        menyimpan uang gulden pada masa itu.
+      </p>
+      <p>
+        Tiga akhir terakhir memuat plot twist. Di Akhir XII, surat bercap merah ditulis Wirakusuma
+        sendiri atas perintah rahasia Sinuhun. Di Akhir XIII, nama pertama di daftar 127 nama
+        adalah nama ibu Wira, Nyai Martorejo. Di Akhir XIV, dana gelap masuk ke rekening pribadi
+        Van Loenen di De Javasche Bank. Ketiganya adalah rekaan cerita.
+      </p>
 
       <h3>Yang nyata dan yang rekaan</h3>
       <div className="history-columns">
@@ -402,6 +416,7 @@ function HistoryContent() {
             <li>Pasar Gedhe pada 1912 (kelak Pasar Beringharjo) dan Makam Pajimatan Imogiri.</li>
             <li>Kontrak politik dan peran Residen Yogyakarta.</li>
             <li>Garebeg Mulud dan Wayang Wong pada masa HB VII.</li>
+            <li>Undang-undang Agraria 1870, konsesi tebu, De Javasche Bank, Sarekat Islam, dan Muhammadiyah di Kauman.</li>
           </ul>
         </div>
         <div>
@@ -409,6 +424,7 @@ function HistoryContent() {
           <ul>
             <li>Hilangnya f 125.000 dari Kas Cagar Pangan.</li>
             <li>Daftar 127 nama keluarga Imogiri, gudang f 50.000 di Beringharjo, dan perampasan tanah 1879.</li>
+            <li>Nama Nyai Martorejo di baris pertama daftar, perintah rahasia Sinuhun kepada Wirakusuma, dan buku rekening pribadi Van Loenen.</li>
             <li>Raden Mas Wira, Raden Ayu Wulandari, R.T. Wirakusuma.</li>
             <li>KPH Suryalaga, K.R.T. Sindunegara, Hendrik van Loenen, Kemat, Rara Warni.</li>
             <li>Buku dana gelap Loji dan rencana pengawas keuangan.</li>

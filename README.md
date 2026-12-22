@@ -4,9 +4,10 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 
 ## Fitur
 
-- 4 babak, 32 adegan (termasuk 7 cerita sela dan 2 putaran bantahan di sidang), 14 jenis bukti, dan 11 akhir.
-- Tiga akhir tambahan di luar delapan akhir lama: IX Suara dari Pasar, X Tiga Ratus Gulden, dan XI Jalan Kembali ke Imogiri.
-- Cerita sela menjaga latar sejarah: Sekaten dan Garebeg Mulud, Pasar Gedhe, Tamansari, dan kehidupan abdi dalem.
+- 4 babak, 36 adegan (termasuk 11 cerita sela dan 2 putaran bantahan di sidang), 14 jenis bukti, dan 14 akhir.
+- Enam akhir tambahan di luar delapan akhir lama: IX Suara dari Pasar, X Tiga Ratus Gulden, XI Jalan Kembali ke Imogiri, XII Tangan Kanan Dalem, XIII Nama Pertama di Daftar, dan XIV Buku Kedua Tuan Van Loenen.
+- Tiga akhir terakhir adalah plot twist. Di Akhir XII, surat bercap merah ternyata ditulis Wirakusuma sendiri atas perintah rahasia Sinuhun, dan brankas kosong itu umpan untuk Loji Kebon. Di Akhir XIII, nama pertama di daftar 127 nama adalah nama ibu Wira, Nyai Martorejo, pemilik sawah Imogiri yang dirampas pada 1879. Di Akhir XIV, dana gelap tidak pernah sampai ke Batavia; buku rekening pribadi Van Loenen di De Javasche Bank membuktikan ia mencuri dari kantornya sendiri.
+- Cerita sela menjaga latar sejarah: Sekaten dan Garebeg Mulud, Pasar Gedhe, Tamansari, Kauman, Loji Kebon, Imogiri, kehidupan abdi dalem, dan peti keluarga Wira.
 - Peran f 50.000: dari f 125.000 yang hilang, f 75.000 sudah dibagikan kepada 127 keluarga di Imogiri dan f 50.000 masih tersimpan di gudang beras Beringharjo. Mengamankan f 50.000 membuka pilihan untuk membawanya langsung ke Imogiri (Akhir XI).
 - Sidang akhir dengan dua putaran bantahan: ajukan bukti yang dimiliki untuk memengaruhi kepercayaan Sinuhun.
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
@@ -43,6 +44,8 @@ Cerita mengambil latar Ngayogyakarta pada Maret 1912, tiga hari menjelang Garebe
 Di kaki lereng Gunung Merak, Bantul, berdiri Makam Pajimatan Imogiri yang dibangun Sultan Agung sekitar 1632–1640. Makam ini menjadi tempat peristirahatan raja-raja Mataram dan Sultan Ngayogyakarta. Dalam cerita, f 50.000 dari gudang Beringharjo dibawa pulang ke Imogiri dan dibagikan kepada 127 keluarga pemilik tanah. Angka, nama keluarga, dan perampasan tanah 1879 adalah rekaan.
 
 Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Hamengku Buwono VII turun takhta pada Januari 1921, dan Hamengku Buwono VIII dinobatkan pada 8 Februari 1921.
+
+Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
 ## Catatan
 
