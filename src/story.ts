@@ -529,6 +529,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
           'Ayu berangkat ke Batavia sebelum musim hujan. Ia meninggalkan sepucuk surat di meja Kepatihan: “Terima kasih sudah menjaga ayahku dari sesuatu yang lebih buruk. Aku tidak bisa tinggal di kota yang membuatku terus mengingat malam itu.”',
         ],
       },
+      {
+        when: { flags: ['loji_selesai'], notFlags: ['warni_teman'] },
+        paragraphs: [
+          'Kabar yang kau dengar dari seberang Loji ternyata benar. Juru tulis pribumi sudah membicarakan pengawas kas yang akan duduk di Kepatihan, jauh sebelum surat dari Batavia tiba. Malam itu, ketika pengawas itu benar-benar datang dengan meja sendiri, kau teringat orang-orang yang menertawakan Kraton di bangku panjang. Mereka ternyata tidak sedang bergurau.',
+        ],
+      },
     ],
     verdict:
       'Wirakusuma membayar. Loji Kebon tetap duduk di Kepatihan. Kau naik pangkat, tetapi tidak semua kemenangan terasa seperti kemenangan.',
@@ -560,6 +566,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
           'Kau tidak pernah tahu apakah Ayu pergi ke Batavia atau ke rumah saudaranya di Magelang. Yang kau tahu, setiap kali hujan turun deras, kau teringat malam ketika kau memilih diam dan merasa seolah-olah kau satu-satunya orang yang masih berdiri di ruang itu.',
         ],
       },
+      {
+        when: { flags: ['peti_ibunda'] },
+        paragraphs: [
+          'Kertas tua ibumu tetap terlipat di saku dalam, bahkan ketika kau duduk di kursi carik kepala yang baru. Suatu malam kau membukanya lagi dan membaca nama Nyai Martorejo. Kau melipatnya kembali, lalu menyimpannya di laci meja bersama surat Ayu yang tidak pernah kau balas.',
+        ],
+      },
     ],
     verdict:
       'Kas selamat. Kraton aman. Ayu pergi. Kau duduk di kursi yang lebih baik, di ruang yang terasa semakin sempit.',
@@ -577,6 +589,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
       'Di dalam Kraton, badai tidak berhenti. Sinuhun memecatmu karena meloloskan tersangka. Suryalaga memanfaatkan kekacauan itu untuk menuntut hak istimewa bagi tanah-tanah rakyat, lalu menjadikan dirinya pusat perhatian. Van Loenen dipindahkan. Wirakusuma menulis surat dari Semarang, tetapi tidak pernah kembali. Ayu tidak lagi berbicara kepada siapa pun tentang malam itu.',
     ],
     variants: [
+      {
+        when: { flags: ['dengar_gamelan'] },
+        paragraphs: [
+          'Kau tidak sempat melihat Garebeg tahun itu. Di stasiun Tugu, dentang gamelan Sekaten yang kau dengar di pagongan sunyi masih terngiang di telinga, bercampur bunyi kereta malam. Kau menulis satu paragraf tentang pagongan itu, lalu menyimpannya untuk dirimu sendiri.',
+        ],
+      },
       {
         when: { minBond: 55 },
         paragraphs: [
@@ -621,6 +639,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
           'Sindunegara menandatangani pengakuan yang menyebut Suryalaga sebagai dalang. Ia dijatuhi hukuman lima belas tahun. Di ruang sidang, ia hanya menatapmu sekali, dengan tatapan orang yang sudah pasrah sejak lama. Kau tahu ia bukan pelaku utama. Kau tahu kau menukar keadilan dengan keamanan Ayu. Tetapi Ayu tetap tidak mau melihatmu.',
         ],
       },
+      {
+        when: { flags: ['tahu_sekolah_ayu'] },
+        paragraphs: [
+          'Di kelas menulis untuk anak-anak pasar, kau sering teringat janji yang kau ucapkan kepada Ayu di bawah beringin: mencari tahu dulu sebelum menuduh. Malam itu kau terlalu cepat menyebut nama. Sekarang setiap kali seorang murid bertanya bagaimana menemukan kebenaran, kau menyuruhnya menulis pertanyaan itu di kertas, bukan nama seseorang.',
+        ],
+      },
     ],
     verdict:
       'Kebenaran kalah oleh nama yang salah. Loji Kebon menguat. Kau hidup dengan akibatnya.',
@@ -637,6 +661,14 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
       'Sinuhun menutup mata. Beliau tidak marah. Itu justru lebih buruk. “Cukup,” kata beliau pelan. “Terima kasih, Carik.”',
       'Van Loenen mengambil alih. Dalam waktu seminggu, kas Kesultanan dinyatakan defisit dan berada di bawah pengawasan Belanda. Wirakusuma menghilang tanpa jejak. Sindunegara dipecat. Suryalaga menjadi juru bicara yang paling lantang mengecam campur tangan asing, dan orang-orang mendengarkannya.',
       'Kau dikembalikan ke meja carik biasa, lalu perlahan-lahan tidak lagi dipanggil untuk pekerjaan apa pun. Ayu berhenti menunggumu di bawah beringin. Kau tidak menyalahkannya. Malam itu, kau gagal bukan karena tidak tahu siapa yang bersalah, tetapi karena kau tidak cukup sabar untuk membuktikannya.',
+    ],
+    variants: [
+      {
+        when: { flags: ['loji_selesai'], notFlags: ['warni_teman'] },
+        paragraphs: [
+          'Di los beras dan bangku panjang seberang Loji, harga gula dan beras masih menjadi percakapan sehari-hari. Ketika pengawas Belanda mulai mencatat setiap setoran kas Kraton, kau berdiri di dekat dacing dan menghitung sendiri kepingan uang kecil yang berpindah tangan. Angka itu kecil, tetapi kau bisa membacanya tanpa bantuan siapa pun.',
+        ],
+      },
     ],
     verdict:
       'Kas jatuh ke tangan Belanda. Pelaku sebenarnya lolos. Kau belajar bahwa kebenaran tanpa bukti hanya menjadi suara.',
@@ -678,6 +710,15 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
         when: { maxBond: 54 },
         paragraphs: [
           'Ayu meninggalkan Kraton tanpa berpamitan. Seorang abdi dalem menyerahkan sepucuk surat kepadamu: “Ayah disidang di ruangan yang pintunya ditutup. Aku hanya berharap kau tidak ikut menutup jendelanya.” Kau melipat surat itu dan menyimpannya di laci meja carik.',
+        ],
+      },
+      {
+        when: {
+          flags: ['tamansari_selesai'],
+          notFlags: ['suryalaga_sekutu', 'suryalaga_lawan', 'suryalaga_diamati'],
+        },
+        paragraphs: [
+          'Usai musyawarah, kau kembali ke Tamansari sekali lagi. Di undakan batu dan lorong tua, suara air masih menetes di dinding yang tidak bisa dibeli dengan gulden. Kau mengerti mengapa sebagian kebenaran lebih baik disimpan di bawah tanah: kota ini sudah terlalu tua untuk kejutan, dan kau baru saja menambah satu lapis dinding di atasnya.',
         ],
       },
     ],
@@ -723,6 +764,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
           'Ayu pulang ke Imogiri bersama ayahnya. Sebelum kereta kuda berangkat, ia menoleh kepadamu sekali. Kau mengangkat tangan, tetapi ia tidak membalas. Beberapa bulan kemudian, kau mendengar ia mengajar membaca di surau kampung, memakai nama ibunya, bukan namamu.',
         ],
       },
+      {
+        when: { flags: ['dengar_gamelan'] },
+        paragraphs: [
+          'Ketika gamelan Sekaten akhirnya ditabuh di alun-alun, Suryalaga duduk di sisi Sinuhun dan menerima sembah para bupati. Kau mendengar dentang yang sama seperti di pagongan sunyi pagi itu. Bedanya, kali ini dentang itu jatuh di telinga orang yang sudah punya meja sendiri di dekat takhta.',
+        ],
+      },
     ],
     verdict:
       'Loji Kebon mundur dan Kraton belajar memakai pangerannya sendiri. Kebenaran menjadi alat kekuasaan, dan kau duduk di dekat alat itu.',
@@ -760,6 +807,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
         when: { maxBond: 54 },
         paragraphs: [
           'Ayu pergi ke rumah kerabat ibunya di Bantul sebelum musim kemarau. Ia meninggalkan catatan pendek di serambi surau: “Terima kasih sudah membuat nama ayahku tidak dibeli Belanda. Aku belum bisa berterima kasih untuk hal yang lain.”',
+        ],
+      },
+      {
+        when: { flags: ['loji_selesai'], notFlags: ['warni_teman'] },
+        paragraphs: [
+          'Di los-los pasar, para bakul sekarang ikut menyimpan salinan daftar nama di bawah karung gabah. Pedagang kain yang pernah berbicara tentang harga gula di bangku panjang membacanya dengan suara pelan, lalu meneruskannya kepada pembeli berikutnya. Rakyat kecil yang kau dengar sejak pagi itu sudah tahu ke mana kabar harus berjalan.',
         ],
       },
     ],
@@ -807,6 +860,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
           'Ayu pergi dari Yogyakarta tanpa pesan. Suatu hari kau melihat namanya tertulis di daftar murid sebuah sekolah putri di Bantul, di kertas pengumuman yang ditempel di dinding kantor Residen. Kau membaca baris itu dua kali, lalu kembali bekerja.',
         ],
       },
+      {
+        when: { flags: ['loji_selesai'], notFlags: ['warni_teman'] },
+        paragraphs: [
+          'Suatu pagi kau mampir lagi ke seberang Loji Kebon. Orang-orang yang dulu menertawakan pengawas kas sudah tidak ada di bangku panjang. Teman-temannya menunduk ketika kau lewat, lalu kembali berbicara pelan setelah punggungmu membelakangi mereka. Kau duduk di meja Residen, tempat yang dulu hanya bisa mereka lihat dari balik pagar.',
+        ],
+      },
     ],
     verdict:
       'Kas selamat dan Kraton berdiri di bawah pengawasan. Kau mendapat rumah, meja, dan gaji yang cukup, tetapi setiap gulden di meja itu mengingatkan siapa yang membayarnya.',
@@ -843,6 +902,15 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
         when: { maxBond: 54 },
         paragraphs: [
           'Ayu tidak menyusulmu. Ia menulis sekali, dari Bantul, meminta agar kau tidak mencarinya. “Ayah berhak diadili,” tulisnya, “tetapi aku tidak bisa tinggal di rumah yang uangnya berasal dari tanganku sendiri.” Kau menyimpan surat itu di dalam buku catatan kelahiran Imogiri.',
+        ],
+      },
+      {
+        when: {
+          flags: ['tamansari_selesai'],
+          notFlags: ['suryalaga_sekutu', 'suryalaga_lawan', 'suryalaga_diamati'],
+        },
+        paragraphs: [
+          'Di halaman surau, seorang perempuan tua menerima bagiannya sambil menyebut nama Suryalaga. “Katanya dulu tanah ini diambil untuk tebu,” katanya. Kau mengangguk. Nama-nama yang selama ini hanya ada di kertas kini berdiri di depanmu dengan tangan terbuka, dan tidak satu pun menyebut harga tanah.',
         ],
       },
     ],
@@ -884,6 +952,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
           'Ayu menghadap ayahnya sekali di ruang tamu Kepatihan, lalu kembali ke Bantul. Ia mengirim catatan pendek: “Terima kasih sudah menjaga nama ayahku.” Tidak ada alamat pengirim. Kau melipat catatan itu dan menyimpannya di antara salinan surat-surat dinas.',
         ],
       },
+      {
+        when: { flags: ['ingat_tujuh'] },
+        paragraphs: [
+          'Sejak malam di ruang brankas, kau tidak pernah lagi melewatkan angka tujuh di surat mana pun. Di meja Kepatihan, kau memeriksa setiap salinan surat Sinuhun dua kali: bukan karena curiga kepada Dalem, tetapi karena kau tahu tangan yang paling dipercaya bisa menulis apa saja. Wirakusuma tidak pernah bertanya mengapa kau begitu teliti. Ia hanya tersenyum, seperti orang yang sudah menanam benih dan melihatnya tumbuh.',
+        ],
+      },
     ],
     verdict:
       'Pencuri yang kau kejar ternyata tangan kanan raja. Kraton menang tanpa membacakan rahasia Loji di depan umum, dan kau belajar bahwa pengkhianat dan orang paling setia kadang menulis dengan tangan yang sama.',
@@ -915,6 +989,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
         when: { maxBond: 49 },
         paragraphs: [
           'Ayu tidak mengikutimu ke Imogiri. Ia menulis sekali dari Bantul: “Ayahku mencuri uang untuk orang-orang yang tanahnya diambil, dan kau salah seorang dari mereka. Aku tidak tahu lagi harus malu kepada siapa.” Kau menyimpan surat itu di dalam buku catatan kelahiran Imogiri.',
+        ],
+      },
+      {
+        when: { flags: ['peti_ibunda'] },
+        paragraphs: [
+          'Kertas tua dari peti ibumu kini kau simpan di dalam buku catatan kelahiran Imogiri, di samping surat pengakuan utang 1879. Setiap kali kau membuka buku itu untuk mencatat kelahiran seorang anak, matamu berhenti sebentar di nama Nyai Martorejo. Kau tidak lagi membaca nama itu sebagai awal tuduhan, melainkan sebagai awal jalan pulang.',
         ],
       },
     ],
@@ -956,6 +1036,12 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
           'Ayu menikah dengan seorang guru sekolah di Bantul tiga tahun kemudian. Ia mengirim kabar lewat Rara Warni. Kau tidak datang, tetapi kau mengirim buku tulis dan pensil untuk sekolah di kampungnya.',
         ],
       },
+      {
+        when: { flags: ['warni_teman'] },
+        paragraphs: [
+          'Rara Warni dipanggil menghadap notaris sebagai saksi. Dengan suara rata ia menceritakan buku kecil bersampul hijau di meja Van Loenen dan angka-angka yang tidak pernah masuk buku besar Loji. Setelah selesai, ia menoleh kepadamu sekali. “Aku hanya mengetik,” katanya pelan. “Tetapi aku ingat semua yang aku ketik.” Kau mengangguk. Tidak ada orang yang mengingatnya lebih baik daripada Warni.',
+        ],
+      },
     ],
     verdict:
       'Musuh yang paling kau takuti ternyata mencuri dari kantornya sendiri. Kraton selamat, Batavia membuka lemari besinya, dan kau tetap di Kepatihan dengan cara mencatat yang baru.',
@@ -986,7 +1072,6 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Tanyai utusan itu siapa lagi yang tahu isi surat.',
         hint: 'Dengarkan desas-desus di balik pintu.',
         tone: 'rasa',
-        effects: { flags: ['tanya_kemat'] },
         next: 'surat_baca',
       },
       {
@@ -1035,6 +1120,7 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Bawa kertas itu. Baca surat Sinuhun di meja.',
         hint: 'Kau mengingat asal ibumu. Untuk apa ingatan itu nanti, belum kau tahu.',
         tone: 'rasa',
+        effects: { flags: ['peti_ibunda'] },
         next: 'surat_baca',
       },
     ],
@@ -1109,7 +1195,7 @@ export const SCENES: Record<SceneId, Scene> = {
       {
         text: 'Berdiri dan hadapi kedua pria di ambang pintu.',
         tone: 'rasa',
-        effects: { addEvidence: ['kesaksian_joyo'], trust: 3, flags: ['joyo_tenang'] },
+        effects: { addEvidence: ['kesaksian_joyo'], trust: 3 },
         next: 'brankas_dua',
       },
     ],
@@ -1169,21 +1255,21 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Tanyakan tentang Kanjeng Pangeran Suryalaga.',
         hint: 'Pahami adik raja yang tersenyum terlalu tenang.',
         tone: 'nalar',
-        effects: { flags: ['cap_dalem', 'tahu_suryalaga'], trust: 2 },
+        effects: { flags: ['tahu_suryalaga'], trust: 2 },
         next: 'srimanganti_jawab',
       },
       {
         text: 'Tanyakan tentang Raden Ayu Wulandari dan buku kas Kepatihan.',
         hint: 'Ia menunggu di luar, dan mungkin tahu lebih banyak darimu.',
         tone: 'rasa',
-        effects: { flags: ['cap_dalem', 'tahu_ayu'], trust: 2, bond: 3 },
+        effects: { flags: ['tahu_ayu'], trust: 2, bond: 3 },
         next: 'srimanganti_jawab',
       },
       {
         text: 'Tanyakan tentang ayahmu dan utang budi Sinuhun kepadanya.',
         hint: 'Ada masa lalu yang belum selesai antara keluargamu dan takhta.',
         tone: 'siasat',
-        effects: { flags: ['cap_dalem', 'tahu_ayah'], trust: 2 },
+        effects: { flags: ['tahu_ayah'], trust: 2 },
         next: 'srimanganti_jawab',
       },
     ],
@@ -1245,8 +1331,15 @@ export const SCENES: Record<SceneId, Scene> = {
       'Kau memperlambat langkah. Kata orang, nama Sekaten berasal dari syahadatain, dua kalimat yang dibacakan ketika gamelan pertama kali ditabuh untuk mengundang orang memeluk Islam. Di masa Sultan Sugih, Kraton bisa membawa ribuan orang ke alun-alun hanya dengan membuka pintu pagongan. Tahun ini pun pasar akan penuh, gamelan akan ditabuh, dan orang-orang akan menunduk ketika Sinuhun melintas. Tidak seorang pun di antara mereka tahu bahwa brankas di Gedhong Kuning sekarang kosong.',
       'Seorang abdi dalem muda mengetuk salah satu instrumen dengan sendok kayu. Bunyinya satu dentang pelan, lalu hilang ditelan angin pagi. Kau melanjutkan jalan ke regol utara, membawa dentang itu di telinga seperti pengingat: Garebeg tidak bisa ditunda, dan utang kas Kraton harus dilunasi sebelum gamelan selesai berbunyi.',
     ],
-    next: 'regol',
-    nextLabel: 'Lanjut ke regol utara',
+    choices: [
+      {
+        text: 'Lanjut ke regol utara. Dentang gamelan itu kau bawa di telinga.',
+        hint: 'Kau melihat kota bersiap menyambut Garebeg, dan kau tahu malam ini tidak boleh gagal.',
+        tone: 'rasa',
+        effects: { flags: ['dengar_gamelan'] },
+        next: 'regol',
+      },
+    ],
   },
 
   regol: {
@@ -1265,21 +1358,21 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Minta salinan halaman itu. Bukti harus aman di tanganmu.',
         hint: 'Dapatkan dokumen; ia mungkin menganggapmu hanya peduli pada perkara.',
         tone: 'nalar',
-        effects: { addEvidence: ['halaman_buku'], bond: 2, flags: ['ayu_memberi_buku'] },
+        effects: { addEvidence: ['halaman_buku'], bond: 2 },
         next: 'bab2_intro',
       },
       {
         text: 'Genggam tangannya. “Aku tidak akan membiarkanmu menghadapi ini sendiri.”',
         hint: 'Kuatkan ikatan dengannya. Halaman itu tetap di tangannya, untuk sekarang.',
         tone: 'rasa',
-        effects: { bond: 10, flags: ['ayu_percaya'] },
+        effects: { bond: 10 },
         next: 'bab2_intro',
       },
       {
         text: 'Tanya langsung: “Apakah ayahmu yang mengambil uang itu?”',
         hint: 'Benturan langsung. Ia akan memberimu salinan, tetapi hatinya terluka.',
         tone: 'nyali',
-        effects: { addEvidence: ['halaman_buku'], bond: -8, flags: ['ayu_tersinggung'] },
+        effects: { addEvidence: ['halaman_buku'], bond: -8 },
         next: 'bab2_intro',
       },
       {
@@ -1308,7 +1401,7 @@ export const SCENES: Record<SceneId, Scene> = {
         text: '“Aku akan mencari tahu dulu sebelum menuduh siapa pun.”',
         hint: 'Kau menunda jawaban. Ayu menyimpannya sebagai janji, bukan bukti.',
         tone: 'rasa',
-        effects: { bond: 6 },
+        effects: { bond: 6, flags: ['tahu_sekolah_ayu'] },
         next: 'bab2_intro',
       },
     ],
@@ -1542,7 +1635,11 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Kembali ke meja carik. Biar salinan karbon itu yang bicara.',
         hint: 'Kabar dari warung memperkuat keyakinanmu, meski tidak menjadi bukti resmi.',
         tone: 'nalar',
-        effects: { addEvidence: ['konsep_kontrak'], flags: ['loji_selesai'], trust: 2 },
+        effects: {
+          addEvidence: ['konsep_kontrak'],
+          flags: ['loji_selesai'],
+          trust: 2,
+        },
         next: 'hub_selidik',
       },
     ],
@@ -1626,7 +1723,7 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Biarkan Ayu menyimpannya. Minta ia menjaganya sampai kau tahu siapa yang bisa dipercaya.',
         hint: 'Jaga hatinya. Surat itu belum menjadi bukti.',
         tone: 'rasa',
-        effects: { flags: ['surat_di_ayu', 'ayu_percaya'], bond: 5 },
+        effects: { flags: ['surat_di_ayu'], bond: 5 },
         next: 'tamansari_2',
       },
       {
@@ -1751,7 +1848,11 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Kembali ke meja carik. Biar salinan karbon itu yang bicara.',
         hint: 'Kau melihat siapa yang kelak mengurus sekolah dan surau di kota ini, tanpa dokumen tambahan.',
         tone: 'rasa',
-        effects: { addEvidence: ['konsep_kontrak'], flags: ['loji_selesai'], trust: 2 },
+        effects: {
+          addEvidence: ['konsep_kontrak'],
+          flags: ['loji_selesai'],
+          trust: 2,
+        },
         next: 'hub_selidik',
       },
     ],
@@ -1920,6 +2021,7 @@ export const SCENES: Record<SceneId, Scene> = {
         text: 'Kembali ke hadapan Wirakusuma dan Ayu. Ingat angka tujuh itu.',
         hint: 'Kau tahu kini bahwa surat bercap merah ditulis dengan tangan Wirakusuma sendiri.',
         tone: 'nalar',
+        effects: { flags: ['ingat_tujuh'] },
         next: 'bab3_2',
       },
     ],
@@ -1954,6 +2056,38 @@ export const SCENES: Record<SceneId, Scene> = {
       'Sindunegara membuka mulut, tetapi tidak ada suara yang keluar. Ia menatapmu seperti orang yang menunggu tali gantungan.',
       'Wirakusuma berdiri di dekat pintu, dikawal dua abdi dalem. Ayu berdiri di belakangnya. Sinuhun mengangkat tangan, dan bangsal itu menjadi sunyi.',
       '“Carik Wira,” kata beliau. “Kau yang kupanggil sejak fajar. Kau yang melihat brankas itu lebih dulu daripada siapa pun. Sebelum kau menyebut nama, Van Loenen minta menguji berkasmu. Hadapi dia dulu.”',
+    ],
+    branches: [
+      {
+        when: { flags: ['peti_ibunda'] },
+        paragraphs: [
+          'Di saku dalam, kertas tua ibumu masih terlipat. Kau menyentuhnya sekali, lalu melepaskan tangan. Nama di kertas itu belum kau sebut kepada siapa pun.',
+        ],
+      },
+      {
+        when: { flags: ['tahu_sekolah_ayu'] },
+        paragraphs: [
+          'Kau ingat kata-kata Ayu di bawah beringin: ia sudah sepuluh tahun mencatat perintah orang lain, dan kini ingin melihat kau mencatat yang sebenarnya. Ayu berdiri di belakang ayahnya, menatap lurus ke arahmu.',
+        ],
+      },
+      {
+        when: { flags: ['dengar_gamelan'] },
+        paragraphs: [
+          'Dentang pelan gamelan Sekaten yang kau dengar pagi itu seakan masih tinggal di telinga. Garebeg tidak bisa ditunda. Kau menarik napas dan meluruskan punggung.',
+        ],
+      },
+      {
+        when: { flags: ['ingat_tujuh'] },
+        paragraphs: [
+          'Sebelum Van Loenen selesai bicara, matamu sudah mencari angka tujuh di surat bercap merah. Tujuh tanpa ekor. Kau tahu tangan yang menulisnya, dan itu membuatmu lebih tenang.',
+        ],
+      },
+      {
+        when: { flags: ['kemat_bercerita'] },
+        paragraphs: [
+          'Kau ingat pengakuan Kemat di lorong: bulan lalu ia membawa surat bercap merah kepada Mbah Joyo, disuruh orang bercincin batu hijau. Kemat berdiri di dekat pintu, menunduk, menunggu kau memakai ingatan itu.',
+        ],
+      },
     ],
     next: 'sidang_bantah_1',
     nextLabel: 'Hadapi bantahan pertama Van Loenen',
@@ -2212,6 +2346,18 @@ export const SCENES: Record<SceneId, Scene> = {
         lockText: 'Kau belum memegang daftar nama dan buku dana gelap yang bisa menggerakkan rakyat.',
       },
       {
+        text: 'Serahkan daftar nama kepada jaringan Pasar Gedhe dan surau Kauman yang kau kenal di seberang Loji.',
+        hint: 'Jaringan pasar dan langgar yang kau temui di Bab II siap menyebarkan salinan tanpa menunggu Loji.',
+        tone: 'nyali',
+        resolve: 'serahkan_rakyat',
+        requires: {
+          evidence: ['daftar_imogiri'],
+          flags: ['loji_selesai'],
+          notFlags: ['warni_teman'],
+        },
+        lockText: 'Kau harus memegang daftar nama dan sudah menjelajah pasar atau surau di sekitar Loji.',
+      },
+      {
         text: 'Terima tawaran Van Loenen. Serahkan seluruh berkas kepada Loji Kebon.',
         hint: 'Kas selamat, Kraton aman, dan kau mendapat rumah serta gaji tiga ratus gulden. Ayu tidak akan memaafkanmu.',
         tone: 'siasat',
@@ -2250,6 +2396,14 @@ export const SCENES: Record<SceneId, Scene> = {
         resolve: 'bongkar_van_loenen',
         requires: { evidence: ['buku_dana_gelap', 'slip_van_loenen', 'konsep_kontrak'] },
         lockText: 'Kau harus memegang buku dana gelap, slip setoran, dan salinan kontrak pengawas.',
+      },
+      {
+        text: 'Minta Rara Warni bersaksi tentang buku hijau di meja Van Loenen.',
+        hint: 'Juru ketik Loji Kebon sudah mempercayaimu. Kesaksiannya menghubungkan buku dana gelap dengan rekening pribadi Van Loenen.',
+        tone: 'siasat',
+        resolve: 'bongkar_van_loenen',
+        requires: { evidence: ['buku_dana_gelap'], flags: ['warni_teman'] },
+        lockText: 'Kau harus memegang buku dana gelap dan sudah mendapat kepercayaan Rara Warni.',
       },
     ],
   },

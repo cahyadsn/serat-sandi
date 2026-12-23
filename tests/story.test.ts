@@ -139,9 +139,15 @@ interface ExplorationResult {
 }
 
 function exploreStory(): ExplorationResult {
-  const queue: GameState[] = [createInitialState()];
-  let head = 0;
-  const seen = new Set<string>();
+  const initial = createInitialState();
+  const seen = new Set<string>([stateKey(initial)]);
+  const queue: GameState[] = [initial];
+  const enqueue = (next: GameState) => {
+    const key = stateKey(next);
+    if (seen.has(key)) return;
+    seen.add(key);
+    queue.push(next);
+  };
   const scenes = new Set<SceneId>();
   const evidence = new Set<EvidenceId>();
   const observations = new Map<string, ChoiceObservation>();
@@ -211,11 +217,8 @@ function exploreStory(): ExplorationResult {
     });
   };
 
-  while (head < queue.length) {
-    const state = queue[head++];
-    const key = stateKey(state);
-    if (seen.has(key)) continue;
-    seen.add(key);
+  while (queue.length > 0) {
+    const state = queue.pop()!;
 
     const scene = SCENES[state.sceneId];
     scenes.add(scene.id);
@@ -224,7 +227,7 @@ function exploreStory(): ExplorationResult {
     if (scene.id === 'sidang') {
       preHearingStates.push(copyState(state));
     } else if (scene.next) {
-      queue.push({ ...copyState(state), sceneId: scene.next });
+      enqueue({ ...copyState(state), sceneId: scene.next });
     }
 
     const visibleChoices = new Set(getVisibleChoices(scene, state));
@@ -234,7 +237,7 @@ function exploreStory(): ExplorationResult {
       if (choice.resolve) {
         recordResolution(state, choice.resolve);
       } else if (choice.next) {
-        queue.push(nextState(state, choice, choice.next));
+        enqueue(nextState(state, choice, choice.next));
       }
     });
   }
@@ -1467,4 +1470,161 @@ test('cerita sela baru terjangkau dan tidak mengubah syarat akhir', () => {
     !getVisibleChoices(bab3, stateWith({ flags: [flag] })).includes(kemat),
     'Pilihan cerita sela Kemat harus tersembunyi setelah diceritakan.',
   );
+});
+
+test('cerita sela meninggalkan akibat di sidang, putusan, dan epilog', () => {
+  const selaFlags: Array<[SceneId, string]> = [
+    ['sela_ibunda', 'peti_ibunda'],
+    ['sela_garebeg', 'dengar_gamelan'],
+    ['sela_sekolah', 'tahu_sekolah_ayu'],
+    ['sela_tulisan', 'ingat_tujuh'],
+  ];
+  const selaFlagNames = new Set(selaFlags.map(([, flag]) => flag));
+  const allSela: SceneId[] = [
+    'sela_ibunda',
+    'sela_garebeg',
+    'sela_sekolah',
+    'sela_warung',
+    'sela_pasar',
+    'sela_kauman',
+    'sela_loji',
+    'sela_imogiri',
+    'sela_tamansari',
+    'sela_kemat',
+    'sela_tulisan',
+  ];
+  for (const id of allSela) {
+    assert.ok(exploration.scenes.has(id), `Cerita sela ${id} harus dapat dijangkau.`);
+  }
+
+  const sidangBranchFlags = new Set(
+    (SCENES.sidang.branches ?? []).flatMap((branch) => branch.when.flags ?? []),
+  );
+  const verdictChoices = SCENES.sidang_putusan.choices ?? [];
+  const verdictChoiceFlags = new Set(
+    verdictChoices.flatMap((choice) => [
+      ...(choice.requires?.flags ?? []),
+      ...(choice.requires?.anyFlags ?? []),
+    ]),
+  );
+  const endingVariants = ENDING_ORDER.flatMap((id) =>
+    (ENDINGS[id].variants ?? []).map((variant) => ({ id, when: variant.when })),
+  );
+  const endingVariantFlags = new Set(
+    endingVariants.flatMap(({ when }) => [...(when.flags ?? []), ...(when.notFlags ?? [])]),
+  );
+
+  for (const [sceneId, flag] of selaFlags) {
+    const exits =
+      SCENES[sceneId].choices?.filter((choice) => choice.effects?.flags?.includes(flag)) ?? [];
+    assert.ok(exits.length > 0, `Cerita sela ${sceneId} harus memberi penanda ${flag}.`);
+    assert.ok(
+      sidangBranchFlags.has(flag) || verdictChoiceFlags.has(flag) || endingVariantFlags.has(flag),
+      `Penanda ${flag} dari ${sceneId} harus memengaruhi dialog sidang, pilihan putusan, atau epilog.`,
+    );
+
+    const base = stateWith({ evidence: ['daftar_imogiri'] });
+    for (const kind of ALL_RESOLVE_KINDS) {
+      assert.deepEqual(
+        resolveEnding({ ...base, flags: [flag] }, kind),
+        resolveEnding(base, kind),
+        `Penanda ${flag} tidak boleh mengubah hasil keputusan ${kind}.`,
+      );
+    }
+  }
+
+  const lojiSide = { flags: ['loji_selesai'], notFlags: ['warni_teman'] };
+  const tamansariSide = {
+    flags: ['tamansari_selesai'],
+    notFlags: ['suryalaga_sekutu', 'suryalaga_lawan', 'suryalaga_diamati'],
+  };
+  assert.ok(
+    endingVariants.some(({ id, when }) => id === 'setengah' && JSON.stringify(when) === JSON.stringify(lojiSide)),
+    'Kabar dari seberang Loji harus mengubah epilog setengah.',
+  );
+  assert.ok(
+    endingVariants.some(({ id, when }) => id === 'loji' && JSON.stringify(when) === JSON.stringify(lojiSide)),
+    'Kabar dari seberang Loji harus mengubah epilog Loji.',
+  );
+  assert.ok(
+    endingVariants.some(({ id, when }) => id === 'adat' && JSON.stringify(when) === JSON.stringify(tamansariSide)),
+    'Perjalanan Tamansari harus mengubah epilog adat.',
+  );
+  assert.ok(
+    endingVariants.some(({ id, when }) => id === 'pasar' && JSON.stringify(when) === JSON.stringify(lojiSide)),
+    'Jaringan seberang Loji harus mengubah epilog pasar.',
+  );
+  assert.ok(
+    endingVariants.some(({ id, when }) => id === 'gagal' && JSON.stringify(when) === JSON.stringify(lojiSide)),
+    'Jaringan seberang Loji harus mengubah epilog gagal.',
+  );
+  assert.ok(
+    endingVariants.some(({ id, when }) => id === 'imogiri' && JSON.stringify(when) === JSON.stringify(tamansariSide)),
+    'Perjalanan Tamansari harus mengubah epilog Imogiri.',
+  );
+
+  const warungExit = sceneChoice('sela_warung', 'Kembali ke meja carik');
+  assert.ok(warungExit.effects?.flags?.includes('loji_selesai'));
+  assert.ok(!warungExit.effects?.flags?.includes('warni_teman'));
+  assert.ok(matchCondition(lojiSide, stateWith({ flags: ['loji_selesai'] })));
+  assert.ok(!matchCondition(lojiSide, stateWith({ flags: ['loji_selesai', 'warni_teman'] })));
+
+  const tamansariExit = sceneChoice('sela_tamansari', 'Naik kembali ke permukaan');
+  assert.ok(tamansariExit.effects?.flags?.includes('tamansari_selesai'));
+  assert.ok(matchCondition(tamansariSide, stateWith({ flags: ['tamansari_selesai'] })));
+  assert.ok(!matchCondition(tamansariSide, stateWith({ flags: ['tamansari_selesai', 'suryalaga_sekutu'] })));
+
+  assert.ok(
+    getChoiceLockReason(
+      sceneChoice('sidang_putusan', 'jaringan Pasar Gedhe'),
+      stateWith({ evidence: ['daftar_imogiri'], flags: ['loji_selesai'] }),
+    ) === null,
+    'Jaringan Pasar Gedhe dan Kauman harus terbuka setelah sela seberang Loji.',
+  );
+  assert.ok(
+    getChoiceLockReason(
+      sceneChoice('sidang_putusan', 'jaringan Pasar Gedhe'),
+      stateWith({ evidence: ['daftar_imogiri'], flags: ['loji_selesai', 'warni_teman'] }),
+    ) !== null,
+    'Jaringan Pasar Gedhe tidak terbuka bila kau memilih jalur Rara Warni.',
+  );
+
+  assert.deepEqual(
+    sidangBranchFlags,
+    new Set(['peti_ibunda', 'tahu_sekolah_ayu', 'dengar_gamelan', 'ingat_tujuh', 'kemat_bercerita']),
+    'Dialog sidang harus memakai penanda sela yang ditentukan.',
+  );
+
+  const pasarChoice = sceneChoice('sidang_putusan', 'jaringan Pasar Gedhe');
+  assert.equal(pasarChoice.resolve, 'serahkan_rakyat');
+  assert.deepEqual(pasarChoice.requires, {
+    evidence: ['daftar_imogiri'],
+    flags: ['loji_selesai'],
+    notFlags: ['warni_teman'],
+  });
+  assert.ok(getChoiceLockReason(pasarChoice, stateWith({ evidence: ['daftar_imogiri'] })));
+
+  const warniChoice = sceneChoice('sidang_putusan', 'Minta Rara Warni');
+  assert.equal(warniChoice.resolve, 'bongkar_van_loenen');
+  assert.deepEqual(warniChoice.requires, { evidence: ['buku_dana_gelap'], flags: ['warni_teman'] });
+  assert.ok(getChoiceLockReason(warniChoice, stateWith({ evidence: ['buku_dana_gelap'] })));
+  assert.equal(
+    getChoiceLockReason(
+      warniChoice,
+      stateWith({ evidence: ['buku_dana_gelap'], flags: ['warni_teman'] }),
+    ),
+    null,
+  );
+
+  const selaVariantCount = endingVariants.filter(({ when }) => {
+    const flags = [...(when.flags ?? []), ...(when.notFlags ?? [])];
+    return flags.some(
+      (flag) =>
+        selaFlagNames.has(flag) ||
+        flag === 'warni_teman' ||
+        flag === 'loji_selesai' ||
+        flag === 'tamansari_selesai',
+    );
+  }).length;
+  assert.equal(selaVariantCount, 13, 'Setiap cerita sela harus mengubah setidaknya satu varian epilog.');
 });
