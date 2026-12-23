@@ -1,0 +1,28 @@
+name: Impor cukilan kayu
+on:
+  push:
+    paths:
+      - .github/workflows/import-woodcut.yml
+permissions:
+  contents: write
+jobs:
+  impor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unduh dan pasang berkas
+        env:
+          BASE_URL: https://moss-atmosphere-subscriber-calculate.trycloudflare.com
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 "$BASE_URL/woodcut.tar.gz" -o /tmp/woodcut.tar.gz
+          curl -fsSL --retry 5 --retry-delay 3 "$BASE_URL/SHA256SUMS" -o /tmp/SHA256SUMS
+          cd /tmp && sha256sum -c SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          tar xzf /tmp/woodcut.tar.gz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/woodcut-gedhong-kuning.webp public/images/woodcut-loji-kebon.webp public/images/woodcut-tamansari.webp public/images/woodcut-srimanganti.webp public/images/woodcut-pasar-gedhe.webp public/images/woodcut-imogiri.webp README.md src/story.ts src/App.tsx src/styles.css tests/story.test.ts
+          git rm .github/workflows/import-woodcut.yml
+          git commit -m "Tambah enam cukilan kayu per tempat"
+          git push origin HEAD:main
