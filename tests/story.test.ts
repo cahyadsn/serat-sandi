@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import {
   CHAPTERS,
   ENDINGS,
+  ENDING_HINTS,
+  ENDING_HINT_THRESHOLD,
   ENDING_ORDER,
   EVIDENCE,
   EVIDENCE_ORDER,
@@ -10,6 +12,7 @@ import {
   SCENES,
   cleanSnapshot,
   createInitialState,
+  getEndingHint,
   matchCondition,
   resolveEnding,
 } from '../src/story.ts';
@@ -1627,4 +1630,33 @@ test('cerita sela meninggalkan akibat di sidang, putusan, dan epilog', () => {
     );
   }).length;
   assert.equal(selaVariantCount, 13, 'Setiap cerita sela harus mengubah setidaknya satu varian epilog.');
+});
+
+test('arsip akhir menampilkan teka-teki tersegel setelah tiga akhir terbuka', () => {
+  assert.equal(ENDING_HINT_THRESHOLD, 3, 'Petunjuk arsip harus terbuka setelah tiga akhir.');
+  assert.deepEqual(
+    Object.keys(ENDING_HINTS).sort(),
+    [...ENDING_ORDER].sort(),
+    'Setiap akhir harus punya satu teka-teki petunjuk.',
+  );
+
+  for (const id of ENDING_ORDER) {
+    const hint = ENDING_HINTS[id];
+    assert.ok(hint.trim().length >= 30, `Petunjuk akhir ${id} terlalu pendek.`);
+    assert.ok(!hint.includes(ENDINGS[id].title), `Petunjuk akhir ${id} tidak boleh membocorkan judulnya.`);
+    for (const count of [0, 1, ENDING_HINT_THRESHOLD - 1]) {
+      assert.equal(
+        getEndingHint(id, count),
+        null,
+        `Petunjuk akhir ${id} belum boleh tampil setelah ${count} akhir terbuka.`,
+      );
+    }
+    for (const count of [ENDING_HINT_THRESHOLD, ENDING_HINT_THRESHOLD + 1, ENDING_ORDER.length]) {
+      assert.equal(
+        getEndingHint(id, count),
+        hint,
+        `Petunjuk akhir ${id} harus tampil setelah ${count} akhir terbuka.`,
+      );
+    }
+  }
 });

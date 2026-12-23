@@ -19,6 +19,7 @@ import {
 import {
   CHAPTERS,
   ENDINGS,
+  ENDING_HINT_THRESHOLD,
   ENDING_ORDER,
   EVIDENCE,
   EVIDENCE_ORDER,
@@ -26,6 +27,7 @@ import {
   SCENES,
   cleanSnapshot,
   createInitialState,
+  getEndingHint,
   matchCondition,
   resolveEnding,
 } from './story';
@@ -1084,6 +1086,7 @@ function EndingScreen({
             const def = ENDINGS[id];
             const open = unlocked.includes(id);
             const current = id === ending.id;
+            const hint = open ? null : getEndingHint(id, unlocked.length);
             return (
               <div
                 key={id}
@@ -1102,6 +1105,7 @@ function EndingScreen({
                     <Lock size={16} />
                     <span className="seal-title">Tersegel</span>
                     <span className="seal-tag">Akhir {def.roman}</span>
+                    {hint && <p className="seal-hint">{hint}</p>}
                   </>
                 )}
               </div>
@@ -1111,6 +1115,8 @@ function EndingScreen({
         <p className="collection-note">
           Kembali ke persidangan untuk mencoba keputusan lain, ulangi bantahan untuk mencoba bukti
           lain, atau ulangi dari awal untuk menemukan bukti yang terlewat.
+          {unlocked.length >= ENDING_HINT_THRESHOLD &&
+            ' Teka-teki pada kartu tersegel adalah petunjuk arah, bukan syarat lengkap.'}
         </p>
       </section>
     </div>

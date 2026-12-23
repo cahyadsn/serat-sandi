@@ -13,6 +13,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Sidang akhir dengan dua putaran bantahan: ajukan bukti yang dimiliki untuk memengaruhi kepercayaan Sinuhun.
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
+- Peta petunjuk di Arsip Akhir: setelah tiga akhir terbuka, setiap kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya.
 - Catatan latar sejarah dan sumber.
 - Tampilan responsif untuk desktop dan ponsel.
 

@@ -453,6 +453,44 @@ export const ENDING_ORDER: EndingId[] = [
   'buku_kedua',
 ];
 
+export const ENDING_HINT_THRESHOLD = 3;
+
+export const ENDING_HINTS: Record<EndingId, string> = {
+  adil:
+    'Kebenaran penuh butuh berkas tebal, buku dana gelap, daftar nama, dan f 50.000 yang sudah diamankan.',
+  setengah:
+    'Tunjukkan kebenaran yang cukup kuat, tetapi biarkan satu syarat kebenaran penuh tetap kosong.',
+  kompromi:
+    'Tawarkan kesepakatan kepada Van Loenen dengan berkas yang cukup dan kepercayaan Sinuhun yang terjaga.',
+  dendam:
+    'Dengarkan pengakuan Wirakusuma sampai selesai, lalu bantu ia lolos dan kirim daftar nama ke surat kabar.',
+  salah:
+    'Tunjuk satu nama sebagai dalang, meski kau tahu itu bukan pelaku sebenarnya.',
+  gagal:
+    'Datang ke sidang dengan berkas tipis atau kepercayaan Sinuhun yang rapuh.',
+  adat:
+    'Serahkan berkas kepada Kanjeng Patih dengan daftar nama dan sedikitnya enam bukti.',
+  pangeran:
+    'Jadikan Suryalaga sekutu di Tamansari, lalu serahkan berkas dan daftar nama kepadanya.',
+  pasar:
+    'Bawa daftar nama dan buku dana gelap ke pasar dan surau, atau percayakan pada jaringan di seberang Loji.',
+  loji:
+    'Biarkan Van Loenen mengira kau tertarik, lalu terima tawarannya di sidang.',
+  imogiri:
+    'Amankan f 50.000 di gudang Beringharjo, lalu bawa daftar nama ke Imogiri.',
+  tangan_dalem:
+    'Dua surat dan satu tulisan tangan: periksa angka tujuh pada surat bercap merah, lalu bela Wirakusuma.',
+  nama_pertama:
+    'Ada satu nama keluarga di baris pertama daftar 127 nama. Akui itu di sidang.',
+  buku_kedua:
+    'Bongkar buku rekening pribadi Van Loenen dengan buku dana gelap, slip setoran, dan salinan kontrak, atau mintalah Rara Warni bersaksi.',
+};
+
+export function getEndingHint(endingId: EndingId, unlockedCount: number): string | null {
+  if (unlockedCount < ENDING_HINT_THRESHOLD) return null;
+  return ENDING_HINTS[endingId];
+}
+
 export const ENDINGS: Record<EndingId, EndingDef> = {
   adil: {
     id: 'adil',

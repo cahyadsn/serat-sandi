@@ -2217,6 +2217,15 @@ button {
   color: #555c6d;
 }
 
+.seal-hint {
+  margin: 4px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #9a9386;
+}
+
 .seal-card.is-current .seal-tag {
   color: #e6c17d;
 }
