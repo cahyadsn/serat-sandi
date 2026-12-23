@@ -20,6 +20,172 @@ export interface EndingSummary {
   missedHints: MissedEvidenceHint[];
 }
 
+export interface JourneyEntry {
+  chapter: string;
+  text: string;
+}
+
+const JOURNEY_RULES: Array<{ chapter: string; text: string; when: (state: GameState) => boolean }> = [
+  {
+    chapter: 'Bab I',
+    text: 'Membuka peti kayu ibunda dan membawa kertas tua.',
+    when: (state) => state.flags.includes('peti_ibunda'),
+  },
+  {
+    chapter: 'Bab I',
+    text: 'Menanyakan Kanjeng Pangeran Suryalaga kepada Sinuhun.',
+    when: (state) => state.flags.includes('tahu_suryalaga'),
+  },
+  {
+    chapter: 'Bab I',
+    text: 'Menanyakan Ayu dan buku kas Kepatihan kepada Sinuhun.',
+    when: (state) => state.flags.includes('tahu_ayu'),
+  },
+  {
+    chapter: 'Bab I',
+    text: 'Menanyakan ayahnya dan utang budi kepada Sinuhun.',
+    when: (state) => state.flags.includes('tahu_ayah'),
+  },
+  {
+    chapter: 'Bab I',
+    text: 'Mampir ke pagongan Sekaten yang masih sunyi.',
+    when: (state) => state.flags.includes('dengar_gamelan'),
+  },
+  {
+    chapter: 'Bab I',
+    text: 'Mendengarkan kisah Ayu di bawah beringin.',
+    when: (state) => state.flags.includes('tahu_sekolah_ayu'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Menunjukkan cap perak Sinuhun kepada Sindunegara.',
+    when: (state) => state.flags.includes('sindunegara_kooperatif'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Mengikat Sindunegara dengan kesepakatan soal utang judinya.',
+    when: (state) => state.flags.includes('sindunegara_terikat'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Menekan Sindunegara dengan tuduhan.',
+    when: (state) => state.flags.includes('sindunegara_musuh'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Membocorkan nama Suryalaga kepada Van Loenen.',
+    when: (state) =>
+      state.flags.includes('van_loenen_tertipu') && state.flags.includes('suryalaga_dituduh'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Berpura-pura tertarik pada tawaran Van Loenen.',
+    when: (state) =>
+      state.flags.includes('van_loenen_tertipu') && !state.flags.includes('suryalaga_dituduh'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Menolak tawaran Van Loenen dengan sopan.',
+    when: (state) => state.flags.includes('van_loenen_ditolak'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Mendapat kepercayaan Rara Warni di Loji Kebon.',
+    when: (state) => state.flags.includes('warni_teman'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Mengamati pasar, warung, atau surau di sekitar Loji Kebon.',
+    when: (state) => state.flags.includes('loji_selesai') && !state.flags.includes('warni_teman'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Membuka surat Wirakusuma bersama Ayu.',
+    when: (state) => state.flags.includes('baca_surat_ayah'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Membiarkan Ayu menyimpan surat ayahnya.',
+    when: (state) => state.flags.includes('surat_di_ayu'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Membuka amplop surat ayahnya sendiri.',
+    when: (state) => state.flags.includes('surat_ditolak'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Menerima Suryalaga sebagai sekutu.',
+    when: (state) => state.flags.includes('suryalaga_sekutu'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Menantang Suryalaga di depan Ayu.',
+    when: (state) => state.flags.includes('suryalaga_lawan'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Membiarkan Suryalaga bicara tanpa menantangnya.',
+    when: (state) => state.flags.includes('suryalaga_diamati'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Menelusuri Imogiri atau lorong bawah Tamansari.',
+    when: (state) =>
+      state.flags.includes('tamansari_selesai') &&
+      !state.flags.includes('suryalaga_sekutu') &&
+      !state.flags.includes('suryalaga_lawan') &&
+      !state.flags.includes('suryalaga_diamati'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Menangkap Wirakusuma sebelum ia selesai bicara.',
+    when: (state) => state.flags.includes('tangkap_awal'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Mendengarkan pengakuan Wirakusuma sampai selesai.',
+    when: (state) => state.flags.includes('dengar_wirakusuma'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Menawarkan agar Wirakusuma menghadap Sinuhun sebelum fajar.',
+    when: (state) => state.flags.includes('rencana_sowan'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Mendengar pengakuan Kemat di lorong.',
+    when: (state) => state.flags.includes('kemat_bercerita'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Mengenali tulisan tangan angka tujuh pada surat bercap merah.',
+    when: (state) => state.flags.includes('ingat_tujuh'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Memerintahkan Kemat menggerebek gudang beras Beringharjo.',
+    when: (state) => state.flags.includes('uang_50_diselamatkan'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Meminta Ayu memegang daftar nama dan menjadi saksi.',
+    when: (state) => state.flags.includes('ayu_bersaksi'),
+  },
+  {
+    chapter: 'Bab III',
+    text: 'Mengunci ruang brankas dan menghadapi mereka bertiga sampai fajar.',
+    when: (state) => state.flags.includes('ruang_dikunci'),
+  },
+];
+
+export function listJourneyEntries(state: GameState): JourneyEntry[] {
+  return JOURNEY_RULES.filter((rule) => rule.when(state)).map(({ chapter, text }) => ({
+    chapter,
+    text,
+  }));
+}
+
 const RESOLVE_BY_ENDING: Partial<Record<EndingId, ResolveKind>> = {
   adil: 'expose',
   setengah: 'expose',

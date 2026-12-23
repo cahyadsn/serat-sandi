@@ -39,7 +39,7 @@ import {
   rememberHearingStart,
   restoreHearingStart,
 } from './rules';
-import { buildEndingSummary } from './summary';
+import { buildEndingSummary, listJourneyEntries } from './summary';
 import type {
   Choice,
   EndingDef,
@@ -228,6 +228,7 @@ function StatBar({
 function CaseFile({ state }: { state: GameState }) {
   const items = EVIDENCE_ORDER.filter((id) => state.evidence.includes(id));
   const pct = Math.round((items.length / EVIDENCE_ORDER.length) * 100);
+  const journey = listJourneyEntries(state);
   return (
     <div className="case-file">
       <div className="panel-kicker">
@@ -251,6 +252,25 @@ function CaseFile({ state }: { state: GameState }) {
           variant="bond"
         />
       </div>
+
+      {journey.length > 0 && (
+        <section className="journey" aria-label="Catatan perjalanan">
+          <div className="journey-head">
+            <span>
+              <Clock size={14} /> Catatan Perjalanan
+            </span>
+            <span className="journey-count">{journey.length} langkah</span>
+          </div>
+          <ol className="journey-list">
+            {journey.map((entry) => (
+              <li key={`${entry.chapter}-${entry.text}`}>
+                <span className="journey-chapter">{entry.chapter}</span>
+                <span className="journey-text">{entry.text}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <div className="evidence-head">
         <span>Bukti Terkumpul</span>

@@ -16,6 +16,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
 - Peta petunjuk di Arsip Akhir: setelah tiga akhir terbuka, setiap kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya.
+- Catatan Perjalanan di Berkas Perkara: linimasa singkat pilihan penting dari bendera yang sudah tersimpan, urut babak. Setelah istirahat beberapa hari, pemain bisa langsung melihat keputusan yang sudah diambil.
 - Catatan latar sejarah dan sumber.
 - Tampilan responsif untuk desktop dan ponsel.
 
@@ -51,9 +52,60 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
-## Catatan
+## Change Log
 
-Semua tokoh utama dan kasus pencurian adalah fiksi. Latar sejarah, jabatan, tempat, dan tokoh sejarah nyata hanya menjadi konteks cerita.
+### 2026-12-23 — Catatan Perjalanan dan Change Log
+- Menambahkan Catatan Perjalanan di Berkas Perkara. Linimasa ini membaca bendera pilihan yang sudah tersimpan dan menampilkan pilihan penting menurut babak, misalnya membuka surat Wirakusuma bersama Ayu, menolak tawaran Van Loenen, atau mengamankan f 50.000.
+- Menambahkan `listJourneyEntries` di `src/summary.ts`, tampilan linimasa di `CaseFile` pada `src/App.tsx`, gaya tema gelap dan modal di `src/styles.css`, tes baru di `tests/story.test.ts`, serta fitur ini dan bagian Change Log di README.
+
+### 2026-12-23 — Peta Petunjuk di Arsip Akhir
+- Setelah tiga akhir terbuka, kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya, misalnya "Dua surat dan satu tulisan tangan" untuk Akhir XII.
+- Menambahkan `ENDING_HINTS`, `ENDING_HINT_THRESHOLD`, dan `getEndingHint` di `src/story.ts`, tampilan petunjuk di kartu tersegel, gaya `.seal-hint`, tes, dan catatan di README.
+
+### 2026-12-23 — Cerita Sela Berakibat Nyata
+- Penanda pilihan cerita sela kini memengaruhi permainan: lima cabang kalimat di dialog sidang, pilihan putusan untuk meminta Rara Warni bersaksi, pilihan putusan untuk menyerahkan daftar nama kepada jaringan Pasar Gedhe dan Kauman, serta 13 varian epilog.
+- Membuang bendera lama yang tidak terpakai dan merapikan tes eksplorasi cerita agar tidak kehabisan memori.
+
+### 2026-12-23 — Informasi Donasi
+- README menambah bagian donasi melalui transfer bank, PayPal, dan QRIS. Ilustrasi utama dipindahkan ke bagian atas README.
+
+### 2026-12-22 — Tiga Akhir Twist dan Empat Cerita Sela Baru
+- Menambahkan Akhir XII Tangan Kanan Dalem, Akhir XIII Nama Pertama di Daftar, dan Akhir XIV Buku Kedua Tuan Van Loenen. Ketiganya berisi plot twist: surat bercap merah ditulis Wirakusuma atas perintah Sinuhun, nama pertama di daftar Imogiri adalah nama ibu Wira, dan dana gelap masuk ke rekening pribadi Van Loenen.
+- Menambahkan empat cerita sela baru: Peti Kayu di Bawah Tempat Tidur, Angka Tujuh Tanpa Ekor, Buku yang Tidak Ikut Dicatat, dan Langgar di Kauman.
+- Memperbarui catatan sejarah dan README untuk Undang-undang Agraria 1870, Sarekat Islam yang disahkan 14 September 1912, Muhammadiyah yang berdiri 18 November 1912, dan De Javasche Bank yang berdiri pada 1828.
+- Menambah tes untuk empat belas akhir, varian epilog, dan syarat keputusan.
+
+### 2026-12-21 — Tiga Akhir Baru dan Cerita Sela Sejarah
+- Menambahkan Akhir IX Suara dari Pasar, Akhir X Tiga Ratus Gulden, dan Akhir XI Jalan Kembali ke Imogiri beserta keputusan akhir dan varian epilognya.
+- Menambahkan cerita sela bertema sejarah, termasuk Sekaten dan Garebeg, Pasar Gedhe, Tamansari, dan kehidupan abdi dalem.
+- Memperbarui ringkasan akhir dan catatan sejarah aplikasi.
+
+### 2026-12-21 — Petunjuk Bukti Terlewat Lebih Jelas
+- Ringkasan akhir kini menampilkan adegan dan tempat untuk setiap bukti yang terlewat.
+
+### 2026-12-19 — Perbaikan Catatan Bukti Bantahan untuk Save Lama
+- Save lama yang belum mencatat bukti bantahan tidak lagi dianggap diam di sidang.
+
+### 2026-12-19 — Ringkasan Sebab-Akibat di Layar Akhir
+- Menambahkan bagian Berkas Putusan di layar akhir: bukti yang diajukan saat bantahan, syarat yang kurang, keputusan penting, dan petunjuk bukti terlewat.
+
+### 2026-12-17 — Perbaikan Parsing Save
+- Parsing save hanya menerima kunci milik objek sendiri. Pilihan akhir dan bukti bantahan kini divalidasi saat save dibaca.
+
+### 2026-12-17 — Tombol Ulang Bantahan
+- Pemain dapat mengulang dua putaran bantahan dari layar putusan atau layar akhir dengan berkas dan statistik seperti sebelum sidang.
+
+### 2026-12-17 — Sidang Bantahan Berbasis Bukti
+- Menambahkan dua putaran bantahan di sidang. Bukti yang diajukan memengaruhi kepercayaan Sinuhun dan tercatat tanpa duplikat.
+
+### 2026-12-17 — Cerita Sela dan Dua Akhir Baru
+- Menambahkan tiga cerita sela dan dua akhir baru.
+
+### 2026-12-17 — Tes Otomatis Cerita
+- Menambahkan tes otomatis untuk adegan, pilihan terkunci, dan keenam akhir yang ada saat itu.
+
+### 2026-12-17 — Rilis Awal
+- Menambahkan antarmuka React, konfigurasi proyek, kode sumber lengkap, ilustrasi utama, dan README. Memperbaiki jumlah akhir di halaman depan.
 
 ## DONASI
 - untuk donasi via transfer
@@ -65,4 +117,3 @@ Semua tokoh utama dan kasus pencurian adalah fiksi. Latar sejarah, jabatan, temp
 - untuk donasi via QRIS CAHYADSN ID1022183125288 :
 
 ![screenshot](https://github.com/cahyadsn/wilayah/blob/master/docs/qr_code.cahyadsn.png?raw=true 'Donasi via QRIS CAHYADSN')
-

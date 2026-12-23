@@ -27,6 +27,7 @@ import {
 import {
   buildEndingSummary,
   inferFinalResolve,
+  listJourneyEntries,
   listUnmetRequirements,
 } from '../src/summary.ts';
 import { parseSavedGame, parseUnlockedEndings } from '../src/App.tsx';
@@ -1658,5 +1659,84 @@ test('arsip akhir menampilkan teka-teki tersegel setelah tiga akhir terbuka', ()
         `Petunjuk akhir ${id} harus tampil setelah ${count} akhir terbuka.`,
       );
     }
+  }
+});
+
+test('catatan perjalanan menyusun pilihan tersimpan menurut babak', () => {
+  assert.deepEqual(listJourneyEntries(stateWith()), [], 'Tanpa pilihan, catatan perjalanan kosong.');
+
+  const journey = listJourneyEntries(
+    stateWith({
+      flags: [
+        'uang_50_diselamatkan',
+        'ingat_tujuh',
+        'van_loenen_ditolak',
+        'kemat_bercerita',
+        'baca_surat_ayah',
+        'peti_ibunda',
+      ],
+    }),
+  );
+  assert.deepEqual(
+    journey.map((entry) => entry.chapter),
+    ['Bab I', 'Bab II', 'Bab II', 'Bab III', 'Bab III', 'Bab III'],
+    'Catatan perjalanan harus urut babak, bukan urut bendera.',
+  );
+  assert.deepEqual(
+    journey.map((entry) => entry.text),
+    [
+      'Membuka peti kayu ibunda dan membawa kertas tua.',
+      'Menolak tawaran Van Loenen dengan sopan.',
+      'Membuka surat Wirakusuma bersama Ayu.',
+      'Mendengar pengakuan Kemat di lorong.',
+      'Mengenali tulisan tangan angka tujuh pada surat bercap merah.',
+      'Memerintahkan Kemat menggerebek gudang beras Beringharjo.',
+    ],
+  );
+
+  const choices = [
+    ['baca_surat_ayah', 'surat_di_ayu', 'surat_ditolak'],
+    ['suryalaga_sekutu', 'suryalaga_lawan', 'suryalaga_diamati'],
+    ['tangkap_awal', 'dengar_wirakusuma', 'rencana_sowan'],
+  ];
+  for (const group of choices) {
+    const seen = group.map((flag) => listJourneyEntries(stateWith({ flags: [flag] })));
+    for (const entries of seen) {
+      assert.equal(entries.length, 1, `Satu pilihan harus menjadi satu langkah: ${JSON.stringify(entries)}`);
+    }
+    assert.equal(
+      new Set(seen.map((entries) => entries[0].text)).size,
+      group.length,
+      'Pilihan yang berbeda harus punya catatan yang berbeda.',
+    );
+  }
+
+  assert.equal(
+    listJourneyEntries(
+      stateWith({ flags: ['van_loenen_tertipu', 'suryalaga_dituduh'] }),
+    )[0].text,
+    'Membocorkan nama Suryalaga kepada Van Loenen.',
+  );
+  assert.equal(
+    listJourneyEntries(stateWith({ flags: ['van_loenen_tertipu'] }))[0].text,
+    'Berpura-pura tertarik pada tawaran Van Loenen.',
+  );
+  assert.equal(
+    listJourneyEntries(stateWith({ flags: ['loji_selesai'] }))[0].text,
+    'Mengamati pasar, warung, atau surau di sekitar Loji Kebon.',
+  );
+  assert.equal(
+    listJourneyEntries(stateWith({ flags: ['loji_selesai', 'warni_teman'] }))[0].text,
+    'Mendapat kepercayaan Rara Warni di Loji Kebon.',
+  );
+  assert.equal(
+    listJourneyEntries(stateWith({ flags: ['tamansari_selesai', 'suryalaga_sekutu'] }))[0].text,
+    'Menerima Suryalaga sebagai sekutu.',
+  );
+
+  for (const flag of ['peti_ibunda', 'tahu_ayu', 'dengar_gamelan', 'tahu_sekolah_ayu', 'sindunegara_kooperatif', 'kepatihan_selesai', 'baca_surat_ayah', 'suryalaga_lawan', 'tamansari_selesai', 'dengar_wirakusuma', 'kemat_bercerita', 'ingat_tujuh', 'ayu_bersaksi', 'ruang_dikunci']) {
+    const saved = parseSavedGame(JSON.stringify(stateWith({ flags: [flag] })));
+    assert.ok(saved, `Simpanan dengan bendera ${flag} harus bisa dibaca.`);
+    assert.deepEqual(listJourneyEntries(saved), listJourneyEntries(stateWith({ flags: [flag] })));
   }
 });
