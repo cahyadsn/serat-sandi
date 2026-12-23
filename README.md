@@ -24,6 +24,10 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Catatan latar sejarah dan sumber.
 - Tampilan responsif untuk desktop dan ponsel.
 
+## Screenshoot
+
+![Screenshot](public/images/screenshoot.webp)
+
 ## Teknologi
 
 React 18, TypeScript, Vite, dan lucide-react.
