@@ -2,6 +2,8 @@
 
 Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa Sri Sultan Hamengku Buwono VII. Uang f 125.000 lenyap dari brankas Kas Cagar Pangan di Gedhong Kuning. Seorang carik, Raden Mas Wira, diminta menemukannya sebelum Garebeg tanpa membangunkan Belanda.
 
+![Ilustrasi Serat Sandi Kas Nagari](public/images/hero.png)
+
 ## Fitur
 
 - 4 babak, 36 adegan (termasuk 11 cerita sela dan 2 putaran bantahan di sidang), 14 jenis bukti, dan 14 akhir.
@@ -53,4 +55,14 @@ Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah den
 
 Semua tokoh utama dan kasus pencurian adalah fiksi. Latar sejarah, jabatan, tempat, dan tokoh sejarah nyata hanya menjadi konteks cerita.
 
-![Ilustrasi Serat Sandi Kas Nagari](public/images/hero.png)
+## DONASI
+- untuk donasi via transfer
+    - Bank BCA Digital (Blu) (501) 000 576 776 186
+    - Bank Jago (542) 5003 5796 1022
+    - Bank Sinarmas (153) 005 462 4719
+    - Bank Syariah Indonesia (BSI) 821-342-5550
+- untuk donasi via PayPal [https://paypal.me/cahyadwiana]
+- untuk donasi via QRIS CAHYADSN ID1022183125288 :
+
+![screenshot](https://github.com/cahyadsn/wilayah/blob/master/docs/qr_code.cahyadsn.png?raw=true 'Donasi via QRIS CAHYADSN')
+
