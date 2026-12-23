@@ -30,7 +30,15 @@ import {
   listJourneyEntries,
   listUnmetRequirements,
 } from '../src/summary.ts';
-import { parseSavedGame, parseUnlockedEndings } from '../src/App.tsx';
+import {
+  DEFAULT_READING_SETTINGS,
+  READING_FONT_OPTIONS,
+  READING_LINE_OPTIONS,
+  READING_WIDTH_OPTIONS,
+  parseReadingSettings,
+  parseSavedGame,
+  parseUnlockedEndings,
+} from '../src/App.tsx';
 import type {
   Choice,
   Condition,
@@ -44,6 +52,15 @@ import type {
 
 const TONES = new Set<string>(['nalar', 'rasa', 'nyali', 'siasat']);
 const EVIDENCE_CATEGORIES = new Set<string>(['Dokumen', 'Kesaksian', 'Jejak']);
+const EVIDENCE_DOCUMENTS = new Set<string>([
+  'surat_cap',
+  'tiket',
+  'karbon',
+  'buku_besar',
+  'daftar',
+  'laporan',
+  'peta',
+]);
 
 function clamp(n: number): number {
   return Math.max(0, Math.min(100, n));
@@ -501,7 +518,24 @@ test('semua bukti dapat diperoleh', () => {
       EVIDENCE_CATEGORIES.has(evidence.category),
       `Bukti ${id} punya kategori tidak dikenal: ${evidence.category}.`,
     );
+    assert.ok(
+      EVIDENCE_DOCUMENTS.has(evidence.document),
+      `Bukti ${id} punya bentuk dokumen tidak dikenal: ${evidence.document}.`,
+    );
+    assert.ok(evidence.excerpt.length > 0, `Bukti ${id} tidak punya kutipan arsip.`);
+    assert.ok(
+      evidence.excerpt.every((line) => line.trim().length > 0),
+      `Bukti ${id} punya baris kutipan kosong.`,
+    );
   }
+  assert.equal(EVIDENCE.surat_sandi.document, 'surat_cap');
+  assert.equal(EVIDENCE.surat_penarikan.document, 'surat_cap');
+  assert.equal(EVIDENCE.tiket_gadai.document, 'tiket');
+  assert.equal(EVIDENCE.konsep_kontrak.document, 'karbon');
+  assert.equal(EVIDENCE.halaman_buku.document, 'buku_besar');
+  assert.equal(EVIDENCE.buku_dana_gelap.document, 'buku_besar');
+  assert.equal(EVIDENCE.daftar_imogiri.document, 'daftar');
+  assert.equal(EVIDENCE.peta_gudang.document, 'peta');
   assert.deepEqual(
     [...exploration.evidence].sort(),
     [...EVIDENCE_ORDER].sort(),
@@ -1739,4 +1773,29 @@ test('catatan perjalanan menyusun pilihan tersimpan menurut babak', () => {
     assert.ok(saved, `Simpanan dengan bendera ${flag} harus bisa dibaca.`);
     assert.deepEqual(listJourneyEntries(saved), listJourneyEntries(stateWith({ flags: [flag] })));
   }
+});
+
+test('pengaturan tampilan baca membaca pilihan valid dan kembali ke bawaan', () => {
+  assert.deepEqual(parseReadingSettings(null), DEFAULT_READING_SETTINGS);
+  assert.deepEqual(parseReadingSettings('bukan json'), DEFAULT_READING_SETTINGS);
+  assert.deepEqual(parseReadingSettings('[]'), DEFAULT_READING_SETTINGS);
+  assert.deepEqual(
+    parseReadingSettings(JSON.stringify({ fontSize: 130, columnWidth: 56, lineHeight: 2 })),
+    { fontSize: 130, columnWidth: 56, lineHeight: 2 },
+  );
+  assert.deepEqual(
+    parseReadingSettings(JSON.stringify({ fontSize: 115, columnWidth: 80, lineHeight: 1.5 })),
+    { fontSize: 115, columnWidth: 80, lineHeight: 1.5 },
+  );
+  assert.deepEqual(
+    parseReadingSettings(JSON.stringify({ fontSize: 999, columnWidth: 'lebar', lineHeight: 0 })),
+    DEFAULT_READING_SETTINGS,
+  );
+  assert.deepEqual(
+    parseReadingSettings(JSON.stringify({ fontSize: 130, columnWidth: 56 })),
+    { ...DEFAULT_READING_SETTINGS, fontSize: 130, columnWidth: 56 },
+  );
+  assert.equal(READING_FONT_OPTIONS[0].value, 90);
+  assert.equal(READING_WIDTH_OPTIONS[READING_WIDTH_OPTIONS.length - 1].value, 80);
+  assert.equal(READING_LINE_OPTIONS[READING_LINE_OPTIONS.length - 1].value, 2);
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -14,6 +14,7 @@ import {
   ScrollText,
   ShieldCheck,
   Sparkles,
+  Type,
   X,
 } from 'lucide-react';
 import {
@@ -44,6 +45,8 @@ import type {
   Choice,
   EndingDef,
   EndingId,
+  EvidenceDef,
+  EvidenceDocumentKind,
   EvidenceId,
   GameState,
   ResolveKind,
@@ -55,6 +58,59 @@ import type {
 
 const SAVE_KEY = 'serat-sandi-save-v1';
 const UNLOCK_KEY = 'serat-sandi-endings-v1';
+export const READING_KEY = 'serat-sandi-reading-v1';
+
+export type ReadingSettings = {
+  fontSize: number;
+  columnWidth: number;
+  lineHeight: number;
+};
+
+export const READING_FONT_OPTIONS = [
+  { value: 90, label: 'Kecil' },
+  { value: 100, label: 'Normal' },
+  { value: 115, label: 'Besar' },
+  { value: 130, label: 'Sangat besar' },
+] as const;
+
+export const READING_WIDTH_OPTIONS = [
+  { value: 56, label: 'Sempit' },
+  { value: 68, label: 'Sedang' },
+  { value: 80, label: 'Lebar' },
+] as const;
+
+export const READING_LINE_OPTIONS = [
+  { value: 1.5, label: 'Rapat' },
+  { value: 1.7, label: 'Normal' },
+  { value: 2, label: 'Longgar' },
+] as const;
+
+export const DEFAULT_READING_SETTINGS: ReadingSettings = {
+  fontSize: 100,
+  columnWidth: 68,
+  lineHeight: 1.7,
+};
+
+export function parseReadingSettings(raw: string | null): ReadingSettings {
+  if (!raw) return { ...DEFAULT_READING_SETTINGS };
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ...DEFAULT_READING_SETTINGS };
+    }
+    const value = parsed as Record<string, unknown>;
+    const fontSize = READING_FONT_OPTIONS.find((option) => option.value === value.fontSize);
+    const columnWidth = READING_WIDTH_OPTIONS.find((option) => option.value === value.columnWidth);
+    const lineHeight = READING_LINE_OPTIONS.find((option) => option.value === value.lineHeight);
+    return {
+      fontSize: fontSize?.value ?? DEFAULT_READING_SETTINGS.fontSize,
+      columnWidth: columnWidth?.value ?? DEFAULT_READING_SETTINGS.columnWidth,
+      lineHeight: lineHeight?.value ?? DEFAULT_READING_SETTINGS.lineHeight,
+    };
+  } catch {
+    return { ...DEFAULT_READING_SETTINGS };
+  }
+}
 
 const TONE_LABEL: Record<Tone, string> = {
   nalar: 'Nalar',
@@ -63,7 +119,7 @@ const TONE_LABEL: Record<Tone, string> = {
   siasat: 'Siasat',
 };
 
-type ModalKind = 'history' | 'dossier' | 'reset' | null;
+type ModalKind = 'history' | 'dossier' | 'reset' | 'reading' | null;
 
 interface Notice {
   id: number;
@@ -225,7 +281,92 @@ function StatBar({
   );
 }
 
-function CaseFile({ state }: { state: GameState }) {
+const DOC_LABEL: Record<EvidenceDocumentKind, string> = {
+  surat_cap: 'Surat bercap lilin',
+  tiket: 'Tiket gadai',
+  karbon: 'Salinan karbon',
+  buku_besar: 'Halaman buku besar',
+  daftar: 'Daftar nama',
+  laporan: 'Salinan arsip',
+  peta: 'Sketsa peta',
+};
+
+function EvidenceSheet({
+  ev,
+  preview = false,
+}: {
+  ev: EvidenceDef;
+  preview?: boolean;
+}) {
+  const lines = preview ? ev.excerpt.slice(0, 3) : ev.excerpt;
+  return (
+    <div
+      className={`doc-sheet doc-sheet--${ev.document} ${preview ? 'doc-sheet--preview' : 'doc-sheet--full'}`}
+      aria-hidden={preview ? 'true' : undefined}
+    >
+      <div className="doc-top">
+        <span>{DOC_LABEL[ev.document]}</span>
+      </div>
+      <p className="doc-title">{ev.title}</p>
+      <div className="doc-body">
+        {lines.map((line, i) => (
+          <p
+            key={i}
+            className={`doc-line ${i === 0 ? 'doc-line--lead' : ''} ${
+              ev.document === 'buku_besar' || ev.document === 'daftar' ? 'doc-line--row' : ''
+            }`}
+          >
+            {line}
+          </p>
+        ))}
+      </div>
+      {ev.document === 'peta' && (
+        <div className="doc-map" aria-hidden="true">
+          <span className="doc-map-route" />
+          <span className="doc-map-block doc-map-block--a" />
+          <span className="doc-map-block doc-map-block--b" />
+          <span className="doc-map-pin">
+            <MapPin size={16} />
+          </span>
+          <span className="doc-map-label">Beringharjo</span>
+        </div>
+      )}
+      {ev.seal && (
+        <span className="doc-wax" aria-hidden="true">
+          <span>{ev.seal}</span>
+        </span>
+      )}
+      {ev.mark && <span className="doc-mark" aria-hidden="true">{ev.mark}</span>}
+    </div>
+  );
+}
+
+function EvidenceViewer({ id }: { id: EvidenceId }) {
+  const ev = EVIDENCE[id];
+  return (
+    <div className="evidence-viewer">
+      <EvidenceSheet ev={ev} />
+      <div className="evidence-viewer-note">
+        <div className="evidence-viewer-meta">
+          <span className="ev-cat">{ev.category}</span>
+          <span>{DOC_LABEL[ev.document]}</span>
+        </div>
+        <p>{ev.detail}</p>
+        <p className="evidence-viewer-foot">
+          Salinan arsip ini adalah fiksi sejarah untuk keperluan cerita.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CaseFile({
+  state,
+  onOpenEvidence,
+}: {
+  state: GameState;
+  onOpenEvidence?: (id: EvidenceId) => void;
+}) {
   const items = EVIDENCE_ORDER.filter((id) => state.evidence.includes(id));
   const pct = Math.round((items.length / EVIDENCE_ORDER.length) * 100);
   const journey = listJourneyEntries(state);
@@ -290,23 +431,35 @@ function CaseFile({ state }: { state: GameState }) {
           </p>
         </div>
       ) : (
-        <ol className="evidence-list">
-          {items.map((id, index) => {
-            const ev = EVIDENCE[id];
-            return (
-              <li key={id} className="evidence-item">
-                <span className="ev-no">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <div className="ev-title">
-                    {ev.title}
-                    <span className="ev-cat">{ev.category}</span>
-                  </div>
-                  <p className="ev-detail">{ev.detail}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        <>
+          <p className="evidence-hint">Pilih salinan untuk membuka dokumen arsip lengkap.</p>
+          <ol className="evidence-gallery">
+            {items.map((id, index) => {
+              const ev = EVIDENCE[id];
+              return (
+                <li key={id} className="evidence-card">
+                  <button
+                    type="button"
+                    className="evidence-open"
+                    aria-label={`Buka salinan arsip: ${ev.title}`}
+                    onClick={() => onOpenEvidence?.(id)}
+                  >
+                    <span className="ev-topline">
+                      <span className="ev-no">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="ev-cat">{ev.category}</span>
+                      <span className="ev-open-hint">
+                        Buka <ArrowRight size={12} />
+                      </span>
+                    </span>
+                    <EvidenceSheet ev={ev} preview />
+                    <span className="ev-title">{ev.title}</span>
+                    <span className="ev-detail">{ev.detail}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </>
       )}
 
       <div className="case-foot">
@@ -333,9 +486,67 @@ function Modal({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const getFocusable = () =>
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (!dialog.contains(event.target as Node)) dialog.focus();
+    };
+
+    dialog.focus();
+    dialog.addEventListener('keydown', onKeyDown);
+    document.addEventListener('focusin', onFocusIn);
+    return () => {
+      dialog.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('focusin', onFocusIn);
+      if (previous && document.contains(previous)) previous.focus();
+    };
+  }, []);
+
   return (
     <div className="modal-backdrop" onMouseDown={onClose} role="presentation">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className={`modal ${wide ? 'modal-wide' : ''}`}
         role="dialog"
         aria-modal="true"
@@ -353,6 +564,60 @@ function Modal({
         </div>
         <div className="modal-body">{children}</div>
       </div>
+    </div>
+  );
+}
+
+function ReadingControls({
+  settings,
+  onChange,
+}: {
+  settings: ReadingSettings;
+  onChange: (next: ReadingSettings) => void;
+}) {
+  const groups: {
+    key: keyof ReadingSettings;
+    label: string;
+    options: readonly { value: number; label: string }[];
+  }[] = [
+    { key: 'fontSize', label: 'Ukuran huruf', options: READING_FONT_OPTIONS },
+    { key: 'columnWidth', label: 'Lebar kolom', options: READING_WIDTH_OPTIONS },
+    { key: 'lineHeight', label: 'Jarak baris', options: READING_LINE_OPTIONS },
+  ];
+
+  return (
+    <div className="reading-controls">
+      <p className="reading-intro">
+        Atur kenyamanan membaca cerita panjang. Pengaturan ini tersimpan di peramban ini.
+      </p>
+      {groups.map((group) => (
+        <fieldset key={group.key} className="reading-group">
+          <legend>{group.label}</legend>
+          <div className="reading-options">
+            {group.options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className="reading-option"
+                aria-pressed={settings[group.key] === option.value}
+                onClick={() => onChange({ ...settings, [group.key]: option.value })}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div className="reading-sample" aria-live="polite">
+        Kas nagari hilang f 125.000. Wira membuka berkas tua dan membaca baris demi baris.
+      </div>
+      <button
+        type="button"
+        className="btn btn-outline reading-reset"
+        onClick={() => onChange({ ...DEFAULT_READING_SETTINGS })}
+      >
+        Kembalikan ke bawaan
+      </button>
     </div>
   );
 }
@@ -694,16 +959,35 @@ function ChoiceList({
   onChoose: (choice: Choice) => void;
 }) {
   const choices = getVisibleChoices(scene, state);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const moveFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const buttons = Array.from(
+      listRef.current?.querySelectorAll<HTMLButtonElement>('.choice:not(:disabled)') ?? [],
+    );
+    if (buttons.length === 0) return;
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    let next = 0;
+    if (event.key === 'ArrowDown') next = current < 0 ? 0 : (current + 1) % buttons.length;
+    else if (event.key === 'ArrowUp') next = current <= 0 ? buttons.length - 1 : current - 1;
+    else if (event.key === 'End') next = buttons.length - 1;
+    event.preventDefault();
+    buttons[next].focus();
+  };
 
   if (choices.length === 0) return null;
 
   return (
-    <section className="choices" aria-label="Pilihan">
+    <section className="choices" aria-label="Pilihan" aria-describedby="choice-help">
+      <span id="choice-help" className="sr-only">
+        Gunakan tombol panah atas dan bawah untuk berpindah pilihan, lalu Enter untuk memilih.
+      </span>
       <div className="choices-head">
         <span>Apa yang kau lakukan?</span>
         <i aria-hidden="true" />
       </div>
-      <div className="choice-list">
+      <div className="choice-list" ref={listRef} onKeyDown={moveFocus}>
         {choices.map((choice, index) => {
           const locked = getChoiceLockReason(choice, state);
           const hint = locked ?? choice.hint;
@@ -739,6 +1023,8 @@ function GameScreen({
   onReset,
   onRetryHearing,
   onHistory,
+  onOpenReading,
+  onOpenEvidence,
 }: {
   state: GameState;
   onChoose: (choice: Choice) => void;
@@ -747,15 +1033,25 @@ function GameScreen({
   onReset: () => void;
   onRetryHearing: () => void;
   onHistory: () => void;
+  onOpenReading: () => void;
+  onOpenEvidence: (id: EvidenceId) => void;
 }) {
   const scene = SCENES[state.sceneId];
   const chapter = CHAPTERS[scene.chapter - 1];
   const branches = (scene.branches ?? []).filter((b) => matchCondition(b.when, state));
   const paragraphs = [...scene.paragraphs, ...branches.flatMap((b) => b.paragraphs)];
   const hasChoices = getVisibleChoices(scene, state).length > 0;
+  const storyRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    storyRef.current?.focus({ preventScroll: true });
+  }, [scene.id]);
 
   return (
     <div className="game">
+      <a className="skip-link" href="#story-content">
+        Lewati ke cerita
+      </a>
       <header className="topbar">
         <div className="topbar-inner">
           <BrandMark />
@@ -774,6 +1070,15 @@ function GameScreen({
             ))}
           </nav>
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="icon-btn icon-btn--light"
+              aria-label="Pengaturan tampilan baca"
+              title="Tampilan baca"
+              onClick={onOpenReading}
+            >
+              <Type size={17} />
+            </button>
             <button type="button" className="icon-text-btn topbar-history" onClick={onHistory}>
               <BookOpen size={16} />
               <span>Sejarah</span>
@@ -812,8 +1117,14 @@ function GameScreen({
       </div>
 
       <div className="game-grid">
-        <main className="story-col">
-          <article className="story-card" key={scene.id} aria-labelledby="scene-title">
+        <main className="story-col" id="story-content" tabIndex={-1}>
+          <article
+            ref={storyRef}
+            tabIndex={-1}
+            className="story-card"
+            key={scene.id}
+            aria-labelledby="scene-title"
+          >
             <div className="story-topline">
               <span className="chapter-label">Bab {chapter.roman}</span>
               <span className="chapter-name">{chapter.title}</span>
@@ -902,7 +1213,7 @@ function GameScreen({
         </main>
 
         <aside className="sidebar" aria-label="Berkas perkara">
-          <CaseFile state={state} />
+          <CaseFile state={state} onOpenEvidence={onOpenEvidence} />
         </aside>
       </div>
     </div>
@@ -917,6 +1228,7 @@ function EndingScreen({
   onReset,
   onRetryHearing,
   onHistory,
+  onOpenReading,
 }: {
   state: GameState;
   ending: EndingDef;
@@ -925,6 +1237,7 @@ function EndingScreen({
   onReset: () => void;
   onRetryHearing: () => void;
   onHistory: () => void;
+  onOpenReading: () => void;
 }) {
   const extra =
     ending.variants
@@ -935,12 +1248,26 @@ function EndingScreen({
 
   return (
     <div className="ending">
+      <a className="skip-link" href="#ending-content">
+        Lewati ke akhir cerita
+      </a>
       <header className="ending-top">
         <BrandMark />
-        <span className="ending-top-label">Arsip Akhir · Berkas 07 / 1912</span>
+        <div className="ending-top-actions">
+          <span className="ending-top-label">Arsip Akhir · Berkas 07 / 1912</span>
+          <button
+            type="button"
+            className="icon-btn icon-btn--light"
+            aria-label="Pengaturan tampilan baca"
+            title="Tampilan baca"
+            onClick={onOpenReading}
+          >
+            <Type size={17} />
+          </button>
+        </div>
       </header>
 
-      <main className="ending-paper">
+      <main className="ending-paper" id="ending-content" tabIndex={-1}>
         <div className="ending-seal" aria-hidden="true">
           <span>{ending.roman}</span>
         </div>
@@ -1146,9 +1473,29 @@ function EndingScreen({
 export default function App() {
   const [state, setState] = useState<GameState | null>(() => loadGame());
   const [unlocked, setUnlocked] = useState<EndingId[]>(() => loadUnlocked());
+  const [reading, setReading] = useState<ReadingSettings>(() => {
+    try {
+      return parseReadingSettings(window.localStorage.getItem(READING_KEY));
+    } catch {
+      return { ...DEFAULT_READING_SETTINGS };
+    }
+  });
   const [modal, setModal] = useState<ModalKind>(null);
+  const [evidenceSheet, setEvidenceSheet] = useState<EvidenceId | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const noticeId = useRef(0);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--reading-font-scale', String(reading.fontSize / 100));
+    root.style.setProperty('--reading-column-width', `${reading.columnWidth}ch`);
+    root.style.setProperty('--reading-line-height', String(reading.lineHeight));
+    try {
+      window.localStorage.setItem(READING_KEY, JSON.stringify(reading));
+    } catch {
+      /* Pengaturan tetap berlaku selama halaman terbuka. */
+    }
+  }, [reading]);
 
   useEffect(() => {
     try {
@@ -1172,9 +1519,12 @@ export default function App() {
   }, [state?.sceneId, state?.endingId]);
 
   useEffect(() => {
-    if (!modal) return;
+    if (!modal && !evidenceSheet) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setModal(null);
+      if (event.key === 'Escape') {
+        setModal(null);
+        setEvidenceSheet(null);
+      }
     };
     document.addEventListener('keydown', onKey);
     const previous = document.body.style.overflow;
@@ -1183,7 +1533,7 @@ export default function App() {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = previous;
     };
-  }, [modal]);
+  }, [modal, evidenceSheet]);
 
   const pushNotices = (items: Omit<Notice, 'id'>[]) => {
     if (items.length === 0) return;
@@ -1197,13 +1547,20 @@ export default function App() {
   const handleStart = () => {
     setState(createInitialState());
     setModal(null);
+    setEvidenceSheet(null);
   };
 
   const handleReset = () => {
     setState(null);
     setModal(null);
+    setEvidenceSheet(null);
     setNotices([]);
     window.scrollTo(0, 0);
+  };
+
+  const openEvidence = (id: EvidenceId) => {
+    setModal(null);
+    setEvidenceSheet(id);
   };
 
   const handleChoice = (choice: Choice) => {
@@ -1314,6 +1671,8 @@ export default function App() {
           onReset={() => setModal('reset')}
           onRetryHearing={handleRetryHearing}
           onHistory={() => setModal('history')}
+          onOpenReading={() => setModal('reading')}
+          onOpenEvidence={openEvidence}
         />
       )}
 
@@ -1326,6 +1685,7 @@ export default function App() {
           onReset={handleReset}
           onRetryHearing={handleRetryHearing}
           onHistory={() => setModal('history')}
+          onOpenReading={() => setModal('reading')}
         />
       )}
 
@@ -1346,7 +1706,24 @@ export default function App() {
 
       {modal === 'dossier' && state && (
         <Modal title="Berkas Perkara" kicker="No. 07 / 1912" onClose={() => setModal(null)}>
-          <CaseFile state={state} />
+          <CaseFile state={state} onOpenEvidence={openEvidence} />
+        </Modal>
+      )}
+
+      {evidenceSheet && (
+        <Modal
+          title={EVIDENCE[evidenceSheet].title}
+          kicker={`Salinan Arsip · Bukti ${String(EVIDENCE_ORDER.indexOf(evidenceSheet) + 1).padStart(2, '0')}`}
+          wide
+          onClose={() => setEvidenceSheet(null)}
+        >
+          <EvidenceViewer id={evidenceSheet} />
+        </Modal>
+      )}
+
+      {modal === 'reading' && (
+        <Modal title="Tampilan Baca" kicker="Ukuran dan Jarak" onClose={() => setModal(null)}>
+          <ReadingControls settings={reading} onChange={setReading} />
         </Modal>
       )}
 

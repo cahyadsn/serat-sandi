@@ -17,6 +17,9 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
 - Peta petunjuk di Arsip Akhir: setelah tiga akhir terbuka, setiap kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya.
 - Catatan Perjalanan di Berkas Perkara: linimasa singkat pilihan penting dari bendera yang sudah tersimpan, urut babak. Setelah istirahat beberapa hari, pemain bisa langsung melihat keputusan yang sudah diambil.
+- Galeri bukti berbentuk salinan arsip: surat bercap lilin merah, tiket gadai, salinan karbon, halaman buku besar, daftar nama bertumpuk, salinan laporan, dan sketsa peta. Setiap salinan bisa dibuka untuk membaca dokumen lengkap.
+- Mode baca: pengaturan ukuran huruf, lebar kolom, dan jarak baris yang tersimpan di peramban.
+- Aksesibilitas papan ketik: perangkap fokus pada modal, pengembalian fokus, tombol panah untuk memilih, tautan lewati ke cerita, dan fokus otomatis ke adegan baru.
 - Catatan latar sejarah dan sumber.
 - Tampilan responsif untuk desktop dan ponsel.
 
@@ -53,6 +56,17 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
 ## Change Log
+
+### 2026-12-23 — Galeri Bukti Berbentuk Dokumen
+- Daftar bukti di Berkas Perkara kini tampil sebagai galeri salinan arsip. Setiap kartu menampilkan cuplikan dokumen sesuai jenisnya: surat bercap lilin merah, tiket gadai, salinan karbon, halaman buku besar bergaris, daftar nama bertumpuk, salinan laporan, dan sketsa peta Beringharjo.
+- Menekan kartu membuka modal salinan arsip lengkap dengan judul, nomor bukti, cap, isi dokumen, kategori, dan rincian bukti. Modal memakai perangkap fokus yang sama dan bisa ditutup dengan Escape atau tombol tutup.
+- Menambahkan `EvidenceDocumentKind`, `document`, `excerpt`, `mark`, dan `seal` pada data 14 bukti di `src/story.ts`; komponen `EvidenceSheet` dan `EvidenceViewer` di `src/App.tsx`; gaya dokumen di `src/styles.css`; serta tes data arsip di `tests/story.test.ts`.
+
+### 2026-12-23 — Mode Baca dan Aksesibilitas
+- Menambahkan modal Tampilan Baca untuk mengatur ukuran huruf, lebar kolom, dan jarak baris. Pengaturan langsung berlaku pada teks cerita dan akhir, lalu tersimpan di peramban.
+- Menambahkan perangkap fokus pada modal: Tab dan Shift+Tab berputar di dalam modal, fokus kembali ke tombol asal saat modal ditutup, dan Escape tetap menutup modal.
+- Menambahkan navigasi papan ketik: tombol panah atas/bawah serta Home/End berpindah antar pilihan, tautan "Lewati ke cerita", dan fokus pindah ke adegan baru setelah memilih.
+- Menambahkan `parseReadingSettings` dan pilihan pengaturan di `src/App.tsx`, variabel serta gaya tampilan baca di `src/styles.css`, dan tes parsing pengaturan di `tests/story.test.ts`.
 
 ### 2026-12-23 — Catatan Perjalanan dan Change Log
 - Menambahkan Catatan Perjalanan di Berkas Perkara. Linimasa ini membaca bendera pilihan yang sudah tersimpan dan menampilkan pilihan penting menurut babak, misalnya membuka surat Wirakusuma bersama Ayu, menolak tawaran Van Loenen, atau mengamankan f 50.000.

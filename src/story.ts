@@ -101,11 +101,24 @@ export type SceneId =
   | 'sela_loji'
   | 'sela_kauman';
 
+export type EvidenceDocumentKind =
+  | 'surat_cap'
+  | 'tiket'
+  | 'karbon'
+  | 'buku_besar'
+  | 'daftar'
+  | 'laporan'
+  | 'peta';
+
 export interface EvidenceDef {
   id: EvidenceId;
   title: string;
   detail: string;
   category: 'Dokumen' | 'Kesaksian' | 'Jejak';
+  document: EvidenceDocumentKind;
+  excerpt: string[];
+  mark?: string;
+  seal?: string;
 }
 
 export const EVIDENCE_ORDER: EvidenceId[] = [
@@ -132,6 +145,14 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Perintah tertulis dengan cap pribadi. Menyebut angka f 125.000 dan pesan: Residen tidak boleh tahu.',
     category: 'Dokumen',
+    document: 'surat_cap',
+    excerpt: [
+      'Kepada Raden Mas Wira, carik Kepatihan.',
+      'Kas Cagar Pangan hilang f 125.000.',
+      'Temukan sebelum Garebeg. Residen tidak boleh tahu.',
+    ],
+    mark: 'Rahasia',
+    seal: 'VII',
   },
   brankas_paksa: {
     id: 'brankas_paksa',
@@ -139,6 +160,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Tidak ada goresan congkel. Brankas terbuka dengan kunci dan kombinasi yang sah pada pukul 02.10.',
     category: 'Jejak',
+    document: 'laporan',
+    excerpt: [
+      'Berita acara pemeriksaan brankas.',
+      'Gedhong Kuning, pukul 02.10.',
+      'Tidak ada goresan congkel. Kunci dan kombinasi sah dipakai.',
+    ],
+    mark: 'Diperiksa',
   },
   kunci_rangkap: {
     id: 'kunci_rangkap',
@@ -146,6 +174,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Goresan halus di silinder kunci menunjukkan salinan kunci Patih pernah dipakai.',
     category: 'Jejak',
+    document: 'laporan',
+    excerpt: [
+      'Catatan pemeriksaan silinder kunci.',
+      'Goresan halus pada pin kunci Patih.',
+      'Salinan kunci pernah dipakai.',
+    ],
+    mark: 'Jejak',
   },
   kesaksian_joyo: {
     id: 'kesaksian_joyo',
@@ -153,6 +188,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Juru kunci diberi wedang jahe oleh pria bercincin batu hijau. Pria itu membawa surat bercap merah.',
     category: 'Kesaksian',
+    document: 'laporan',
+    excerpt: [
+      'Saksi: Mbah Joyo, juru kunci.',
+      'Diberi wedang jahe oleh pria bercincin batu hijau.',
+      'Pria itu membawa surat bercap merah.',
+    ],
+    mark: 'Kesaksian',
   },
   reaksi_saksi: {
     id: 'reaksi_saksi',
@@ -160,6 +202,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Suryalaga menyebut jam brankas sebelum diberi tahu. Sindunegara menyembunyikan sobekan tiket gadai di kantong.',
     category: 'Kesaksian',
+    document: 'laporan',
+    excerpt: [
+      'Catatan pengamatan dua saksi.',
+      'Suryalaga menyebut jam brankas sebelum diberi tahu.',
+      'Sindunegara menyembunyikan sobekan tiket gadai.',
+    ],
+    mark: 'Sidang',
   },
   halaman_buku: {
     id: 'halaman_buku',
@@ -167,6 +216,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Catatan f 125.000 sebagai pinjaman tanah kepada NV Handel Maatschappij, ditandatangani “W”.',
     category: 'Dokumen',
+    document: 'buku_besar',
+    excerpt: [
+      'Halaman Buku Besar — 28 Januari 1912',
+      'Pinjaman tanah kepada NV Handel Maatschappij — f 125.000',
+      'Tanda tangan: “W”',
+    ],
+    mark: 'Buku Besar',
   },
   tiket_gadai: {
     id: 'tiket_gadai',
@@ -174,6 +230,15 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Sindunegara menggadaikan salinan kunci Patih pada 28 Januari untuk f 4.000. Van Loenen menjadi penjamin.',
     category: 'Dokumen',
+    document: 'tiket',
+    excerpt: [
+      'TIKET GADAI · No. 041',
+      '28 Januari 1912',
+      'Barang: salinan kunci Patih',
+      'Nilai: f 4.000',
+      'Penjamin: Van Loenen',
+    ],
+    mark: 'Gadai',
   },
   surat_penarikan: {
     id: 'surat_penarikan',
@@ -181,6 +246,14 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Perintah penarikan f 125.000 bercap Wirakusuma dan bertanda tangan Sindunegara sebagai saksi.',
     category: 'Dokumen',
+    document: 'surat_cap',
+    excerpt: [
+      '2 Februari 1912.',
+      'Tarik f 125.000 dari Kas Cagar Pangan.',
+      'Cap: Wirakusuma. Saksi: Sindunegara.',
+    ],
+    mark: 'Perintah',
+    seal: 'W',
   },
   slip_van_loenen: {
     id: 'slip_van_loenen',
@@ -188,6 +261,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Van Loenen menyebut jumlah uang yang hilang sebelum pengumuman resmi. Ia sudah tahu sebelum kau masuk.',
     category: 'Kesaksian',
+    document: 'laporan',
+    excerpt: [
+      'Catatan pengamatan Loji Kebon.',
+      'Van Loenen menyebut jumlah uang yang hilang.',
+      'Ia sudah tahu sebelum pengumuman resmi.',
+    ],
+    mark: 'Catatan',
   },
   konsep_kontrak: {
     id: 'konsep_kontrak',
@@ -195,6 +275,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Salinan karbon rencana Belanda: pengawas keuangan untuk Kas Kesultanan bila kas defisit.',
     category: 'Dokumen',
+    document: 'karbon',
+    excerpt: [
+      'KONSEP KONTRAK — PEMERINTAH HINDIA BELANDA',
+      'Pasal 1: Pengawas keuangan untuk Kas Kesultanan.',
+      'Berlaku bila kas defisit.',
+    ],
+    mark: 'Salinan',
   },
   surat_ayah: {
     id: 'surat_ayah',
@@ -202,6 +289,14 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       '“Ampuni aku. Uang itu bukan untuk diriku.” Surat itu meminta Ayu menyerahkannya kepada Van Loenen, bukan kepadamu.',
     category: 'Dokumen',
+    document: 'surat_cap',
+    excerpt: [
+      'Ayu,',
+      'Ampuni aku. Uang itu bukan untuk diriku.',
+      'Serahkan surat ini kepada Van Loenen.',
+    ],
+    mark: 'Pribadi',
+    seal: 'W',
   },
   daftar_imogiri: {
     id: 'daftar_imogiri',
@@ -209,6 +304,15 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Daftar keluarga Imogiri dan jumlah uang: seluruhnya f 75.000, dengan catatan “tanah dirampas 1879”.',
     category: 'Dokumen',
+    document: 'daftar',
+    excerpt: [
+      'DAFTAR KELUARGA IMOGIRI · 127 NAMA',
+      '1. Nyai Martorejo — f 600',
+      '2. Ki Sastrodimedjo — f 590',
+      '… 125 nama lain',
+      'Jumlah: f 75.000 · “tanah dirampas 1879”',
+    ],
+    mark: '127 Nama',
   },
   buku_dana_gelap: {
     id: 'buku_dana_gelap',
@@ -216,6 +320,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Catatan setoran tahunan dari sindikat gula ke kantor Residen. Disimpan Wirakusuma selama dua puluh tahun.',
     category: 'Dokumen',
+    document: 'buku_besar',
+    excerpt: [
+      'Buku Dana Gelap — Loji Kebon',
+      'Setoran tahunan sindikat gula, 1901–1920',
+      'Disimpan Wirakusuma selama dua puluh tahun.',
+    ],
+    mark: 'Rahasia',
   },
   peta_gudang: {
     id: 'peta_gudang',
@@ -223,6 +334,13 @@ export const EVIDENCE: Record<EvidenceId, EvidenceDef> = {
     detail:
       'Alamat gudang di belakang Toko Sumber Rejeki, Beringharjo. Di sana f 50.000 masih tersimpan.',
     category: 'Dokumen',
+    document: 'peta',
+    excerpt: [
+      'Gudang Beras — belakang Toko Sumber Rejeki',
+      'Beringharjo, Ngayogyakarta',
+      'f 50.000 masih tersimpan di sini.',
+    ],
+    mark: 'Peta',
   },
 };
 
