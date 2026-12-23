@@ -415,6 +415,72 @@ export const CHAPTERS: ChapterDef[] = [
   { n: 4, roman: 'IV', title: 'Sidang di Srimanganti' },
 ];
 
+export type SceneIllustrationId =
+  | 'gedhong_kuning'
+  | 'loji_kebon'
+  | 'tamansari'
+  | 'srimanganti'
+  | 'pasar_gedhe'
+  | 'imogiri';
+
+export interface SceneIllustrationDef {
+  id: SceneIllustrationId;
+  src: string;
+  label: string;
+  alt: string;
+}
+
+export const SCENE_ILLUSTRATIONS: Record<SceneIllustrationId, SceneIllustrationDef> = {
+  gedhong_kuning: {
+    id: 'gedhong_kuning',
+    src: '/images/woodcut-gedhong-kuning.webp',
+    label: 'Gedhong Kuning',
+    alt: 'Cukilan kayu ruang arsip Gedhong Kuning di malam hari, dengan brankas besi terbuka dan lentera.',
+  },
+  loji_kebon: {
+    id: 'loji_kebon',
+    src: '/images/woodcut-loji-kebon.webp',
+    label: 'Loji Kebon',
+    alt: 'Cukilan kayu kantor Loji Kebon berteras kolonial, dengan kereta kuda di depan pagar.',
+  },
+  tamansari: {
+    id: 'tamansari',
+    src: '/images/woodcut-tamansari.webp',
+    label: 'Tamansari',
+    alt: 'Cukilan kayu undakan batu dan kolam Tamansari di antara lengkung gerbang tua.',
+  },
+  srimanganti: {
+    id: 'srimanganti',
+    src: '/images/woodcut-srimanganti.webp',
+    label: 'Bangsal Srimanganti',
+    alt: 'Cukilan kayu para priyayi yang berkumpul di bangsal Srimanganti di bawah tiang kayu ukir.',
+  },
+  pasar_gedhe: {
+    id: 'pasar_gedhe',
+    src: '/images/woodcut-pasar-gedhe.webp',
+    label: 'Pasar Gedhe',
+    alt: 'Cukilan kayu los pasar dengan kain batik, karung beras, pedagang, dan kereta kuda.',
+  },
+  imogiri: {
+    id: 'imogiri',
+    src: '/images/woodcut-imogiri.webp',
+    label: 'Makam Imogiri',
+    alt: 'Cukilan kayu tangga batu menuju gerbang Makam Imogiri dengan Gunung Merak di kejauhan.',
+  },
+};
+
+export function getSceneIllustration(scene: Pick<Scene, 'id' | 'location'>): SceneIllustrationDef | null {
+  if (scene.id === 'sela_imogiri') return SCENE_ILLUSTRATIONS.imogiri;
+  const { location } = scene;
+  if (location.includes('Gedhong Kuning')) return SCENE_ILLUSTRATIONS.gedhong_kuning;
+  if (location.includes('Srimanganti')) return SCENE_ILLUSTRATIONS.srimanganti;
+  if (location.includes('Loji Kebon')) return SCENE_ILLUSTRATIONS.loji_kebon;
+  if (location.includes('Tamansari')) return SCENE_ILLUSTRATIONS.tamansari;
+  if (location.includes('Pasar Gedhe')) return SCENE_ILLUSTRATIONS.pasar_gedhe;
+  if (location.includes('Imogiri')) return SCENE_ILLUSTRATIONS.imogiri;
+  return null;
+}
+
 export interface EndingVariant {
   when: Condition;
   paragraphs: string[];

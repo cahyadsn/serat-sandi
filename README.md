@@ -18,6 +18,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Peta petunjuk di Arsip Akhir: setelah tiga akhir terbuka, setiap kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya.
 - Catatan Perjalanan di Berkas Perkara: linimasa singkat pilihan penting dari bendera yang sudah tersimpan, urut babak. Setelah istirahat beberapa hari, pemain bisa langsung melihat keputusan yang sudah diambil.
 - Galeri bukti berbentuk salinan arsip: surat bercap lilin merah, tiket gadai, salinan karbon, halaman buku besar, daftar nama bertumpuk, salinan laporan, dan sketsa peta. Setiap salinan bisa dibuka untuk membaca dokumen lengkap.
+- Enam cukilan kayu untuk Gedhong Kuning, Loji Kebon, Tamansari, Srimanganti, Pasar Gedhe, dan Imogiri. Gambar tampil di kartu cerita sesuai tempat adegan.
 - Mode baca: pengaturan ukuran huruf, lebar kolom, dan jarak baris yang tersimpan di peramban.
 - Aksesibilitas papan ketik: perangkap fokus pada modal, pengembalian fokus, tombol panah untuk memilih, tautan lewati ke cerita, dan fokus otomatis ke adegan baru.
 - Catatan latar sejarah dan sumber.
@@ -56,6 +57,10 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
 ## Change Log
+
+### 2026-12-23 — Cukilan Kayu per Tempat
+- Enam ilustrasi cukilan kayu bergaya cetak kayu lama untuk Gedhong Kuning, Loji Kebon, Tamansari, Srimanganti, Pasar Gedhe, dan Imogiri. Gambar tampil di kartu cerita sesuai tempat adegan, termasuk cerita sela 127 nama yang dibaca di Imogiri.
+- Menambahkan `SCENE_ILLUSTRATIONS` dan `getSceneIllustration` di `src/story.ts`, enam berkas WebP di `public/images/woodcut-*.webp`, gaya `.scene-plate` di `src/styles.css`, dan tes pemetaan di `tests/story.test.ts`.
 
 ### 2026-12-23 — Galeri Bukti Berbentuk Dokumen
 - Daftar bukti di Berkas Perkara kini tampil sebagai galeri salinan arsip. Setiap kartu menampilkan cuplikan dokumen sesuai jenisnya: surat bercap lilin merah, tiket gadai, salinan karbon, halaman buku besar bergaris, daftar nama bertumpuk, salinan laporan, dan sketsa peta Beringharjo.

@@ -29,6 +29,7 @@ import {
   cleanSnapshot,
   createInitialState,
   getEndingHint,
+  getSceneIllustration,
   matchCondition,
   resolveEnding,
 } from './story';
@@ -1037,6 +1038,7 @@ function GameScreen({
   onOpenEvidence: (id: EvidenceId) => void;
 }) {
   const scene = SCENES[state.sceneId];
+  const illustration = getSceneIllustration(scene);
   const chapter = CHAPTERS[scene.chapter - 1];
   const branches = (scene.branches ?? []).filter((b) => matchCondition(b.when, state));
   const paragraphs = [...scene.paragraphs, ...branches.flatMap((b) => b.paragraphs)];
@@ -1143,6 +1145,22 @@ function GameScreen({
               </span>
             </div>
             <Divider />
+
+            {illustration && (
+              <figure className="scene-plate">
+                <img
+                  src={illustration.src}
+                  alt={illustration.alt}
+                  width={1100}
+                  height={733}
+                  decoding="async"
+                />
+                <figcaption>
+                  <span>Cukilan kayu</span>
+                  {illustration.label}
+                </figcaption>
+              </figure>
+            )}
 
             <div className="prose">
               {paragraphs.map((p, index) => (

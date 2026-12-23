@@ -925,6 +925,40 @@ button {
   transform: rotate(45deg);
 }
 
+.scene-plate {
+  max-width: var(--reading-column-width);
+  margin: 0 0 30px;
+}
+
+.scene-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1100 / 733;
+  border: 1px solid rgba(60, 40, 15, 0.32);
+  background: #e8dcc3;
+  box-shadow: 0 12px 26px rgba(35, 24, 10, 0.22);
+  filter: sepia(0.06) contrast(1.02);
+}
+
+.scene-plate figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  font-family: var(--font-title);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: #776a56;
+}
+
+.scene-plate figcaption span {
+  color: #8a3a32;
+}
+
 .prose {
   max-width: var(--reading-column-width);
 }
@@ -3358,6 +3392,16 @@ button {
 
   .divider {
     margin: 18px 0 22px;
+  }
+
+  .scene-plate {
+    margin-bottom: 24px;
+  }
+
+  .scene-plate figcaption {
+    padding-top: 6px;
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
   }
 
   .prose p {

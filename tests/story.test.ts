@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   CHAPTERS,
@@ -9,10 +10,12 @@ import {
   EVIDENCE,
   EVIDENCE_ORDER,
   RESOLVE_OUTCOME,
+  SCENE_ILLUSTRATIONS,
   SCENES,
   cleanSnapshot,
   createInitialState,
   getEndingHint,
+  getSceneIllustration,
   matchCondition,
   resolveEnding,
 } from '../src/story.ts';
@@ -1798,4 +1801,44 @@ test('pengaturan tampilan baca membaca pilihan valid dan kembali ke bawaan', () 
   assert.equal(READING_FONT_OPTIONS[0].value, 90);
   assert.equal(READING_WIDTH_OPTIONS[READING_WIDTH_OPTIONS.length - 1].value, 80);
   assert.equal(READING_LINE_OPTIONS[READING_LINE_OPTIONS.length - 1].value, 2);
+});
+
+test('cukilan kayu dipetakan ke tempat adegan dan berkas gambarnya tersedia', () => {
+  const pairs = [
+    ['brankas_1', 'gedhong_kuning'],
+    ['srimanganti', 'srimanganti'],
+    ['loji_1', 'loji_kebon'],
+    ['sela_warung', 'loji_kebon'],
+    ['tamansari_1', 'tamansari'],
+    ['sela_pasar', 'pasar_gedhe'],
+    ['sela_imogiri', 'imogiri'],
+    ['sidang', 'srimanganti'],
+  ] as const;
+
+  assert.equal(Object.keys(SCENE_ILLUSTRATIONS).length, 6);
+  for (const [sceneId, illustrationId] of pairs) {
+    assert.equal(
+      getSceneIllustration(SCENES[sceneId])?.id,
+      illustrationId,
+      `Adegan ${sceneId} harus memakai cukilan ${illustrationId}.`,
+    );
+  }
+  assert.equal(getSceneIllustration(SCENES.bab2_intro), null, 'Tempat tanpa cukilan tidak diberi gambar.');
+  assert.equal(getSceneIllustration(SCENES.sela_imogiri)?.label, 'Makam Imogiri');
+
+  const used = new Set(
+    Object.values(SCENES)
+      .map((scene) => getSceneIllustration(scene)?.id)
+      .filter((id): id is keyof typeof SCENE_ILLUSTRATIONS => Boolean(id)),
+  );
+  assert.equal(used.size, 6, 'Keenam cukilan harus dipakai oleh setidaknya satu adegan.');
+
+  for (const illustration of Object.values(SCENE_ILLUSTRATIONS)) {
+    assert.match(illustration.src, /^\/images\/woodcut-[a-z-]+\.webp$/);
+    assert.ok(illustration.alt.length > 20, 'Setiap cukilan harus punya teks alternatif.');
+    assert.ok(
+      existsSync(new URL(`../public${illustration.src}`, import.meta.url)),
+      `Berkas gambar ${illustration.src} harus ada.`,
+    );
+  }
 });
