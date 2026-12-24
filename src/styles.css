@@ -1362,6 +1362,96 @@ button {
   background: linear-gradient(90deg, #a34a5e, #df93a0);
 }
 
+.watak {
+  margin-top: 16px;
+  padding: 13px 14px;
+  border: 1px solid rgba(215, 173, 104, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.watak-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.watak-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-title);
+  font-size: 0.61rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #d2c0a0;
+}
+
+.watak-label svg {
+  color: var(--gold);
+}
+
+.watak-value {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f0e6d2;
+  text-align: right;
+}
+
+.watak-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.watak-count {
+  --tone: var(--gold);
+  padding: 3px 7px;
+  border: 1px solid rgba(215, 173, 104, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #b9b3a8;
+}
+
+.watak-count strong {
+  font-family: var(--font-serif);
+  color: #e9dfcd;
+}
+
+.watak-count.is-lead {
+  border-color: color-mix(in srgb, var(--tone) 60%, transparent);
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: #f1e7d5;
+}
+
+.watak-count--nalar {
+  --tone: var(--teal);
+}
+
+.watak-count--rasa {
+  --tone: var(--rose);
+}
+
+.watak-count--nyali {
+  --tone: var(--amber);
+}
+
+.watak-count--siasat {
+  --tone: var(--violet);
+}
+
+.watak-note {
+  margin: 8px 0 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: #a9a49b;
+}
+
 .journey {
   margin-top: 16px;
   padding-top: 15px;
@@ -2864,7 +2954,7 @@ button {
 
 .ending-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-top: 22px;
 }

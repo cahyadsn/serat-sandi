@@ -12,11 +12,18 @@ import {
   RESOLVE_OUTCOME,
   SCENE_ILLUSTRATIONS,
   SCENES,
+  TONES as TONE_ORDER,
+  WATAK_EPILOGUES,
   cleanSnapshot,
   createInitialState,
+  createToneCounts,
   getEndingHint,
   getSceneIllustration,
+  getToneTotal,
+  getWatak,
+  getWatakEpilogue,
   matchCondition,
+  recordTone,
   resolveEnding,
 } from '../src/story.ts';
 import {
@@ -53,7 +60,7 @@ import type {
   SceneId,
 } from '../src/story.ts';
 
-const TONES = new Set<string>(['nalar', 'rasa', 'nyali', 'siasat']);
+const TONE_SET = new Set<string>(['nalar', 'rasa', 'nyali', 'siasat']);
 const EVIDENCE_CATEGORIES = new Set<string>(['Dokumen', 'Kesaksian', 'Jejak']);
 const EVIDENCE_DOCUMENTS = new Set<string>([
   'surat_cap',
@@ -75,6 +82,7 @@ function stateWith(overrides: Partial<GameState> = {}): GameState {
     ...overrides,
     evidence: [...(overrides.evidence ?? [])],
     flags: [...(overrides.flags ?? [])],
+    tones: { ...(overrides.tones ?? createToneCounts()) },
   };
 }
 
@@ -85,6 +93,7 @@ function copyState(state: GameState): GameState {
     bond: state.bond,
     evidence: [...state.evidence],
     flags: [...state.flags],
+    tones: { ...state.tones },
   };
 }
 
@@ -96,6 +105,7 @@ function nextState(state: GameState, choice: Choice, sceneId: SceneId): GameStat
     bond: clamp(state.bond + (fx.bond ?? 0)),
     evidence: [...new Set([...state.evidence, ...(fx.addEvidence ?? [])])],
     flags: [...new Set([...state.flags, ...(fx.flags ?? [])])],
+    tones: recordTone(state.tones, choice.tone),
   };
 }
 
@@ -380,7 +390,7 @@ test('semua adegan dan pilihan valid serta dapat dijangkau', () => {
     choices.forEach((choice, index) => {
       const cw = `${where}, pilihan ${index + 1}`;
       assert.ok(choice.text.trim().length > 0, `${cw}: teks kosong.`);
-      assert.ok(TONES.has(choice.tone), `${cw}: nada "${choice.tone}" tidak dikenal.`);
+      assert.ok(TONE_SET.has(choice.tone), `${cw}: nada "${choice.tone}" tidak dikenal.`);
 
       const hasNext = choice.next !== undefined;
       const hasResolve = choice.resolve !== undefined;
@@ -460,6 +470,10 @@ test('referensi bukti, bendera, dan kondisi valid', () => {
       assert.ok(KNOWN_FLAGS.has(flag), `${where}: bendera "${flag}" tidak pernah diset.`);
     }
   };
+  const checkTone = (tone: string | undefined, where: string) => {
+    if (tone === undefined) return;
+    assert.ok(TONE_SET.has(tone), `${where}: nada "${tone}" tidak dikenal.`);
+  };
 
   for (const scene of Object.values(SCENES)) {
     (scene.choices ?? []).forEach((choice, index) => {
@@ -489,6 +503,7 @@ test('referensi bukti, bendera, dan kondisi valid', () => {
       );
       checkEvidence(branch.when.evidence ?? [], where);
       checkFlags(conditionFlags(branch.when), where);
+      checkTone(branch.when.tone, where);
     });
   }
 
@@ -502,6 +517,7 @@ test('referensi bukti, bendera, dan kondisi valid', () => {
       );
       checkEvidence(variant.when.evidence ?? [], where);
       checkFlags(conditionFlags(variant.when), where);
+      checkTone(variant.when.tone, where);
     });
   }
 });
@@ -877,6 +893,7 @@ test('bantahan dapat diulang dari putusan atau akhir dengan berkas semula', () =
     bond: beforeHearing.bond,
     evidence: beforeHearing.evidence,
     flags: beforeHearing.flags,
+    tones: beforeHearing.tones,
   });
   assert.equal(
     rememberHearingStart({ ...atStart, trust: 45 }).hearingCheckpoint,
@@ -1359,6 +1376,7 @@ test('parsing save rusak hanya menerima kunci milik objek sendiri', () => {
     bond: 50,
     evidence: ['surat_sandi'],
     flags: ['bendera', 'constructor'],
+    tones: { nalar: 0, rasa: 0, nyali: 0, siasat: 0 },
   });
   assert.deepEqual(withSnapshots.hearingCheckpoint, {
     sceneId: 'sidang_bantah_1',
@@ -1366,6 +1384,7 @@ test('parsing save rusak hanya menerima kunci milik objek sendiri', () => {
     bond: 40,
     evidence: ['tiket_gadai'],
     flags: [],
+    tones: { nalar: 0, rasa: 0, nyali: 0, siasat: 0 },
   });
 
   const badSnapshots = parseSavedGame(
@@ -1776,6 +1795,131 @@ test('catatan perjalanan menyusun pilihan tersimpan menurut babak', () => {
     assert.ok(saved, `Simpanan dengan bendera ${flag} harus bisa dibaca.`);
     assert.deepEqual(listJourneyEntries(saved), listJourneyEntries(stateWith({ flags: [flag] })));
   }
+});
+
+test('watak Wira dihitung dari gaya pilihan dan memengaruhi sidang, reaksi, serta epilog', () => {
+  assert.deepEqual(TONE_ORDER, ['nalar', 'rasa', 'nyali', 'siasat']);
+  assert.equal(getWatak(stateWith()), null, 'Tanpa pilihan, watak belum terbentuk.');
+  assert.equal(getToneTotal(createToneCounts()), 0);
+
+  const empty = createToneCounts();
+  const counts = recordTone(recordTone(recordTone(empty, 'nalar'), 'siasat'), 'nalar');
+  assert.deepEqual(empty, createToneCounts(), 'recordTone tidak boleh mengubah hitungan lama.');
+  assert.deepEqual(counts, { nalar: 2, rasa: 0, nyali: 0, siasat: 1 });
+  assert.equal(getToneTotal(counts), 3);
+  assert.equal(getWatak({ tones: counts }), 'nalar');
+  assert.equal(
+    getWatak({ tones: { nalar: 1, rasa: 0, nyali: 0, siasat: 1 } }),
+    'nalar',
+    'Bila seri, urutan nada tetap dipakai.',
+  );
+
+  for (const tone of TONE_ORDER) {
+    const only = { ...createToneCounts(), [tone]: 3 } as Record<string, number>;
+    const state = stateWith({ tones: only as unknown as GameState['tones'] });
+    assert.equal(getWatak(state), tone);
+    assert.ok(matchCondition({ tone }, state), `Kondisi nada ${tone} harus cocok.`);
+    assert.ok(!matchCondition({ tone }, stateWith()), 'Kondisi nada tidak cocok tanpa pilihan.');
+  }
+  assert.ok(
+    !matchCondition(
+      { tone: 'rasa' },
+      stateWith({ tones: { nalar: 3, rasa: 2, nyali: 1, siasat: 0 } }),
+    ),
+  );
+
+  const reactionScenes: SceneId[] = [
+    'sidang',
+    'sidang_bantah_1',
+    'sidang_bantah_2',
+    'srimanganti_jawab',
+    'bab3_2',
+  ];
+  for (const sceneId of reactionScenes) {
+    const branches = SCENES[sceneId].branches ?? [];
+    for (const tone of TONE_ORDER) {
+      assert.ok(
+        branches.some((branch) => branch.when.tone === tone),
+        `Adegan ${sceneId} harus punya reaksi untuk watak ${tone}.`,
+      );
+    }
+  }
+  for (const tone of TONE_ORDER) {
+    const branch = SCENES.sidang.branches?.find((item) => item.when.tone === tone);
+    const text = branch?.paragraphs.join(' ') ?? '';
+    assert.match(text, /Ayu/, `Dialog sidang watak ${tone} harus menyebut reaksi Ayu.`);
+    assert.match(text, /Sinuhun/, `Dialog sidang watak ${tone} harus menyebut reaksi Sinuhun.`);
+  }
+
+  assert.deepEqual(Object.keys(WATAK_EPILOGUES).sort(), [...TONE_ORDER].sort());
+  assert.equal(new Set(TONE_ORDER.map((tone) => WATAK_EPILOGUES[tone])).size, 4);
+  for (const tone of TONE_ORDER) {
+    assert.ok(WATAK_EPILOGUES[tone].trim().length > 0, `Epilog watak ${tone} kosong.`);
+    const state = stateWith({ tones: { ...createToneCounts(), [tone]: 2 } });
+    assert.deepEqual(getWatakEpilogue(state), { tone, text: WATAK_EPILOGUES[tone] });
+  }
+  assert.equal(getWatakEpilogue(stateWith()), null);
+
+  const withTones = stateWith({
+    sceneId: 'sidang_bantah_1',
+    tones: { nalar: 2, rasa: 1, nyali: 0, siasat: 0 },
+  });
+  const snapshot = cleanSnapshot(withTones);
+  assert.deepEqual(snapshot.tones, withTones.tones);
+  snapshot.tones.nalar = 99;
+  assert.equal(withTones.tones.nalar, 2, 'Snapshot tidak boleh berbagi objek hitungan nada.');
+  const remembered = rememberHearingStart(withTones);
+  assert.deepEqual(remembered.hearingCheckpoint?.tones, withTones.tones);
+  const restored = restoreHearingStart({
+    ...withTones,
+    sceneId: 'sidang_putusan',
+    hearingCheckpoint: remembered.hearingCheckpoint,
+  });
+  assert.deepEqual(restored?.tones, withTones.tones);
+  assert.deepEqual(restored?.hearingCheckpoint?.tones, withTones.tones);
+
+  const parsed = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang',
+      trust: 50,
+      bond: 30,
+      evidence: [],
+      flags: [],
+      tones: { nalar: 3, rasa: -2, nyali: 'x', siasat: 1.9 },
+      checkpoint: {
+        sceneId: 'sidang',
+        trust: 50,
+        bond: 30,
+        evidence: [],
+        flags: [],
+        tones: { rasa: 2 },
+      },
+    }),
+  );
+  assert.ok(parsed);
+  assert.deepEqual(parsed.tones, { nalar: 3, rasa: 0, nyali: 0, siasat: 1 });
+  assert.deepEqual(parsed.checkpoint?.tones, { nalar: 0, rasa: 2, nyali: 0, siasat: 0 });
+  const huge = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang',
+      trust: 50,
+      bond: 30,
+      evidence: [],
+      flags: [],
+      tones: { nalar: 1e300, rasa: 0, nyali: 5, siasat: -5 },
+    }),
+  );
+  assert.ok(huge);
+  assert.deepEqual(
+    huge.tones,
+    { nalar: 999, rasa: 0, nyali: 5, siasat: 0 },
+    'Hitungan nada dari save harus dijepit ke batas atas.',
+  );
+  const legacy = parseSavedGame(
+    JSON.stringify({ sceneId: 'sidang', trust: 50, bond: 30, evidence: [], flags: [] }),
+  );
+  assert.ok(legacy, 'Save lama tanpa hitungan nada harus tetap bisa dimuat.');
+  assert.deepEqual(legacy.tones, createToneCounts());
 });
 
 test('pengaturan tampilan baca membaca pilihan valid dan kembali ke bawaan', () => {

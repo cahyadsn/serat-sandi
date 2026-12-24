@@ -16,6 +16,7 @@ export function carryHearingStart(previous: GameState, next: GameState): GameSta
       ...previous.hearingCheckpoint,
       evidence: [...previous.hearingCheckpoint.evidence],
       flags: [...previous.hearingCheckpoint.flags],
+      tones: { ...previous.hearingCheckpoint.tones },
     },
   };
 }
@@ -29,12 +30,14 @@ export function restoreHearingStart(state: GameState): GameState | null {
     bond: cp.bond,
     evidence: [...cp.evidence],
     flags: [...cp.flags],
+    tones: { ...cp.tones },
     hearingCheckpoint: {
       sceneId: cp.sceneId,
       trust: cp.trust,
       bond: cp.bond,
       evidence: [...cp.evidence],
       flags: [...cp.flags],
+      tones: { ...cp.tones },
     },
   };
 }

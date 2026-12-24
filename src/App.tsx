@@ -5,6 +5,7 @@ import {
   BookOpen,
   Clock,
   Eye,
+  Fingerprint,
   Heart,
   Info,
   Landmark,
@@ -26,11 +27,17 @@ import {
   EVIDENCE_ORDER,
   RESOLVE_KINDS,
   SCENES,
+  TONES,
   cleanSnapshot,
   createInitialState,
+  createToneCounts,
   getEndingHint,
   getSceneIllustration,
+  getToneTotal,
+  getWatak,
+  getWatakEpilogue,
   matchCondition,
+  recordTone,
   resolveEnding,
 } from './story';
 import {
@@ -55,6 +62,7 @@ import type {
   SceneId,
   Snapshot,
   Tone,
+  ToneCounts,
 } from './story';
 
 const SAVE_KEY = 'serat-sandi-save-v1';
@@ -120,6 +128,22 @@ const TONE_LABEL: Record<Tone, string> = {
   siasat: 'Siasat',
 };
 
+const WATAK_DESC: Record<Tone, string> = {
+  nalar: 'Kau mengandalkan catatan, angka, dan urutan sebab-akibat.',
+  rasa: 'Kau mendengarkan orang lain sebelum memutuskan.',
+  nyali: 'Kau berani melangkah lebih dulu, meski risikonya belum jelas.',
+  siasat: 'Kau membaca peluang dan menyimpan kartu sampai saat yang tepat.',
+};
+
+const MAX_TONE_COUNT = 999;
+const WATAK_NOTICE_MIN_TOTAL = 4;
+const WATAK_NOTICE_MIN_LEAD = 2;
+
+function toneLead(tones: ToneCounts, tone: Tone): number {
+  const others = TONES.filter((item) => item !== tone).map((item) => tones[item] ?? 0);
+  return (tones[tone] ?? 0) - Math.max(0, ...others);
+}
+
 type ModalKind = 'history' | 'dossier' | 'reset' | 'reading' | null;
 
 interface Notice {
@@ -140,6 +164,20 @@ function hasOwnKey(obj: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(obj, key);
 }
 
+function parseToneCounts(raw: unknown): ToneCounts {
+  const counts = createToneCounts();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return counts;
+  const obj = raw as Record<string, unknown>;
+  for (const tone of TONES) {
+    if (!hasOwnKey(obj, tone)) continue;
+    const value = obj[tone];
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      counts[tone] = Math.min(MAX_TONE_COUNT, Math.floor(value));
+    }
+  }
+  return counts;
+}
+
 export function parseSavedGame(raw: string | null): GameState | null {
   try {
     if (!raw) return null;
@@ -157,6 +195,7 @@ export function parseSavedGame(raw: string | null): GameState | null {
       flags: Array.isArray(parsed.flags)
         ? parsed.flags.filter((flag): flag is string => typeof flag === 'string')
         : [],
+      tones: parseToneCounts(parsed.tones),
     };
     if (typeof parsed.endingId === 'string' && hasOwnKey(ENDINGS, parsed.endingId)) {
       state.endingId = parsed.endingId as EndingId;
@@ -190,6 +229,7 @@ export function parseSavedGame(raw: string | null): GameState | null {
         flags: Array.isArray(cp.flags)
           ? cp.flags.filter((flag): flag is string => typeof flag === 'string')
           : [],
+        tones: parseToneCounts(cp.tones),
       };
     };
     const cp = parseSnapshot(parsed.checkpoint);
@@ -371,6 +411,8 @@ function CaseFile({
   const items = EVIDENCE_ORDER.filter((id) => state.evidence.includes(id));
   const pct = Math.round((items.length / EVIDENCE_ORDER.length) * 100);
   const journey = listJourneyEntries(state);
+  const watak = getWatak(state);
+  const toneTotal = getToneTotal(state.tones);
   return (
     <div className="case-file">
       <div className="panel-kicker">
@@ -393,6 +435,34 @@ function CaseFile({
           icon={<Heart size={15} />}
           variant="bond"
         />
+      </div>
+
+      <div className="watak" role="group" aria-label="Watak Wira">
+        <div className="watak-head">
+          <span className="watak-label">
+            <Fingerprint size={14} /> Watak Wira
+          </span>
+          <strong className={`watak-value ${watak ? `watak-value--${watak}` : ''}`}>
+            {watak ? TONE_LABEL[watak] : 'Belum terbentuk'}
+          </strong>
+        </div>
+        {toneTotal > 0 && (
+          <div className="watak-counts">
+            {TONES.filter((tone) => state.tones[tone] > 0).map((tone) => (
+              <span
+                key={tone}
+                className={`watak-count watak-count--${tone} ${tone === watak ? 'is-lead' : ''}`}
+              >
+                {TONE_LABEL[tone]} <strong>{state.tones[tone]}</strong>
+              </span>
+            ))}
+          </div>
+        )}
+        <p className="watak-note">
+          {watak
+            ? WATAK_DESC[watak]
+            : 'Setiap gaya pilihan membentuk watak Wira dan memengaruhi reaksi orang lain.'}
+        </p>
       </div>
 
       {journey.length > 0 && (
@@ -1261,7 +1331,13 @@ function EndingScreen({
     ending.variants
       ?.filter((v) => matchCondition(v.when, state))
       .flatMap((v) => v.paragraphs) ?? [];
-  const paragraphs = [...ending.paragraphs, ...extra];
+  const watak = getWatak(state);
+  const watakEpilogue = getWatakEpilogue(state);
+  const paragraphs = [
+    ...ending.paragraphs,
+    ...extra,
+    ...(watakEpilogue ? [watakEpilogue.text] : []),
+  ];
   const summary = buildEndingSummary(state);
 
   return (
@@ -1324,6 +1400,11 @@ function EndingScreen({
             <strong>
               {state.evidence.length}/{EVIDENCE_ORDER.length}
             </strong>
+          </div>
+          <div>
+            <Fingerprint size={16} />
+            <span>Watak Wira</span>
+            <strong>{watak ? TONE_LABEL[watak] : '—'}</strong>
           </div>
         </div>
 
@@ -1589,6 +1670,7 @@ export default function App() {
       const { endingId, extraFlags } = resolveEnding(state, choice.resolve);
       const nextState: GameState = {
         ...state,
+        tones: recordTone(state.tones, choice.tone),
         flags: Array.from(new Set([...state.flags, ...extraFlags])),
         endingId,
         checkpoint: snapshot,
@@ -1604,12 +1686,14 @@ export default function App() {
     const fx = choice.effects ?? {};
     const freshEvidence = (fx.addEvidence ?? []).filter((id) => !state.evidence.includes(id));
     const presentedEvidence = recordPresentedEvidence(state, choice);
+    const tones = recordTone(state.tones, choice.tone);
     const nextState: GameState = {
       sceneId: choice.next,
       trust: clamp(state.trust + (fx.trust ?? 0)),
       bond: clamp(state.bond + (fx.bond ?? 0)),
       evidence: [...state.evidence, ...freshEvidence],
       flags: Array.from(new Set([...state.flags, ...(fx.flags ?? [])])),
+      tones,
       ...(presentedEvidence ? { presentedEvidence } : {}),
     };
 
@@ -1628,6 +1712,16 @@ export default function App() {
         kind: fx.bond > 0 ? 'good' : 'bad',
         text: `Ikatan dengan Ayu ${signed(fx.bond)}`,
       });
+    }
+    const watakBefore = getWatak(state);
+    const watakAfter = getWatak({ tones });
+    if (
+      watakAfter &&
+      watakAfter !== watakBefore &&
+      getToneTotal(tones) >= WATAK_NOTICE_MIN_TOTAL &&
+      toneLead(tones, watakAfter) >= WATAK_NOTICE_MIN_LEAD
+    ) {
+      items.push({ kind: 'good', text: `Watak Wira: ${TONE_LABEL[watakAfter]}` });
     }
 
     pushNotices(items);

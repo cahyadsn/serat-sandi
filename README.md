@@ -12,6 +12,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Cerita sela menjaga latar sejarah: Sekaten dan Garebeg Mulud, Pasar Gedhe, Tamansari, Kauman, Loji Kebon, Imogiri, kehidupan abdi dalem, dan peti keluarga Wira.
 - Setiap cerita sela meninggalkan akibat nyata: menambah kalimat di dialog sidang, membuka pilihan putusan baru, dan mengubah varian epilog. Contohnya, kepercayaan Rara Warni membuka jalan membongkar buku kedua Van Loenen tanpa slip setoran, dan menjelajah pasar atau surau di sekitar Loji membuka jalan menyerahkan daftar nama kepada jaringan Pasar Gedhe dan Kauman.
 - Peran f 50.000: dari f 125.000 yang hilang, f 75.000 sudah dibagikan kepada 127 keluarga di Imogiri dan f 50.000 masih tersimpan di gudang beras Beringharjo. Mengamankan f 50.000 membuka pilihan untuk membawanya langsung ke Imogiri (Akhir XI).
+- Watak Wira: setiap pilihan bergaya nalar, rasa, nyali, atau siasat dihitung. Gaya yang paling sering dipilih menjadi watak Wira, lalu memengaruhi dialog sidang, reaksi Ayu dan Sinuhun, serta epilog akhir. Watak dan hitungannya tampil di Berkas Perkara dan layar akhir.
 - Sidang akhir dengan dua putaran bantahan: ajukan bukti yang dimiliki untuk memengaruhi kepercayaan Sinuhun.
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
@@ -23,10 +24,6 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Aksesibilitas papan ketik: perangkap fokus pada modal, pengembalian fokus, tombol panah untuk memilih, tautan lewati ke cerita, dan fokus otomatis ke adegan baru.
 - Catatan latar sejarah dan sumber.
 - Tampilan responsif untuk desktop dan ponsel.
-
-## Screenshoot
-
-![Screenshot](public/images/screenshoot.webp)
 
 ## Teknologi
 
@@ -61,6 +58,11 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
 ## Change Log
+
+### 2026-12-23 — Watak Wira dari Gaya Pilihan
+- Setiap pilihan kini menambah hitungan gayanya: nalar, rasa, nyali, atau siasat. Gaya yang paling sering dipilih menjadi watak Wira; bila seri, urutan nalar, rasa, nyali, siasat dipakai.
+- Watak Wira memengaruhi permainan: empat cabang dialog di sidang, empat cabang bantahan putaran pertama, empat cabang bantahan putaran kedua, empat reaksi Sinuhun di Srimanganti, empat reaksi Ayu di ruang brankas, dan epilog watak untuk setiap akhir.
+- Menambahkan `TONES`, `ToneCounts`, `createToneCounts`, `recordTone`, `getToneTotal`, `getWatak`, `WATAK_EPILOGUES`, `getWatakEpilogue`, dan kondisi `tone` di `src/story.ts`; hitungan nada disimpan di save dan titik pulih; panel watak di Berkas Perkara dan layar akhir; serta tes di `tests/story.test.ts`. Save lama tanpa hitungan nada tetap dimuat dengan hitungan nol.
 
 ### 2026-12-23 — Cukilan Kayu per Tempat
 - Enam ilustrasi cukilan kayu bergaya cetak kayu lama untuk Gedhong Kuning, Loji Kebon, Tamansari, Srimanganti, Pasar Gedhe, dan Imogiri. Gambar tampil di kartu cerita sesuai tempat adegan, termasuk cerita sela 127 nama yang dibaca di Imogiri.

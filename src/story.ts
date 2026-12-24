@@ -368,6 +368,7 @@ export interface Condition {
   anyFlags?: string[];
   evidence?: EvidenceId[];
   notFlags?: string[];
+  tone?: Tone;
 }
 
 export interface Choice {
@@ -503,6 +504,41 @@ export interface Snapshot {
   bond: number;
   evidence: EvidenceId[];
   flags: string[];
+  tones: ToneCounts;
+}
+
+export const TONES: Tone[] = ['nalar', 'rasa', 'nyali', 'siasat'];
+
+export type ToneCounts = Record<Tone, number>;
+
+export function createToneCounts(): ToneCounts {
+  return { nalar: 0, rasa: 0, nyali: 0, siasat: 0 };
+}
+
+export function recordTone(counts: ToneCounts | undefined, tone: Tone): ToneCounts {
+  const base = counts ?? createToneCounts();
+  return { ...base, [tone]: (base[tone] ?? 0) + 1 };
+}
+
+export function getToneTotal(counts: ToneCounts | undefined): number {
+  if (!counts) return 0;
+  return TONES.reduce((sum, tone) => sum + (counts[tone] ?? 0), 0);
+}
+
+/** Gaya yang paling sering dipilih. Bila seri, urutan TONES dipakai. */
+export function getWatak(state: { tones?: ToneCounts }): Tone | null {
+  const counts = state.tones;
+  if (!counts) return null;
+  let best: Tone | null = null;
+  let bestCount = 0;
+  for (const tone of TONES) {
+    const count = counts[tone] ?? 0;
+    if (count > bestCount) {
+      best = tone;
+      bestCount = count;
+    }
+  }
+  return best;
 }
 
 export interface GameState extends Snapshot {
@@ -525,6 +561,7 @@ export function createInitialState(): GameState {
     bond: 30,
     evidence: [],
     flags: [],
+    tones: createToneCounts(),
   };
 }
 
@@ -535,6 +572,7 @@ export function matchCondition(cond: Condition, state: GameState): boolean {
   if (cond.anyFlags && !cond.anyFlags.some((f) => state.flags.includes(f))) return false;
   if (cond.notFlags && cond.notFlags.some((f) => state.flags.includes(f))) return false;
   if (cond.evidence && !cond.evidence.every((e) => state.evidence.includes(e))) return false;
+  if (cond.tone !== undefined && getWatak(state) !== cond.tone) return false;
   return true;
 }
 
@@ -545,6 +583,7 @@ export function cleanSnapshot(state: GameState): Snapshot {
     bond: state.bond,
     evidence: [...state.evidence],
     flags: [...state.flags],
+    tones: { ...state.tones },
   };
 }
 
@@ -673,6 +712,25 @@ export const ENDING_HINTS: Record<EndingId, string> = {
 export function getEndingHint(endingId: EndingId, unlockedCount: number): string | null {
   if (unlockedCount < ENDING_HINT_THRESHOLD) return null;
   return ENDING_HINTS[endingId];
+}
+
+export const WATAK_EPILOGUES: Record<Tone, string> = {
+  nalar:
+    'Orang-orang di Kepatihan akan mengenangmu sebagai carik yang percaya pada catatan, angka, dan urutan sebab-akibat. Dalam perkara ini, kau menyusun setiap lembar sampai tidak ada celah bagi orang lain untuk membantah. Hanya kau sendiri yang tahu bahwa di balik ketelitian itu, ada hal-hal yang tidak bisa dihitung dengan angka.',
+  rasa:
+    'Orang-orang akan mengenangmu sebagai carik yang lebih dulu mendengarkan sebelum menghakimi. Kau mengukur kebenaran bukan hanya dari bunyi cap dan tanda tangan, tetapi juga dari kisah Joyo, Kemat, dan orang-orang yang tidak sempat menulis laporannya sendiri. Kadang cara itu membuatmu ragu; kadang justru itulah yang menyelamatkanmu.',
+  nyali:
+    'Orang-orang akan mengenangmu sebagai carik yang berani melangkah ke depan ketika yang lain memilih diam. Kau tidak menunggu keamanan datang lebih dulu, dan karena itu kau beberapa kali harus membayar mahal. Namun di Kepatihan, cerita tentang orang yang berani berkata di depan Sinuhun akan diceritakan lebih lama daripada cerita tentang orang yang selamat dengan diam.',
+  siasat:
+    'Orang-orang akan mengenangmu sebagai carik yang bisa membaca arah angin sebelum orang lain membuka jendela. Kau tahu kapan harus bicara, kapan harus menunggu, dan kartu mana yang disimpan sampai saat terakhir. Tidak semua orang menyukai cara itu; sebagian menyebutnya cerdik, sebagian lain menyebutnya berbahaya. Kau membiarkan mereka berdebat.',
+};
+
+export function getWatakEpilogue(
+  state: { tones?: ToneCounts },
+): { tone: Tone; text: string } | null {
+  const tone = getWatak(state);
+  if (!tone) return null;
+  return { tone, text: WATAK_EPILOGUES[tone] };
 }
 
 export const ENDINGS: Record<EndingId, EndingDef> = {
@@ -1525,6 +1583,30 @@ export const SCENES: Record<SceneId, Scene> = {
           '“Ayahmu dulu carik yang berani. Ia menemukan kecurangan di pabrik gula, lalu melaporkannya kepadaku. Aku tidak bisa melindunginya sepenuhnya. Kontrak politik membuat tanganku terikat. Itulah utang yang tidak pernah bisa kubayar.”',
         ],
       },
+      {
+        when: { tone: 'nalar' },
+        paragraphs: [
+          'Beliau menyimak caramu menimbang setiap kata. “Kau bertanya seperti orang membaca buku besar,” katanya. “Itu baik. Tetapi ingat, tidak semua jawaban bisa dijumlahkan.”',
+        ],
+      },
+      {
+        when: { tone: 'rasa' },
+        paragraphs: [
+          '“Kau bertanya bukan untuk menjatuhkan orang,” kata beliau. “Itu sebabnya kau kupanggil.”',
+        ],
+      },
+      {
+        when: { tone: 'nyali' },
+        paragraphs: [
+          '“Kau tidak menunduk lama,” kata beliau. “Aku suka itu. Tetapi pemberani yang tidak berhati-hati hanya cepat sampai kubur.”',
+        ],
+      },
+      {
+        when: { tone: 'siasat' },
+        paragraphs: [
+          'Beliau memandangmu lama. “Kau suka bertanya dari samping, bukan dari depan,” katanya. “Hati-hati. Di Kraton, orang yang terlalu pintar bersembunyi kadang lupa jalan pulang.”',
+        ],
+      },
     ],
     choices: [
       {
@@ -2161,6 +2243,30 @@ export const SCENES: Record<SceneId, Scene> = {
           'Buku bersampul kain dan daftar bertulis tangan itu sekarang ada di balik bajumu. Ayu menatap tempat di mana buku-buku itu disembunyikan, lalu menatapmu kembali. “Jadi sekarang kau yang membawa rahasia ayahku,” katanya.',
         ],
       },
+      {
+        when: { tone: 'nalar' },
+        paragraphs: [
+          'Ayu membaca wajahmu, lalu membaca tumpukan catatan di bawah lenganmu. “Kau sudah memeriksa semuanya, bukan?” katanya getir. “Semuanya, kecuali perasaan orang yang kau periksa.”',
+        ],
+      },
+      {
+        when: { tone: 'rasa' },
+        paragraphs: [
+          'Ayu menatapmu, menunggu jawaban yang jujur. Ketika kau tetap diam, ia menghela napas. “Kau selalu mendengarkan orang lain,” katanya pelan. “Tetapi kali ini, aku tidak bisa memaafkanmu hanya karena kau mendengarkan.”',
+        ],
+      },
+      {
+        when: { tone: 'nyali' },
+        paragraphs: [
+          'Ayu tidak mundur dari ambang pintu. “Kau tidak terlihat takut,” katanya. “Aku tidak tahu apakah itu membuatku lega atau semakin takut kepadamu.”',
+        ],
+      },
+      {
+        when: { tone: 'siasat' },
+        paragraphs: [
+          'Ayu menatapmu lama, mencoba membaca apa yang kau sembunyikan. “Kau sudah menyiapkan jawaban untuk semuanya, bukan?” katanya. “Bahkan untuk pertanyaan yang belum kutanyakan.”',
+        ],
+      },
     ],
     choices: [
       {
@@ -2310,6 +2416,30 @@ export const SCENES: Record<SceneId, Scene> = {
           'Kau ingat pengakuan Kemat di lorong: bulan lalu ia membawa surat bercap merah kepada Mbah Joyo, disuruh orang bercincin batu hijau. Kemat berdiri di dekat pintu, menunduk, menunggu kau memakai ingatan itu.',
         ],
       },
+      {
+        when: { tone: 'nalar' },
+        paragraphs: [
+          'Sinuhun menatap tumpukan catatan di sampingmu. “Kau datang dengan angka, Carik,” kata beliau pelan. “Semoga angka-angka itu tidak berbohong di depan orang yang biasa mengubahnya.” Di belakang Wirakusuma, Ayu mengangguk sekali, seperti mengenali kebiasaanmu mencoret-coret tepi kertas sebelum bicara.',
+        ],
+      },
+      {
+        when: { tone: 'rasa' },
+        paragraphs: [
+          '“Kau mendengar orang lebih dulu sebelum bicara,” kata Sinuhun, lebih kepada Van Loenen daripada kepadamu. “Itu jarang dimiliki seorang carik.” Ayu menatapmu dari belakang ayahnya, dan untuk sesaat wajahnya tidak lagi tertutup.',
+        ],
+      },
+      {
+        when: { tone: 'nyali' },
+        paragraphs: [
+          'Sinuhun memperhatikan punggungmu yang tegak. “Kau tidak gemetar,” kata beliau. “Bagus. Di ruangan ini, orang yang gemetar selalu bicara terlalu cepat.” Di belakang, Ayu menyilangkan tangan, menahan napas seperti orang yang sudah lama menunggu kau berdiri setegak itu.',
+        ],
+      },
+      {
+        when: { tone: 'siasat' },
+        paragraphs: [
+          'Sinuhun menyandarkan punggung, lalu tersenyum tipis. “Kau datang seperti orang yang sudah menyiapkan tiga jawaban,” kata beliau. “Aku hanya berharap salah satunya adalah kebenaran.” Ayu menatapmu lama, mencoba menebak berapa banyak yang kau simpan di balik wajah tenangmu.',
+        ],
+      },
     ],
     next: 'sidang_bantah_1',
     nextLabel: 'Hadapi bantahan pertama Van Loenen',
@@ -2325,6 +2455,32 @@ export const SCENES: Record<SceneId, Scene> = {
     paragraphs: [
       'Van Loenen bangkit sebelum kau sempat menyebut nama. “Tuanku, izinkan aku menguji kesaksian carik ini. Ia mengatakan brankas dibuka oleh orang dalam. Tetapi Mbah Joyo yang berjaga malam itu. Dari mana Carik Wira tahu brankas tidak dipecah? Dari mana ia tahu ada salinan kunci? Semua itu bisa jadi karangan seorang juru tulis yang ingin mencari muka.”',
       'Mbah Joyo menunduk di belakang. Sindunegara menahan napas. Suryalaga menyilangkan tangan dengan wajah datar. Sinuhun menoleh kepadamu. “Jawab, Carik. Tunjukkan bukti yang kau bawa.”',
+    ],
+    branches: [
+      {
+        when: { tone: 'nalar' },
+        paragraphs: [
+          'Kau membuka berkas dengan urutan yang sudah kau susun sejak semalam. Sinuhun menyandarkan dagu pada tangan; Ayu mencondongkan badan sedikit, seperti orang yang tahu kau akan bicara dengan catatan.',
+        ],
+      },
+      {
+        when: { tone: 'rasa' },
+        paragraphs: [
+          'Kau menarik napas dan mengingat semua orang yang bercerita kepadamu malam itu: Joyo, Kemat, dan Ayu di bawah beringin. Ayu melepaskan gigitan di bibirnya. Sinuhun menunggu, tanpa meminta kau cepat.',
+        ],
+      },
+      {
+        when: { tone: 'nyali' },
+        paragraphs: [
+          'Kau melangkah setengah langkah ke depan, dekat ke meja Van Loenen. Serdadu di pintu menegang, tetapi Sinuhun tidak menghentikanmu. Ayu menatap punggungmu dengan campuran khawatir dan bangga.',
+        ],
+      },
+      {
+        when: { tone: 'siasat' },
+        paragraphs: [
+          'Kau menyapa Van Loenen dengan suara tenang, seolah sedang menawar kain di pasar. Ayu mengerutkan kening, mencoba membaca permainanmu. Sinuhun menunggu, seperti hakim yang sudah terbiasa mendengar teka-teki.',
+        ],
+      },
     ],
     choices: [
       {
@@ -2397,6 +2553,32 @@ export const SCENES: Record<SceneId, Scene> = {
     paragraphs: [
       'Van Loenen membuka map kulitnya lagi. “Tuanku, bahkan bila brankas dibuka dengan kunci, itu hanya membuktikan seorang bendahara mengambil uang. Di mana bukti bahwa uang itu mengalir ke Imogiri, atau bahwa kantor Residen punya kepentingan? Carik ini menyusun cerita dari kertas yang ia kumpulkan sendiri.”',
       'Suryalaga menatapmu tanpa berkedip. Di belakang, Ayu memegang ujung selendangnya. Sinuhun berkata pelan, “Satu bantahan lagi, Carik. Pilih bukti yang paling kuat.”',
+    ],
+    branches: [
+      {
+        when: { tone: 'nalar' },
+        paragraphs: [
+          'Kau meletakkan catatan berikutnya di meja dengan rapi, dan Sinuhun mengikuti gerakan tanganmu. “Teruskan,” kata beliau. Ayu menegakkan punggung; ia mengenal cara kau menyusun angka.',
+        ],
+      },
+      {
+        when: { tone: 'rasa' },
+        paragraphs: [
+          'Kau menyebut nama-nama tanpa marah, seperti orang membacakan doa. Suara Ayu terdengar bergetar sedikit ketika ia menahan napas. Sinuhun menunduk, mendengarkan sampai selesai.',
+        ],
+      },
+      {
+        when: { tone: 'nyali' },
+        paragraphs: [
+          'Kau menatap Van Loenen lurus ketika membuka bukti berikutnya. Ayu mengangkat dagu, bangga dan cemas sekaligus. Sinuhun tidak memalingkan pandangan darimu.',
+        ],
+      },
+      {
+        when: { tone: 'siasat' },
+        paragraphs: [
+          'Kau membiarkan Van Loenen selesai bicara sebelum menunjukkan kartu berikutnya. Ayu melirikmu curiga, seperti orang yang baru sadar sedang bermain papan dengan pemain yang menyembunyikan bidak.',
+        ],
+      },
     ],
     choices: [
       {
