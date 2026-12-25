@@ -714,6 +714,213 @@ export function getEndingHint(endingId: EndingId, unlockedCount: number): string
   return ENDING_HINTS[endingId];
 }
 
+export type MedalId =
+  | 'peti_ibunda'
+  | 'baca_surat_ayah'
+  | 'kemat_bercerita'
+  | 'ingat_tujuh'
+  | 'uang_50_diselamatkan'
+  | 'ayu_bersaksi'
+  | 'ruang_dikunci'
+  | 'warni_teman'
+  | 'suryalaga_sekutu'
+  | 'van_loenen_ditolak'
+  | 'segel_pertama'
+  | 'tiga_segel'
+  | 'setengah_arsip'
+  | 'arsip_lengkap'
+  | 'tiga_kejutan'
+  | 'kebenaran_penuh';
+
+export type MedalKind = 'pilihan' | 'akhir';
+
+export interface MedalDef {
+  id: MedalId;
+  kind: MedalKind;
+  title: string;
+  description: string;
+  hint: string;
+  flags?: string[];
+  endings?: EndingId[];
+  minEndings?: number;
+}
+
+export interface MedalContext {
+  flags: ReadonlyArray<string>;
+  unlocked: ReadonlyArray<EndingId>;
+}
+
+export const MEDAL_ORDER: MedalId[] = [
+  'peti_ibunda',
+  'baca_surat_ayah',
+  'kemat_bercerita',
+  'ingat_tujuh',
+  'uang_50_diselamatkan',
+  'ayu_bersaksi',
+  'ruang_dikunci',
+  'warni_teman',
+  'suryalaga_sekutu',
+  'van_loenen_ditolak',
+  'segel_pertama',
+  'tiga_segel',
+  'setengah_arsip',
+  'arsip_lengkap',
+  'tiga_kejutan',
+  'kebenaran_penuh',
+];
+
+export const MEDALS: Record<MedalId, MedalDef> = {
+  peti_ibunda: {
+    id: 'peti_ibunda',
+    kind: 'pilihan',
+    title: 'Penjaga Peti',
+    description: 'Membuka peti kayu ibunda dan membawa kertas tua ke Gedhong Kuning.',
+    hint: 'Ada peti tua di bawah tempat tidur ibunda.',
+    flags: ['peti_ibunda'],
+  },
+  baca_surat_ayah: {
+    id: 'baca_surat_ayah',
+    kind: 'pilihan',
+    title: 'Surat di Tamansari',
+    description: 'Membuka surat Wirakusuma bersama Ayu di Tamansari.',
+    hint: 'Ayah Ayu menulis surat yang belum pernah dibuka.',
+    flags: ['baca_surat_ayah'],
+  },
+  kemat_bercerita: {
+    id: 'kemat_bercerita',
+    kind: 'pilihan',
+    title: 'Telinga di Lorong',
+    description: 'Mendengar pengakuan Kemat di lorong sampai selesai.',
+    hint: 'Orang yang paling sepi di Kepatihan sering melihat banyak hal.',
+    flags: ['kemat_bercerita'],
+  },
+  ingat_tujuh: {
+    id: 'ingat_tujuh',
+    kind: 'pilihan',
+    title: 'Mata Angka Tujuh',
+    description: 'Mengenali tulisan tangan angka tujuh pada surat bercap merah.',
+    hint: 'Periksa bentuk angka pada surat, bukan hanya isinya.',
+    flags: ['ingat_tujuh'],
+  },
+  uang_50_diselamatkan: {
+    id: 'uang_50_diselamatkan',
+    kind: 'pilihan',
+    title: 'Berkas Beringharjo',
+    description: 'Memerintahkan Kemat menggerebek gudang beras sebelum fajar.',
+    hint: 'f 50.000 masih tersimpan di sebuah gudang beras.',
+    flags: ['uang_50_diselamatkan'],
+  },
+  ayu_bersaksi: {
+    id: 'ayu_bersaksi',
+    kind: 'pilihan',
+    title: 'Saksi di Bawah Beringin',
+    description: 'Meminta Ayu memegang daftar nama dan bersaksi di sidang.',
+    hint: 'Ayu bisa dipercaya memegang daftar nama.',
+    flags: ['ayu_bersaksi'],
+  },
+  ruang_dikunci: {
+    id: 'ruang_dikunci',
+    kind: 'pilihan',
+    title: 'Kunci Ruang Brankas',
+    description: 'Mengunci ruang brankas dan menghadapi mereka bertiga sampai fajar.',
+    hint: 'Kadang pintu yang terkunci lebih berguna daripada pedang.',
+    flags: ['ruang_dikunci'],
+  },
+  warni_teman: {
+    id: 'warni_teman',
+    kind: 'pilihan',
+    title: 'Kepercayaan Rara Warni',
+    description: 'Mendapat kepercayaan Rara Warni di Loji Kebon.',
+    hint: 'Tidak semua orang di Loji Kebon setia kepada tuannya.',
+    flags: ['warni_teman'],
+  },
+  suryalaga_sekutu: {
+    id: 'suryalaga_sekutu',
+    kind: 'pilihan',
+    title: 'Sekutu di Tamansari',
+    description: 'Menerima Kanjeng Pangeran Suryalaga sebagai sekutu.',
+    hint: 'Pangeran yang ambisius bisa menjadi kawan atau lawan.',
+    flags: ['suryalaga_sekutu'],
+  },
+  van_loenen_ditolak: {
+    id: 'van_loenen_ditolak',
+    kind: 'pilihan',
+    title: 'Tolak Tawaran Loji',
+    description: 'Menolak tawaran Van Loenen dengan sopan.',
+    hint: 'Loji Kebon tidak senang mendengar kata tidak.',
+    flags: ['van_loenen_ditolak'],
+  },
+  segel_pertama: {
+    id: 'segel_pertama',
+    kind: 'akhir',
+    title: 'Segel Pertama',
+    description: 'Membuka akhir pertamamu di Arsip Akhir.',
+    hint: 'Selesaikan satu putaran cerita sampai layar akhir.',
+    minEndings: 1,
+  },
+  tiga_segel: {
+    id: 'tiga_segel',
+    kind: 'akhir',
+    title: 'Tiga Segel',
+    description: 'Membuka tiga akhir yang berbeda di Arsip Akhir.',
+    hint: 'Tiga jalan berbeda menuju tiga akhir.',
+    minEndings: 3,
+  },
+  setengah_arsip: {
+    id: 'setengah_arsip',
+    kind: 'akhir',
+    title: 'Setengah Arsip',
+    description: 'Membuka tujuh dari empat belas akhir di Arsip Akhir.',
+    hint: 'Separuh rahasia arsip sudah tersingkap.',
+    minEndings: 7,
+  },
+  arsip_lengkap: {
+    id: 'arsip_lengkap',
+    kind: 'akhir',
+    title: 'Arsip Lengkap',
+    description: 'Membuka keempat belas akhir di Arsip Akhir.',
+    hint: 'Setiap kartu tersegel masih menunggu dibuka.',
+    minEndings: 14,
+  },
+  tiga_kejutan: {
+    id: 'tiga_kejutan',
+    kind: 'akhir',
+    title: 'Tiga Kejutan',
+    description:
+      'Membuka tiga akhir twist: Tangan Kanan Dalem, Nama Pertama di Daftar, dan Buku Kedua Tuan Van Loenen.',
+    hint: 'Tiga akhir menyimpan kejutan yang paling dalam.',
+    endings: ['tangan_dalem', 'nama_pertama', 'buku_kedua'],
+  },
+  kebenaran_penuh: {
+    id: 'kebenaran_penuh',
+    kind: 'akhir',
+    title: 'Kebenaran Penuh',
+    description:
+      'Mencapai akhir Nama yang Ditebus dengan seluruh berkas dan f 50.000 diamankan.',
+    hint: 'Berkas tebal, buku dana gelap, daftar nama, dan f 50.000.',
+    endings: ['adil'],
+  },
+};
+
+export function isMedalEarned(medal: MedalDef, ctx: MedalContext): boolean {
+  if (medal.flags && !medal.flags.every((flag) => ctx.flags.includes(flag))) return false;
+  if (medal.endings && !medal.endings.every((ending) => ctx.unlocked.includes(ending))) return false;
+  if (medal.minEndings !== undefined && new Set(ctx.unlocked).size < medal.minEndings) return false;
+  return Boolean(medal.flags?.length || medal.endings?.length || medal.minEndings !== undefined);
+}
+
+export function getEarnedMedals(ctx: MedalContext): MedalId[] {
+  return MEDAL_ORDER.filter((id) => isMedalEarned(MEDALS[id], ctx));
+}
+
+export function mergeMedals(
+  existing: ReadonlyArray<MedalId>,
+  earned: ReadonlyArray<MedalId>,
+): MedalId[] {
+  const set = new Set<MedalId>([...existing, ...earned]);
+  return MEDAL_ORDER.filter((id) => set.has(id));
+}
+
 export const WATAK_EPILOGUES: Record<Tone, string> = {
   nalar:
     'Orang-orang di Kepatihan akan mengenangmu sebagai carik yang percaya pada catatan, angka, dan urutan sebab-akibat. Dalam perkara ini, kau menyusun setiap lembar sampai tidak ada celah bagi orang lain untuk membantah. Hanya kau sendiri yang tahu bahwa di balik ketelitian itu, ada hal-hal yang tidak bisa dihitung dengan angka.',

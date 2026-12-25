@@ -9,6 +9,8 @@ import {
   ENDING_ORDER,
   EVIDENCE,
   EVIDENCE_ORDER,
+  MEDALS,
+  MEDAL_ORDER,
   RESOLVE_OUTCOME,
   SCENE_ILLUSTRATIONS,
   SCENES,
@@ -17,12 +19,14 @@ import {
   cleanSnapshot,
   createInitialState,
   createToneCounts,
+  getEarnedMedals,
   getEndingHint,
   getSceneIllustration,
   getToneTotal,
   getWatak,
   getWatakEpilogue,
   matchCondition,
+  mergeMedals,
   recordTone,
   resolveEnding,
 } from '../src/story.ts';
@@ -45,6 +49,7 @@ import {
   READING_FONT_OPTIONS,
   READING_LINE_OPTIONS,
   READING_WIDTH_OPTIONS,
+  parseMedals,
   parseReadingSettings,
   parseSavedGame,
   parseUnlockedEndings,
@@ -1920,6 +1925,85 @@ test('watak Wira dihitung dari gaya pilihan dan memengaruhi sidang, reaksi, sert
   );
   assert.ok(legacy, 'Save lama tanpa hitungan nada harus tetap bisa dimuat.');
   assert.deepEqual(legacy.tones, createToneCounts());
+});
+
+test('medali carik diberikan dari pilihan penting dan akhir yang terbuka', () => {
+  assert.deepEqual(
+    Object.keys(MEDALS).sort(),
+    [...MEDAL_ORDER].sort(),
+    'MEDALS dan MEDAL_ORDER tidak sinkron.',
+  );
+  assert.equal(new Set(MEDAL_ORDER).size, MEDAL_ORDER.length, 'Daftar medali tidak boleh berisi id ganda.');
+  assert.equal(MEDAL_ORDER.length, 16, 'Arsip medali harus punya sepuluh medali pilihan dan enam medali akhir.');
+
+  const kinds = new Set(['pilihan', 'akhir']);
+  for (const id of MEDAL_ORDER) {
+    const medal = MEDALS[id];
+    assert.equal(medal.id, id);
+    assert.ok(kinds.has(medal.kind), `Jenis medali ${id} tidak dikenal.`);
+    assert.ok(medal.title.trim().length > 0, `Medali ${id} harus punya judul.`);
+    assert.ok(medal.description.trim().length >= 20, `Medali ${id} harus punya keterangan.`);
+    assert.ok(medal.hint.trim().length >= 20, `Medali ${id} harus punya petunjuk.`);
+    assert.ok(
+      Boolean(medal.flags?.length || medal.endings?.length || medal.minEndings !== undefined),
+      `Medali ${id} harus punya syarat.`,
+    );
+    if (medal.kind === 'pilihan') {
+      assert.ok(medal.flags?.length, `Medali pilihan ${id} harus memakai bendera.`);
+      for (const flag of medal.flags ?? []) {
+        assert.ok(KNOWN_FLAGS.has(flag), `Medali ${id} memakai bendera tak dikenal: ${flag}.`);
+      }
+      assert.ok(!getEarnedMedals({ flags: [], unlocked: [] }).includes(id));
+      assert.ok(getEarnedMedals({ flags: medal.flags ?? [], unlocked: [] }).includes(id));
+    } else {
+      for (const ending of medal.endings ?? []) {
+        assert.ok(ENDING_ORDER.includes(ending), `Medali ${id} memakai akhir tak dikenal: ${ending}.`);
+      }
+      if (medal.minEndings !== undefined) {
+        assert.ok(medal.minEndings >= 1 && medal.minEndings <= ENDING_ORDER.length);
+        assert.ok(
+          !getEarnedMedals({
+            flags: [],
+            unlocked: ENDING_ORDER.slice(0, medal.minEndings - 1),
+          }).includes(id),
+        );
+        assert.ok(
+          getEarnedMedals({
+            flags: [],
+            unlocked: ENDING_ORDER.slice(0, medal.minEndings),
+          }).includes(id),
+        );
+      }
+      if (medal.endings?.length) {
+        assert.ok(getEarnedMedals({ flags: [], unlocked: medal.endings }).includes(id));
+        assert.ok(!getEarnedMedals({ flags: [], unlocked: [] }).includes(id));
+      }
+    }
+  }
+
+  assert.deepEqual(getEarnedMedals({ flags: [], unlocked: [] }), []);
+  assert.deepEqual(
+    getEarnedMedals({ flags: [...KNOWN_FLAGS], unlocked: ENDING_ORDER }),
+    MEDAL_ORDER,
+    'Semua medali harus terbuka bila semua pilihan dan akhir sudah tercapai.',
+  );
+
+  assert.deepEqual(
+    mergeMedals(['peti_ibunda'], ['segel_pertama', 'peti_ibunda']),
+    ['peti_ibunda', 'segel_pertama'],
+    'Penggabungan medali harus menjaga urutan dan tidak menggandakan.',
+  );
+  assert.deepEqual(mergeMedals([], []), []);
+
+  assert.deepEqual(
+    parseMedals(
+      JSON.stringify(['segel_pertama', 'tidak_ada', 12, null, 'segel_pertama', 'tiga_kejutan']),
+    ),
+    ['segel_pertama', 'tiga_kejutan'],
+  );
+  assert.deepEqual(parseMedals(null), []);
+  assert.deepEqual(parseMedals('bukan json'), []);
+  assert.deepEqual(parseMedals(JSON.stringify({ a: 1 })), []);
 });
 
 test('pengaturan tampilan baca membaca pilihan valid dan kembali ke bawaan', () => {

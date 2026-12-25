@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Clock,
   Eye,
@@ -25,18 +26,22 @@ import {
   ENDING_ORDER,
   EVIDENCE,
   EVIDENCE_ORDER,
+  MEDALS,
+  MEDAL_ORDER,
   RESOLVE_KINDS,
   SCENES,
   TONES,
   cleanSnapshot,
   createInitialState,
   createToneCounts,
+  getEarnedMedals,
   getEndingHint,
   getSceneIllustration,
   getToneTotal,
   getWatak,
   getWatakEpilogue,
   matchCondition,
+  mergeMedals,
   recordTone,
   resolveEnding,
 } from './story';
@@ -57,6 +62,7 @@ import type {
   EvidenceDocumentKind,
   EvidenceId,
   GameState,
+  MedalId,
   ResolveKind,
   Scene,
   SceneId,
@@ -67,6 +73,7 @@ import type {
 
 const SAVE_KEY = 'serat-sandi-save-v1';
 const UNLOCK_KEY = 'serat-sandi-endings-v1';
+const MEDALS_KEY = 'serat-sandi-medals-v1';
 export const READING_KEY = 'serat-sandi-reading-v1';
 
 export type ReadingSettings = {
@@ -142,6 +149,16 @@ const WATAK_NOTICE_MIN_LEAD = 2;
 function toneLead(tones: ToneCounts, tone: Tone): number {
   const others = TONES.filter((item) => item !== tone).map((item) => tones[item] ?? 0);
   return (tones[tone] ?? 0) - Math.max(0, ...others);
+}
+
+function newMedalNotices(
+  flags: ReadonlyArray<string>,
+  unlocked: ReadonlyArray<EndingId>,
+  earned: ReadonlyArray<MedalId>,
+): Omit<Notice, 'id'>[] {
+  return getEarnedMedals({ flags, unlocked })
+    .filter((id) => !earned.includes(id))
+    .map((id) => ({ kind: 'good' as const, text: `Medali baru · ${MEDALS[id].title}` }));
 }
 
 type ModalKind = 'history' | 'dossier' | 'reset' | 'reading' | null;
@@ -255,6 +272,20 @@ export function parseUnlockedEndings(raw: string | null): EndingId[] {
   }
 }
 
+export function parseMedals(raw: string | null): MedalId[] {
+  try {
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const valid = parsed.filter(
+      (id): id is MedalId => typeof id === 'string' && hasOwnKey(MEDALS, id),
+    );
+    return mergeMedals([], valid);
+  } catch {
+    return [];
+  }
+}
+
 function loadGame(): GameState | null {
   try {
     return parseSavedGame(window.localStorage.getItem(SAVE_KEY));
@@ -266,6 +297,14 @@ function loadGame(): GameState | null {
 function loadUnlocked(): EndingId[] {
   try {
     return parseUnlockedEndings(window.localStorage.getItem(UNLOCK_KEY));
+  } catch {
+    return [];
+  }
+}
+
+function loadMedals(): MedalId[] {
+  try {
+    return parseMedals(window.localStorage.getItem(MEDALS_KEY));
   } catch {
     return [];
   }
@@ -1312,6 +1351,7 @@ function EndingScreen({
   state,
   ending,
   unlocked,
+  medals,
   onBack,
   onReset,
   onRetryHearing,
@@ -1321,6 +1361,7 @@ function EndingScreen({
   state: GameState;
   ending: EndingDef;
   unlocked: EndingId[];
+  medals: MedalId[];
   onBack: () => void;
   onReset: () => void;
   onRetryHearing: () => void;
@@ -1558,6 +1599,35 @@ function EndingScreen({
             );
           })}
         </div>
+        <div className="medals" aria-labelledby="medals-title">
+          <div className="medals-head">
+            <p className="medals-kicker">Pencapaian</p>
+            <h3 id="medals-title">Medali Carik</h3>
+            <span className="medals-count">
+              {medals.length} dari {MEDAL_ORDER.length} medali
+            </span>
+          </div>
+          <ul className="medal-grid">
+            {MEDAL_ORDER.map((id) => {
+              const def = MEDALS[id];
+              const earned = medals.includes(id);
+              return (
+                <li key={id} className={`medal-card ${earned ? 'is-earned' : 'is-locked'}`}>
+                  <span className="medal-seal" aria-hidden="true">
+                    {earned ? <Award size={18} /> : <Lock size={14} />}
+                  </span>
+                  <span className="medal-copy">
+                    <span className="medal-kind">
+                      {def.kind === 'pilihan' ? 'Pilihan penting' : 'Akhir terbuka'}
+                    </span>
+                    <span className="medal-title">{earned ? def.title : 'Tersegel'}</span>
+                    <span className="medal-desc">{earned ? def.description : def.hint}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
         <p className="collection-note">
           Kembali ke persidangan untuk mencoba keputusan lain, ulangi bantahan untuk mencoba bukti
           lain, atau ulangi dari awal untuk menemukan bukti yang terlewat.
@@ -1572,6 +1642,7 @@ function EndingScreen({
 export default function App() {
   const [state, setState] = useState<GameState | null>(() => loadGame());
   const [unlocked, setUnlocked] = useState<EndingId[]>(() => loadUnlocked());
+  const [medals, setMedals] = useState<MedalId[]>(() => loadMedals());
   const [reading, setReading] = useState<ReadingSettings>(() => {
     try {
       return parseReadingSettings(window.localStorage.getItem(READING_KEY));
@@ -1612,6 +1683,22 @@ export default function App() {
       /* Abaikan bila penyimpanan lokal tidak tersedia. */
     }
   }, [unlocked]);
+
+  useEffect(() => {
+    const earned = getEarnedMedals({ flags: state?.flags ?? [], unlocked });
+    setMedals((prev) => {
+      const merged = mergeMedals(prev, earned);
+      return merged.length === prev.length ? prev : merged;
+    });
+  }, [state, unlocked]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MEDALS_KEY, JSON.stringify(medals));
+    } catch {
+      /* Abaikan bila penyimpanan lokal tidak tersedia. */
+    }
+  }, [medals]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -1677,8 +1764,11 @@ export default function App() {
         finalResolve: choice.resolve,
       };
       setState(nextState);
+      const nextUnlocked = unlocked.includes(endingId) ? unlocked : [...unlocked, endingId];
+      const medalNotices = newMedalNotices(nextState.flags, nextUnlocked, medals);
       setNotices([]);
-      setUnlocked((prev) => (prev.includes(endingId) ? prev : [...prev, endingId]));
+      pushNotices(medalNotices);
+      setUnlocked(nextUnlocked);
       return;
     }
 
@@ -1723,6 +1813,7 @@ export default function App() {
     ) {
       items.push({ kind: 'good', text: `Watak Wira: ${TONE_LABEL[watakAfter]}` });
     }
+    items.push(...newMedalNotices(nextState.flags, unlocked, medals));
 
     pushNotices(items);
     setState(carryHearingStart(state, rememberHearingStart(nextState)));
@@ -1793,6 +1884,7 @@ export default function App() {
           state={state}
           ending={ending}
           unlocked={unlocked}
+          medals={medals}
           onBack={handleBackToHearing}
           onReset={handleReset}
           onRetryHearing={handleRetryHearing}
@@ -1844,7 +1936,7 @@ export default function App() {
           <div className="confirm">
             <p>
               Progres cerita, bukti, dan statistik saat ini akan dihapus. Akhir yang sudah pernah
-              kaubuka tetap tersimpan di Arsip Akhir.
+              kaubuka dan medali yang sudah kau dapat tetap tersimpan di Arsip Akhir.
             </p>
             <div className="confirm-actions">
               <button type="button" className="btn btn-primary" onClick={handleReset}>

@@ -3239,6 +3239,140 @@ button {
   color: #858a97;
 }
 
+.medals {
+  margin-top: 38px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(215, 173, 104, 0.14);
+  text-align: left;
+}
+
+.medals-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+
+.medals-kicker {
+  flex: 1 0 100%;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.medals-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #f0e6d4;
+}
+
+.medals-count {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9c8a6b;
+}
+
+.medal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medal-card {
+  display: flex;
+  gap: 12px;
+  min-height: 92px;
+  padding: 13px 14px;
+  border: 1px solid rgba(215, 173, 104, 0.16);
+  border-radius: 2px;
+  background: rgba(17, 24, 39, 0.72);
+}
+
+.medal-card.is-earned {
+  border-color: rgba(215, 173, 104, 0.34);
+  background: linear-gradient(160deg, rgba(50, 39, 24, 0.66), rgba(17, 24, 39, 0.82));
+}
+
+.medal-card.is-locked {
+  border-style: dashed;
+  background: rgba(13, 18, 30, 0.55);
+}
+
+.medal-seal {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(230, 193, 125, 0.35);
+  border-radius: 50%;
+  color: #e6c17d;
+}
+
+.medal-card.is-locked .medal-seal {
+  border-color: rgba(125, 130, 145, 0.28);
+  color: #6f7484;
+}
+
+.medal-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.medal-kind {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9c8a6b;
+}
+
+.medal-card.is-locked .medal-kind {
+  color: #555c6d;
+}
+
+.medal-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f0e6d4;
+}
+
+.medal-card.is-locked .medal-title {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #7d8291;
+}
+
+.medal-desc {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: #a8a08f;
+}
+
+.medal-card.is-locked .medal-desc {
+  font-style: italic;
+  color: #8a8797;
+}
+
 /* ---------- Animations ---------- */
 
 @keyframes slowZoom {
@@ -3644,6 +3778,10 @@ button {
 
   .seal-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .medal-grid {
+    grid-template-columns: 1fr;
   }
 
   .seal-card {

@@ -17,6 +17,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
 - Peta petunjuk di Arsip Akhir: setelah tiga akhir terbuka, setiap kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya.
+- Medali Carik di Arsip Akhir: pilihan penting dan akhir yang terbuka memberi medali. Medali tersimpan di peramban, dan kartu yang belum terbuka menampilkan petunjuk samar.
 - Catatan Perjalanan di Berkas Perkara: linimasa singkat pilihan penting dari bendera yang sudah tersimpan, urut babak. Setelah istirahat beberapa hari, pemain bisa langsung melihat keputusan yang sudah diambil.
 - Galeri bukti berbentuk salinan arsip: surat bercap lilin merah, tiket gadai, salinan karbon, halaman buku besar, daftar nama bertumpuk, salinan laporan, dan sketsa peta. Setiap salinan bisa dibuka untuk membaca dokumen lengkap.
 - Enam cukilan kayu untuk Gedhong Kuning, Loji Kebon, Tamansari, Srimanganti, Pasar Gedhe, dan Imogiri. Gambar tampil di kartu cerita sesuai tempat adegan.
@@ -58,6 +59,11 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
 ## Change Log
+
+### 2026-12-24 — Medali Carik di Arsip Akhir
+- Setiap pilihan penting dan akhir yang terbuka kini memberi medali. Ada sepuluh medali pilihan, misalnya Penjaga Peti, Mata Angka Tujuh, Saksi di Bawah Beringin, dan Tolak Tawaran Loji, serta enam medali akhir, misalnya Segel Pertama, Tiga Kejutan, dan Arsip Lengkap.
+- Medali yang sudah didapat tersimpan di peramban, tetap ada setelah mengulang dari awal, dan tampil di Arsip Akhir bersama hitungan "x dari 16 medali". Medali yang belum didapat tampil tersegel dengan petunjuk samar. Saat medali baru didapat, notifikasi singkat "Medali baru" muncul seperti notifikasi watak.
+- Menambahkan `MedalId`, `MedalDef`, `MEDAL_ORDER`, `MEDALS`, `getEarnedMedals`, dan `mergeMedals` di `src/story.ts`; `parseMedals` serta penyimpanan medali di `src/App.tsx`; gaya `.medals*` di `src/styles.css`; dan tes di `tests/story.test.ts`.
 
 ### 2026-12-23 — Watak Wira dari Gaya Pilihan
 - Setiap pilihan kini menambah hitungan gayanya: nalar, rasa, nyali, atau siasat. Gaya yang paling sering dipilih menjadi watak Wira; bila seri, urutan nalar, rasa, nyali, siasat dipakai.
