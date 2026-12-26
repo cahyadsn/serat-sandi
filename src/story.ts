@@ -541,10 +541,49 @@ export function getWatak(state: { tones?: ToneCounts }): Tone | null {
   return best;
 }
 
+export type BranchPointId = 'regol' | 'hub_selidik' | 'bab3_1' | 'bab3_2';
+
+export interface BranchPointDef {
+  id: BranchPointId;
+  label: string;
+  title: string;
+  hint: string;
+}
+
+export const BRANCH_POINTS: BranchPointDef[] = [
+  {
+    id: 'regol',
+    label: 'Regol Utara',
+    title: 'Perempuan di Bawah Beringin',
+    hint: 'Ulangi sikap pertama kepada Ayu dan pilihan salinan halaman buku.',
+  },
+  {
+    id: 'hub_selidik',
+    label: 'Peta Penyelidikan',
+    title: 'Tiga Lingkaran di Atas Kertas',
+    hint: 'Ulangi urutan Kepatihan, Loji Kebon, dan Tamansari.',
+  },
+  {
+    id: 'bab3_1',
+    label: 'Ruang Brankas',
+    title: 'Orang Tua di Ruang Brankas',
+    hint: 'Pilih cara menghadapi Wirakusuma dan bukti yang kau bawa.',
+  },
+  {
+    id: 'bab3_2',
+    label: 'Dua Jam Sebelum Fajar',
+    title: 'Dua Jam Sebelum Fajar',
+    hint: 'Pilih nasib f 50.000, kesaksian Ayu, dan cerita sela.',
+  },
+];
+
+export const BRANCH_POINT_IDS: BranchPointId[] = BRANCH_POINTS.map((point) => point.id);
+
 export interface GameState extends Snapshot {
   endingId?: EndingId;
   checkpoint?: Snapshot;
   hearingCheckpoint?: Snapshot;
+  branchCheckpoints?: Partial<Record<BranchPointId, Snapshot>>;
   finalResolve?: ResolveKind;
   presentedEvidence?: EvidenceId[];
 }

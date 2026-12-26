@@ -1,7 +1,83 @@
-import { cleanSnapshot } from './story';
-import type { Choice, EvidenceId, GameState, Scene, SceneId } from './story';
+import { BRANCH_POINT_IDS, cleanSnapshot } from './story';
+import type {
+  BranchPointId,
+  Choice,
+  EvidenceId,
+  GameState,
+  Scene,
+  SceneId,
+  Snapshot,
+} from './story';
 
 export const HEARING_START: SceneId = 'sidang_bantah_1';
+
+function cloneSnapshot(cp: Snapshot): Snapshot {
+  return {
+    sceneId: cp.sceneId,
+    trust: cp.trust,
+    bond: cp.bond,
+    evidence: [...cp.evidence],
+    flags: [...cp.flags],
+    tones: { ...cp.tones },
+  };
+}
+
+function cloneBranchCheckpoints(
+  checkpoints: Partial<Record<BranchPointId, Snapshot>> | undefined,
+): Partial<Record<BranchPointId, Snapshot>> | undefined {
+  if (!checkpoints) return undefined;
+  const cloned: Partial<Record<BranchPointId, Snapshot>> = {};
+  for (const id of BRANCH_POINT_IDS) {
+    const cp = checkpoints[id];
+    if (cp) cloned[id] = cloneSnapshot(cp);
+  }
+  return cloned;
+}
+
+/** Simpan keadaan saat pertama kali masuk ke adegan titik cabang penting. */
+export function rememberBranchPoint(state: GameState): GameState {
+  if (!BRANCH_POINT_IDS.includes(state.sceneId as BranchPointId)) return state;
+  const id = state.sceneId as BranchPointId;
+  const existing = state.branchCheckpoints ?? {};
+  if (existing[id]) return state;
+  return {
+    ...state,
+    branchCheckpoints: { ...existing, [id]: cleanSnapshot(state) },
+  };
+}
+
+/** Bawa titik cabang yang sudah tersimpan ke keadaan berikutnya. */
+export function carryBranchPoints(previous: GameState, next: GameState): GameState {
+  if (!previous.branchCheckpoints) return next;
+  const merged = cloneBranchCheckpoints({
+    ...previous.branchCheckpoints,
+    ...(next.branchCheckpoints ?? {}),
+  });
+  return merged ? { ...next, branchCheckpoints: merged } : next;
+}
+
+/** Pulihkan keadaan ke titik cabang penting. Titik cabang sesudahnya dibuang. */
+export function restoreBranchPoint(state: GameState, id: BranchPointId): GameState | null {
+  const checkpoints = state.branchCheckpoints;
+  const cp = checkpoints?.[id];
+  if (!cp || cp.sceneId !== id) return null;
+  const index = BRANCH_POINT_IDS.indexOf(id);
+  if (index < 0) return null;
+  const kept: Partial<Record<BranchPointId, Snapshot>> = {};
+  for (const branchId of BRANCH_POINT_IDS.slice(0, index + 1)) {
+    const snap = branchId === id ? cp : checkpoints?.[branchId];
+    if (snap) kept[branchId] = cloneSnapshot(snap);
+  }
+  return {
+    sceneId: cp.sceneId,
+    trust: cp.trust,
+    bond: cp.bond,
+    evidence: [...cp.evidence],
+    flags: [...cp.flags],
+    tones: { ...cp.tones },
+    branchCheckpoints: kept,
+  };
+}
 
 export function rememberHearingStart(state: GameState): GameState {
   if (state.sceneId !== HEARING_START || state.hearingCheckpoint) return state;
@@ -24,6 +100,7 @@ export function carryHearingStart(previous: GameState, next: GameState): GameSta
 export function restoreHearingStart(state: GameState): GameState | null {
   const cp = state.hearingCheckpoint;
   if (!cp || cp.sceneId !== HEARING_START) return null;
+  const branchCheckpoints = cloneBranchCheckpoints(state.branchCheckpoints);
   return {
     sceneId: cp.sceneId,
     trust: cp.trust,
@@ -39,6 +116,7 @@ export function restoreHearingStart(state: GameState): GameState | null {
       flags: [...cp.flags],
       tones: { ...cp.tones },
     },
+    ...(branchCheckpoints ? { branchCheckpoints } : {}),
   };
 }
 

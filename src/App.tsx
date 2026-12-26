@@ -20,6 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BRANCH_POINTS,
+  BRANCH_POINT_IDS,
   CHAPTERS,
   ENDINGS,
   ENDING_HINT_THRESHOLD,
@@ -46,15 +48,19 @@ import {
   resolveEnding,
 } from './story';
 import {
+  carryBranchPoints,
   carryHearingStart,
   getChoiceLockReason,
   getVisibleChoices,
   recordPresentedEvidence,
+  rememberBranchPoint,
   rememberHearingStart,
+  restoreBranchPoint,
   restoreHearingStart,
 } from './rules';
 import { buildEndingSummary, listJourneyEntries } from './summary';
 import type {
+  BranchPointId,
   Choice,
   EndingDef,
   EndingId,
@@ -269,6 +275,20 @@ export function parseSavedGame(raw: string | null): GameState | null {
     if (cp) state.checkpoint = cp;
     const hearingCp = parseSnapshot(parsed.hearingCheckpoint);
     if (hearingCp) state.hearingCheckpoint = hearingCp;
+    if (
+      parsed.branchCheckpoints &&
+      typeof parsed.branchCheckpoints === 'object' &&
+      !Array.isArray(parsed.branchCheckpoints)
+    ) {
+      const rawBranches = parsed.branchCheckpoints as Record<string, unknown>;
+      const branches: Partial<Record<BranchPointId, Snapshot>> = {};
+      for (const id of BRANCH_POINT_IDS) {
+        if (!hasOwnKey(rawBranches, id)) continue;
+        const branchCp = parseSnapshot(rawBranches[id]);
+        if (branchCp && branchCp.sceneId === id) branches[id] = branchCp;
+      }
+      if (Object.keys(branches).length > 0) state.branchCheckpoints = branches;
+    }
     return state;
   } catch {
     return null;
@@ -1371,6 +1391,7 @@ function EndingScreen({
   onBack,
   onReset,
   onRetryHearing,
+  onRestoreBranch,
   onHistory,
   onOpenReading,
 }: {
@@ -1381,9 +1402,13 @@ function EndingScreen({
   onBack: () => void;
   onReset: () => void;
   onRetryHearing: () => void;
+  onRestoreBranch: (id: BranchPointId) => void;
   onHistory: () => void;
   onOpenReading: () => void;
 }) {
+  const branchPoints = BRANCH_POINTS.filter(
+    (point) => state.branchCheckpoints?.[point.id]?.sceneId === point.id,
+  );
   const extra =
     ending.variants
       ?.filter((v) => matchCondition(v.when, state))
@@ -1550,6 +1575,33 @@ function EndingScreen({
           </div>
         </section>
 
+        {branchPoints.length > 0 && (
+          <section className="branch-return" aria-labelledby="branch-return-title">
+            <div className="debrief-head">
+              <p className="debrief-kicker">Coba jalan lain</p>
+              <h2 id="branch-return-title">Kembali ke Titik Cabang</h2>
+            </div>
+            <p className="branch-return-lead">
+              Pilih keputusan penting yang sudah kau lewati. Berkas dan statistik kembali seperti
+              saat itu, jadi kau bisa membuka akhir lain tanpa mengulang seluruh cerita.
+            </p>
+            <div className="branch-return-grid">
+              {branchPoints.map((point) => (
+                <button
+                  key={point.id}
+                  type="button"
+                  className="branch-card"
+                  onClick={() => onRestoreBranch(point.id)}
+                >
+                  <span className="branch-card-kicker">{point.title}</span>
+                  <strong>{point.label}</strong>
+                  <span className="branch-card-hint">{point.hint}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
         <div className="ending-actions">
           {state.checkpoint && (
             <button type="button" className="btn btn-primary" onClick={onBack}>
@@ -1645,8 +1697,8 @@ function EndingScreen({
           </ul>
         </div>
         <p className="collection-note">
-          Kembali ke persidangan untuk mencoba keputusan lain, ulangi bantahan untuk mencoba bukti
-          lain, atau ulangi dari awal untuk menemukan bukti yang terlewat.
+          Kembali ke titik cabang, persidangan, atau bantahan untuk mencoba jalan lain tanpa
+          mengulang seluruh cerita, atau ulangi dari awal untuk menemukan bukti yang terlewat.
           {unlocked.length >= ENDING_HINT_THRESHOLD &&
             ' Teka-teki pada kartu tersegel adalah petunjuk arah, bukan syarat lengkap.'}
         </p>
@@ -1719,6 +1771,14 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [state?.sceneId, state?.endingId]);
+
+  useEffect(() => {
+    setState((prev) => {
+      if (!prev || prev.endingId) return prev;
+      const remembered = rememberBranchPoint(prev);
+      return remembered === prev ? prev : remembered;
+    });
+  }, [state?.sceneId]);
 
   useEffect(() => {
     if (!modal && !evidenceSheet) return;
@@ -1832,14 +1892,18 @@ export default function App() {
     items.push(...newMedalNotices(nextState.flags, unlocked, medals));
 
     pushNotices(items);
-    setState(carryHearingStart(state, rememberHearingStart(nextState)));
+    const withHearing = carryHearingStart(state, rememberHearingStart(nextState));
+    setState(rememberBranchPoint(carryBranchPoints(state, withHearing)));
   };
 
   const handleNext = () => {
     if (!state) return;
     const scene = SCENES[state.sceneId];
     if (!scene.next) return;
-    setState(rememberHearingStart({ ...state, sceneId: scene.next }));
+    const withHearing = { ...state, sceneId: scene.next };
+    setState(
+      rememberBranchPoint(carryBranchPoints(state, rememberHearingStart(withHearing))),
+    );
   };
 
   const handleBackToHearing = () => {
@@ -1860,7 +1924,7 @@ export default function App() {
         flags: [...state.hearingCheckpoint.flags],
       };
     }
-    setState(next);
+    setState(carryBranchPoints(state, next));
     setNotices([]);
   };
 
@@ -1870,6 +1934,15 @@ export default function App() {
     if (!restarted) return;
     setState(restarted);
     setNotices([]);
+  };
+
+  const handleRestoreBranch = (id: BranchPointId) => {
+    if (!state) return;
+    const restored = restoreBranchPoint(state, id);
+    if (!restored) return;
+    setState(restored);
+    setNotices([]);
+    window.scrollTo(0, 0);
   };
 
   const ending = state?.endingId ? ENDINGS[state.endingId] : null;
@@ -1904,6 +1977,7 @@ export default function App() {
           onBack={handleBackToHearing}
           onReset={handleReset}
           onRetryHearing={handleRetryHearing}
+          onRestoreBranch={handleRestoreBranch}
           onHistory={() => setModal('history')}
           onOpenReading={() => setModal('reading')}
         />

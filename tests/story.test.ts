@@ -2,6 +2,8 @@ import { strict as assert } from 'node:assert';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import {
+  BRANCH_POINTS,
+  BRANCH_POINT_IDS,
   CHAPTERS,
   ENDINGS,
   ENDING_HINTS,
@@ -31,11 +33,14 @@ import {
   resolveEnding,
 } from '../src/story.ts';
 import {
+  carryBranchPoints,
   carryHearingStart,
   getChoiceLockReason,
   getVisibleChoices,
   recordPresentedEvidence,
+  rememberBranchPoint,
   rememberHearingStart,
+  restoreBranchPoint,
   restoreHearingStart,
 } from '../src/rules.ts';
 import {
@@ -983,6 +988,154 @@ test('bantahan dapat diulang dari putusan atau akhir dengan berkas semula', () =
     null,
     'Tanpa titik pulih, tombol ulang bantahan tidak boleh mengubah keadaan.',
   );
+});
+
+test('titik cabang penting tersimpan dan dapat dipulihkan dari layar akhir', () => {
+  assert.deepEqual(BRANCH_POINT_IDS, ['regol', 'hub_selidik', 'bab3_1', 'bab3_2']);
+  for (const point of BRANCH_POINTS) {
+    const scene = SCENES[point.id];
+    assert.ok(scene, `Adegan titik cabang ${point.id} harus ada.`);
+    assert.ok((scene.choices?.length ?? 0) > 0, `Titik cabang ${point.id} harus punya pilihan.`);
+    assert.ok(point.label.length > 0 && point.hint.length > 0, 'Titik cabang harus punya label dan petunjuk.');
+  }
+
+  const regol = stateWith({
+    sceneId: 'regol',
+    trust: 54,
+    bond: 36,
+    evidence: ['surat_sandi'],
+    flags: ['peti_ibunda'],
+    tones: { nalar: 2, rasa: 1, nyali: 0, siasat: 0 },
+  });
+  const atRegol = rememberBranchPoint(regol);
+  assert.deepEqual(atRegol.branchCheckpoints?.regol, cleanSnapshot(regol));
+  assert.equal(
+    rememberBranchPoint({ ...atRegol, trust: 90 }).branchCheckpoints?.regol?.trust,
+    54,
+    'Titik cabang pertama tidak boleh tertimpa saat cerita berjalan.',
+  );
+
+  const atHub = rememberBranchPoint(
+    carryBranchPoints(
+      atRegol,
+      stateWith({
+        sceneId: 'hub_selidik',
+        trust: 54,
+        bond: 38,
+        evidence: ['surat_sandi', 'halaman_buku'],
+        flags: ['tahu_sekolah_ayu'],
+      }),
+    ),
+  );
+  assert.ok(atHub.branchCheckpoints?.regol, 'Titik cabang lama harus terbawa.');
+  assert.deepEqual(atHub.branchCheckpoints?.hub_selidik?.evidence, ['surat_sandi', 'halaman_buku']);
+  assert.deepEqual(atHub.branchCheckpoints?.hub_selidik?.flags, ['tahu_sekolah_ayu']);
+
+  const atBab31 = rememberBranchPoint(
+    carryBranchPoints(
+      atHub,
+      stateWith({
+        sceneId: 'bab3_1',
+        trust: 56,
+        bond: 42,
+        evidence: ['surat_sandi', 'halaman_buku', 'tiket_gadai'],
+        flags: ['kepatihan_selesai', 'loji_selesai', 'tamansari_selesai'],
+        tones: { nalar: 4, rasa: 2, nyali: 1, siasat: 2 },
+      }),
+    ),
+  );
+  const atBab32 = rememberBranchPoint(
+    carryBranchPoints(
+      atBab31,
+      stateWith({
+        sceneId: 'bab3_2',
+        trust: 60,
+        bond: 45,
+        evidence: ['surat_sandi', 'halaman_buku', 'tiket_gadai', 'daftar_imogiri'],
+        flags: ['kepatihan_selesai', 'loji_selesai', 'tamansari_selesai', 'dengar_wirakusuma'],
+        tones: { nalar: 5, rasa: 2, nyali: 1, siasat: 2 },
+      }),
+    ),
+  );
+  assert.ok(atBab32.branchCheckpoints?.bab3_1);
+  assert.ok(atBab32.branchCheckpoints?.bab3_2);
+
+  const endingState: GameState = {
+    ...atBab32,
+    sceneId: 'sidang_putusan',
+    endingId: 'adil',
+    finalResolve: 'expose',
+    presentedEvidence: ['surat_sandi'],
+    checkpoint: cleanSnapshot(stateWith({ sceneId: 'sidang_putusan', trust: 60, bond: 45 })),
+    hearingCheckpoint: {
+      sceneId: 'sidang_bantah_1',
+      trust: 60,
+      bond: 45,
+      evidence: [],
+      flags: [],
+      tones: createToneCounts(),
+    },
+  };
+
+  const backToHub = restoreBranchPoint(endingState, 'hub_selidik');
+  assert.ok(backToHub, 'Titik cabang Peta Penyelidikan harus dapat dipulihkan.');
+  assert.equal(backToHub.sceneId, 'hub_selidik');
+  assert.equal(backToHub.trust, 54);
+  assert.equal(backToHub.bond, 38);
+  assert.deepEqual(backToHub.evidence, ['surat_sandi', 'halaman_buku']);
+  assert.deepEqual(backToHub.flags, ['tahu_sekolah_ayu']);
+  assert.equal(backToHub.endingId, undefined);
+  assert.equal(backToHub.finalResolve, undefined);
+  assert.equal(backToHub.presentedEvidence, undefined);
+  assert.equal(backToHub.checkpoint, undefined);
+  assert.equal(backToHub.hearingCheckpoint, undefined);
+  assert.ok(backToHub.branchCheckpoints?.regol);
+  assert.ok(backToHub.branchCheckpoints?.hub_selidik);
+  assert.equal(backToHub.branchCheckpoints?.bab3_1, undefined, 'Titik cabang sesudahnya harus dibuang.');
+  assert.equal(backToHub.branchCheckpoints?.bab3_2, undefined, 'Titik cabang sesudahnya harus dibuang.');
+
+  const backToRegol = restoreBranchPoint(endingState, 'regol');
+  assert.ok(backToRegol);
+  assert.deepEqual(Object.keys(backToRegol.branchCheckpoints ?? {}), ['regol']);
+  assert.equal(restoreBranchPoint(stateWith({ sceneId: 'sidang_putusan' }), 'regol'), null);
+
+  const retryHearing = restoreHearingStart(endingState);
+  assert.ok(retryHearing);
+  assert.ok(retryHearing.branchCheckpoints?.regol, 'Ulangi bantahan harus mempertahankan titik cabang.');
+  assert.ok(retryHearing.branchCheckpoints?.bab3_2);
+
+  const parsed = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang_putusan',
+      trust: 50,
+      bond: 30,
+      evidence: ['surat_sandi'],
+      flags: [],
+      branchCheckpoints: {
+        regol: {
+          sceneId: 'regol',
+          trust: 51,
+          bond: 33,
+          evidence: ['surat_sandi'],
+          flags: ['peti_ibunda'],
+        },
+        hub_selidik: { sceneId: 'bab3_1', trust: 52, bond: 34, evidence: [], flags: [] },
+        bab3_1: 'toString',
+        bab3_2: { sceneId: '__proto__', trust: 50, bond: 30, evidence: [], flags: [] },
+        toString: { sceneId: 'regol', trust: 50, bond: 30, evidence: [], flags: [] },
+      },
+    }),
+  );
+  assert.ok(parsed);
+  assert.deepEqual(Object.keys(parsed.branchCheckpoints ?? {}), ['regol']);
+  assert.equal(parsed.branchCheckpoints?.regol?.trust, 51);
+  assert.deepEqual(parsed.branchCheckpoints?.regol?.flags, ['peti_ibunda']);
+
+  const badBranches = parseSavedGame(
+    JSON.stringify({ sceneId: 'sidang', branchCheckpoints: [] }),
+  );
+  assert.ok(badBranches);
+  assert.equal(badBranches.branchCheckpoints, undefined);
 });
 
 test('keempat belas akhir dan semua varian epilog dapat dicapai', () => {

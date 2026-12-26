@@ -3119,6 +3119,77 @@ button {
   color: #6b5d4c;
 }
 
+.branch-return {
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(90, 65, 30, 0.18);
+}
+
+.branch-return-lead {
+  max-width: 620px;
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #5e5344;
+}
+
+.branch-return-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.branch-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(90, 65, 30, 0.22);
+  background: rgba(255, 252, 246, 0.55);
+  color: #2b241c;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.branch-card:hover {
+  border-color: #9b6a2f;
+  background: rgba(255, 252, 246, 0.85);
+  transform: translateY(-1px);
+}
+
+.branch-card:focus-visible {
+  outline: 2px solid #9b6a2f;
+  outline-offset: 2px;
+}
+
+.branch-card-kicker {
+  font-family: var(--font-title);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #7a2b2f;
+}
+
+.branch-card strong {
+  font-family: var(--font-serif);
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.branch-card-hint {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #5e5344;
+}
+
 .ending-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3770,6 +3841,10 @@ button {
   .debrief-decisions li {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+
+  .branch-return-grid {
+    grid-template-columns: 1fr;
   }
 
   .ending-actions .btn {

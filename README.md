@@ -14,6 +14,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Peran f 50.000: dari f 125.000 yang hilang, f 75.000 sudah dibagikan kepada 127 keluarga di Imogiri dan f 50.000 masih tersimpan di gudang beras Beringharjo. Mengamankan f 50.000 membuka pilihan untuk membawanya langsung ke Imogiri (Akhir XI).
 - Watak Wira: setiap pilihan bergaya nalar, rasa, nyali, atau siasat dihitung. Gaya yang paling sering dipilih menjadi watak Wira, lalu memengaruhi dialog sidang, reaksi Ayu dan Sinuhun, serta epilog akhir. Watak dan hitungannya tampil di Berkas Perkara dan layar akhir.
 - Sidang akhir dengan dua putaran bantahan: ajukan bukti yang dimiliki untuk memengaruhi kepercayaan Sinuhun.
+- Kembali ke titik cabang penting: dari layar akhir, pemain bisa kembali ke Regol Utara, Peta Penyelidikan, Ruang Brankas, atau Dua Jam Sebelum Fajar dengan berkas dan statistik seperti saat itu. Pemain dapat membuka akhir lain tanpa mengulang seluruh cerita.
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
 - Peta petunjuk di Arsip Akhir: setelah tiga akhir terbuka, setiap kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya.
@@ -81,6 +82,11 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
 ## Change Log
+
+### 2026-12-26 — Kembali ke Titik Cabang Penting
+- Menambahkan pilihan di layar akhir untuk kembali ke empat titik cabang penting: Regol Utara (Bab I), Peta Penyelidikan (Bab II), Ruang Brankas (Bab III), dan Dua Jam Sebelum Fajar (Bab III). Berkas, kepercayaan, ikatan, bendera, dan hitungan watak kembali seperti saat titik cabang itu pertama dimasuki.
+- Titik cabang tersimpan di save dan tetap ada saat memakai tombol Kembali ke Persidangan atau Ulangi Bantahan. Bila pemain kembali ke titik cabang yang lebih awal, titik cabang sesudahnya dibuang.
+- Menambahkan `BRANCH_POINTS`, `BRANCH_POINT_IDS`, dan `BranchPointId` di `src/story.ts`; `rememberBranchPoint`, `carryBranchPoints`, dan `restoreBranchPoint` di `src/rules.ts`; tampilan kartu titik cabang di layar akhir; serta tes di `tests/story.test.ts`.
 
 ### 2026-12-26 — Pemeriksa Jangkauan Cerita
 - Menambahkan `scripts/check-reachability.mjs` dan perintah `npm run check:reachability`. Skrip mencoba semua pilihan dan memastikan setiap adegan, bukti, bendera, akhir, dan medali dapat dicapai.
