@@ -39,6 +39,27 @@ npm run dev
 
 Buka `http://localhost:3000`. Build produksi memakai `npm run build`. Tes cerita memakai `npm test`.
 
+## Pemeriksa jangkauan
+
+Skrip `scripts/check-reachability.mjs` mencoba semua pilihan yang bisa diambil dari awal cerita. Skrip memakai `src/story.ts` dan `src/rules.ts` yang sama dengan permainan. Tujuannya memastikan setiap adegan, bukti, bendera, akhir, dan medali bisa dicapai pemain.
+
+Jalankan:
+
+```bash
+npm run check:reachability
+```
+
+Skrip tidak mengubah berkas. Skrip selesai dalam beberapa detik.
+
+Arti keluaran:
+
+- `Keadaan diperiksa` — jumlah keadaan permainan yang ditelusuri. Keadaan berisi adegan, kepercayaan Sinuhun, ikatan dengan Ayu, bukti, dan bendera yang relevan.
+- `Keadaan setara dilewati` — jumlah keadaan yang dibuang karena sudah tercakup keadaan lain. Keadaan lain itu punya bukti lebih banyak serta kepercayaan dan ikatan tidak lebih rendah. Akhir gagal dan setengah dicari terpisah karena bergantung pada berkas yang lemah.
+- `Pilihan dicoba` — jumlah pilihan yang diuji dari semua keadaan.
+- `Adegan`, `Bukti`, `Bendera`, `Akhir`, `Medali` — jumlah yang tercapai dari jumlah yang diharapkan. Tanda `lengkap` berarti semuanya tercapai. Tanda `BELUM LENGKAP` disertai daftar `Belum tercapai` berarti ada yang belum bisa dicapai.
+
+Bila semua tercapai, skrip menutup dengan pesan `Semua adegan, bukti, bendera, akhir, dan medali dapat dicapai.` dan kode keluar 0. Bila ada yang belum tercapai, skrip memberi kode keluar 1, sehingga cocok dipakai di pemeriksaan otomatis.
+
 ## Struktur
 
 - `src/story.ts` — naskah, pilihan, bukti, dan akhir.
@@ -46,6 +67,7 @@ Buka `http://localhost:3000`. Build produksi memakai `npm run build`. Tes cerita
 - `src/App.tsx` — antarmuka dan alur permainan.
 - `src/styles.css` — tata visual.
 - `tests/story.test.ts` — tes otomatis untuk adegan, pilihan terkunci, bukti, dan akhir.
+- `scripts/check-reachability.mjs` — pemeriksa jangkauan semua adegan, bukti, bendera, akhir, dan medali.
 - `public/images` — ilustrasi dan motif.
 
 ## Latar sejarah
@@ -59,6 +81,10 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
 
 ## Change Log
+
+### 2026-12-26 — Pemeriksa Jangkauan Cerita
+- Menambahkan `scripts/check-reachability.mjs` dan perintah `npm run check:reachability`. Skrip mencoba semua pilihan dan memastikan setiap adegan, bukti, bendera, akhir, dan medali dapat dicapai.
+- Menambahkan penjelasan skrip, cara menjalankannya, dan arti keluarannya di README.
 
 ### 2026-12-24 — Medali Carik di Arsip Akhir
 - Setiap pilihan penting dan akhir yang terbuka kini memberi medali. Ada sepuluh medali pilihan, misalnya Penjaga Peti, Mata Angka Tujuh, Saksi di Bawah Beringin, dan Tolak Tawaran Loji, serta enam medali akhir, misalnya Segel Pertama, Tiga Kejutan, dan Arsip Lengkap.
