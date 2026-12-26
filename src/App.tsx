@@ -207,10 +207,18 @@ export function parseSavedGame(raw: string | null): GameState | null {
       trust: typeof parsed.trust === 'number' ? clamp(parsed.trust) : base.trust,
       bond: typeof parsed.bond === 'number' ? clamp(parsed.bond) : base.bond,
       evidence: Array.isArray(parsed.evidence)
-        ? parsed.evidence.filter((id): id is EvidenceId => typeof id === 'string' && hasOwnKey(EVIDENCE, id))
+        ? Array.from(
+            new Set(
+              parsed.evidence.filter(
+                (id): id is EvidenceId => typeof id === 'string' && hasOwnKey(EVIDENCE, id),
+              ),
+            ),
+          )
         : [],
       flags: Array.isArray(parsed.flags)
-        ? parsed.flags.filter((flag): flag is string => typeof flag === 'string')
+        ? Array.from(
+            new Set(parsed.flags.filter((flag): flag is string => typeof flag === 'string')),
+          )
         : [],
       tones: parseToneCounts(parsed.tones),
     };
@@ -241,10 +249,18 @@ export function parseSavedGame(raw: string | null): GameState | null {
         trust: typeof cp.trust === 'number' ? clamp(cp.trust) : base.trust,
         bond: typeof cp.bond === 'number' ? clamp(cp.bond) : base.bond,
         evidence: Array.isArray(cp.evidence)
-          ? cp.evidence.filter((id): id is EvidenceId => typeof id === 'string' && hasOwnKey(EVIDENCE, id))
+          ? Array.from(
+              new Set(
+                cp.evidence.filter(
+                  (id): id is EvidenceId => typeof id === 'string' && hasOwnKey(EVIDENCE, id),
+                ),
+              ),
+            )
           : [],
         flags: Array.isArray(cp.flags)
-          ? cp.flags.filter((flag): flag is string => typeof flag === 'string')
+          ? Array.from(
+              new Set(cp.flags.filter((flag): flag is string => typeof flag === 'string')),
+            )
           : [],
         tones: parseToneCounts(cp.tones),
       };

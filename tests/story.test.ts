@@ -1418,6 +1418,39 @@ test('parsing save rusak hanya menerima kunci milik objek sendiri', () => {
   );
 });
 
+test('parsing save membuang duplikat evidence dan flags di state dan snapshot', () => {
+  const parsed = parseSavedGame(
+    JSON.stringify({
+      sceneId: 'sidang_putusan',
+      trust: 50,
+      bond: 30,
+      evidence: ['surat_sandi', 'peta_gudang', 'surat_sandi', 'tiket_gadai', 'peta_gudang'],
+      flags: ['uang_50_diselamatkan', 'warni_teman', 'uang_50_diselamatkan'],
+      checkpoint: {
+        sceneId: 'sidang_putusan',
+        trust: 40,
+        bond: 20,
+        evidence: ['surat_sandi', 'surat_sandi', 'brankas_paksa', 'brankas_paksa'],
+        flags: ['peti_ibunda', 'peti_ibunda', 'warni_teman'],
+      },
+      hearingCheckpoint: {
+        sceneId: 'sidang_bantah_1',
+        trust: 35,
+        bond: 25,
+        evidence: ['kunci_rangkap', 'kunci_rangkap', 'surat_sandi'],
+        flags: ['baca_surat_ayah', 'baca_surat_ayah'],
+      },
+    }),
+  );
+  assert.ok(parsed);
+  assert.deepEqual(parsed.evidence, ['surat_sandi', 'peta_gudang', 'tiket_gadai']);
+  assert.deepEqual(parsed.flags, ['uang_50_diselamatkan', 'warni_teman']);
+  assert.deepEqual(parsed.checkpoint?.evidence, ['surat_sandi', 'brankas_paksa']);
+  assert.deepEqual(parsed.checkpoint?.flags, ['peti_ibunda', 'warni_teman']);
+  assert.deepEqual(parsed.hearingCheckpoint?.evidence, ['kunci_rangkap', 'surat_sandi']);
+  assert.deepEqual(parsed.hearingCheckpoint?.flags, ['baca_surat_ayah']);
+});
+
 test('resolveEnding memilih akhir sesuai kekuatan berkas', () => {
   const strongEvidence: EvidenceId[] = [
     'surat_sandi',
