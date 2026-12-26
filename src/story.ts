@@ -2804,6 +2804,18 @@ export const SCENES: Record<SceneId, Scene> = {
         ],
       },
       {
+        when: { flags: ['tahu_akta_1879'] },
+        paragraphs: [
+          'Suryalaga menyebut kata “kontrak tanah”, dan kau menjawab dengan suara tenang sambil menoleh kepada Van Loenen. “Aku pernah membaca akta tanah Imogiri tahun 1879, Meneer. Nama Tuan ada di situ. Nama Wirakusuma juga.” Van Loenen terdiam. Suryalaga menyilangkan tangan, menikmati keheningan itu. Wirakusuma berdiri kaku di dekat pintu, menatap lantai.',
+        ],
+      },
+      {
+        when: { flags: ['tahu_pangeran_setia'] },
+        paragraphs: [
+          'Suryalaga menjawab tuduhan Van Loenen dengan suara tenang. “Pangeran yang lapar memang mudah dibeli, Meneer. Sayangnya kau salah membaca siapa yang lapar.” Ia melirikmu sekilas. Kau ingat serambi batu di Tamansari dan surat bercap Sinuhun di balik kainnya. Kau tidak menyebut rahasia itu, tetapi kini kau tahu umpan siapa yang sedang bermain di bangsal ini.',
+        ],
+      },
+      {
         when: { tone: 'nalar' },
         paragraphs: [
           'Sinuhun menatap tumpukan catatan di sampingmu. “Kau datang dengan angka, Carik,” kata beliau pelan. “Semoga angka-angka itu tidak berbohong di depan orang yang biasa mengubahnya.” Di belakang Wirakusuma, Ayu mengangguk sekali, seperti mengenali kebiasaanmu mencoret-coret tepi kertas sebelum bicara.',

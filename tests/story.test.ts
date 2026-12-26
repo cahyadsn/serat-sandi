@@ -1785,6 +1785,8 @@ test('cerita sela meninggalkan akibat di sidang, putusan, dan epilog', () => {
     ['sela_garebeg', 'dengar_gamelan'],
     ['sela_sekolah', 'tahu_sekolah_ayu'],
     ['sela_tulisan', 'ingat_tujuh'],
+    ['sela_akta', 'tahu_akta_1879'],
+    ['sela_pangeran', 'tahu_pangeran_setia'],
   ];
   const selaFlagNames = new Set(selaFlags.map(([, flag]) => flag));
   const allSela: SceneId[] = [
@@ -1900,8 +1902,31 @@ test('cerita sela meninggalkan akibat di sidang, putusan, dan epilog', () => {
 
   assert.deepEqual(
     sidangBranchFlags,
-    new Set(['peti_ibunda', 'tahu_sekolah_ayu', 'dengar_gamelan', 'ingat_tujuh', 'kemat_bercerita']),
+    new Set([
+      'peti_ibunda',
+      'tahu_sekolah_ayu',
+      'dengar_gamelan',
+      'ingat_tujuh',
+      'kemat_bercerita',
+      'tahu_akta_1879',
+      'tahu_pangeran_setia',
+    ]),
     'Dialog sidang harus memakai penanda sela yang ditentukan.',
+  );
+
+  const aktaDialog = (SCENES.sidang.branches ?? []).find((branch) =>
+    branch.when.flags?.includes('tahu_akta_1879'),
+  );
+  assert.ok(
+    aktaDialog?.paragraphs.some((paragraph) => paragraph.includes('1879')),
+    'Dialog sidang harus menyebut akta 1879 dari cerita sela arsip Kepatihan.',
+  );
+  const pangeranDialog = (SCENES.sidang.branches ?? []).find((branch) =>
+    branch.when.flags?.includes('tahu_pangeran_setia'),
+  );
+  assert.ok(
+    pangeranDialog?.paragraphs.some((paragraph) => paragraph.includes('umpan')),
+    'Dialog sidang harus memakai rahasia umpan Suryalaga dari cerita sela Tamansari.',
   );
 
   const pasarChoice = sceneChoice('sidang_putusan', 'jaringan Pasar Gedhe');
@@ -1935,7 +1960,7 @@ test('cerita sela meninggalkan akibat di sidang, putusan, dan epilog', () => {
         flag === 'tamansari_selesai',
     );
   }).length;
-  assert.equal(selaVariantCount, 13, 'Setiap cerita sela harus mengubah setidaknya satu varian epilog.');
+  assert.equal(selaVariantCount, 13, 'Varian epilog harus memakai penanda cerita sela yang ditentukan.');
 });
 
 test('arsip akhir menampilkan teka-teki tersegel setelah tiga akhir terbuka', () => {
