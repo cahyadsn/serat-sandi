@@ -13,7 +13,9 @@ export type ResolveKind =
   | 'kembalikan_tanah'
   | 'bela_wirakusuma'
   | 'akui_leluhur'
-  | 'bongkar_van_loenen';
+  | 'bongkar_van_loenen'
+  | 'bongkar_sekutu'
+  | 'buka_pangeran_setia';
 
 export const RESOLVE_KINDS: ResolveKind[] = [
   'expose',
@@ -29,6 +31,8 @@ export const RESOLVE_KINDS: ResolveKind[] = [
   'bela_wirakusuma',
   'akui_leluhur',
   'bongkar_van_loenen',
+  'bongkar_sekutu',
+  'buka_pangeran_setia',
 ];
 
 export type EndingId =
@@ -45,7 +49,9 @@ export type EndingId =
   | 'imogiri'
   | 'tangan_dalem'
   | 'nama_pertama'
-  | 'buku_kedua';
+  | 'buku_kedua'
+  | 'sekutu_lama'
+  | 'pangeran_setia';
 
 export type EvidenceId =
   | 'surat_sandi'
@@ -78,6 +84,7 @@ export type SceneId =
   | 'hub_selidik'
   | 'kepatihan_1'
   | 'kepatihan_2'
+  | 'sela_akta'
   | 'loji_1'
   | 'loji_2'
   | 'tamansari_1'
@@ -85,6 +92,7 @@ export type SceneId =
   | 'sela_sekolah'
   | 'sela_warung'
   | 'sela_imogiri'
+  | 'sela_pangeran'
   | 'bab3_1'
   | 'bab3_2'
   | 'bab3_3'
@@ -648,6 +656,10 @@ export const RESOLVE_OUTCOME: Record<ResolveKind, string> = {
     'Mengakui nama keluarga sendiri sebagai nama pertama di daftar Imogiri dan menghadap sebagai ahli waris pemilik tanah.',
   bongkar_van_loenen:
     'Membongkar buku rekening pribadi Van Loenen dan menunjukkan bahwa dana gelap masuk ke kantongnya sendiri.',
+  bongkar_sekutu:
+    'Membentangkan akta perampasan tanah 1879 dan menunjukkan bahwa Wirakusuma serta Van Loenen adalah sekutu sejak awal.',
+  buka_pangeran_setia:
+    'Menyerahkan berkas kepada Suryalaga dan mengungkap bahwa ambisinya adalah umpan rahasia bagi sindikat gula.',
 };
 
 export function resolveEnding(
@@ -695,6 +707,10 @@ export function resolveEnding(
       return { endingId: 'nama_pertama', extraFlags: [] };
     case 'bongkar_van_loenen':
       return { endingId: 'buku_kedua', extraFlags: [] };
+    case 'bongkar_sekutu':
+      return { endingId: 'sekutu_lama', extraFlags: [] };
+    case 'buka_pangeran_setia':
+      return { endingId: 'pangeran_setia', extraFlags: [] };
   }
 }
 
@@ -713,6 +729,8 @@ export const ENDING_ORDER: EndingId[] = [
   'tangan_dalem',
   'nama_pertama',
   'buku_kedua',
+  'sekutu_lama',
+  'pangeran_setia',
 ];
 
 export const ENDING_HINT_THRESHOLD = 3;
@@ -746,6 +764,10 @@ export const ENDING_HINTS: Record<EndingId, string> = {
     'Ada satu nama keluarga di baris pertama daftar 127 nama. Akui itu di sidang.',
   buku_kedua:
     'Bongkar buku rekening pribadi Van Loenen dengan buku dana gelap, slip setoran, dan salinan kontrak, atau mintalah Rara Warni bersaksi.',
+  sekutu_lama:
+    'Baca akta tanah Imogiri tahun 1879 di arsip Kepatihan, pegang daftar 127 nama, lalu tunjukkan dua tanda tangan di akta itu di depan sidang.',
+  pangeran_setia:
+    'Diam dan dengarkan pengakuan Suryalaga di Tamansari, lalu pegang daftar 127 nama dan ungkap perannya di sidang.',
 };
 
 export function getEndingHint(endingId: EndingId, unlockedCount: number): string | null {
@@ -769,6 +791,7 @@ export type MedalId =
   | 'setengah_arsip'
   | 'arsip_lengkap'
   | 'tiga_kejutan'
+  | 'lima_kejutan'
   | 'kebenaran_penuh';
 
 export type MedalKind = 'pilihan' | 'akhir';
@@ -805,6 +828,7 @@ export const MEDAL_ORDER: MedalId[] = [
   'setengah_arsip',
   'arsip_lengkap',
   'tiga_kejutan',
+  'lima_kejutan',
   'kebenaran_penuh',
 ];
 
@@ -909,7 +933,7 @@ export const MEDALS: Record<MedalId, MedalDef> = {
     id: 'setengah_arsip',
     kind: 'akhir',
     title: 'Setengah Arsip',
-    description: 'Membuka tujuh dari empat belas akhir di Arsip Akhir.',
+    description: 'Membuka tujuh dari keenam belas akhir di Arsip Akhir.',
     hint: 'Separuh rahasia arsip sudah tersingkap.',
     minEndings: 7,
   },
@@ -917,9 +941,9 @@ export const MEDALS: Record<MedalId, MedalDef> = {
     id: 'arsip_lengkap',
     kind: 'akhir',
     title: 'Arsip Lengkap',
-    description: 'Membuka keempat belas akhir di Arsip Akhir.',
+    description: 'Membuka keenam belas akhir di Arsip Akhir.',
     hint: 'Setiap kartu tersegel masih menunggu dibuka.',
-    minEndings: 14,
+    minEndings: 16,
   },
   tiga_kejutan: {
     id: 'tiga_kejutan',
@@ -929,6 +953,15 @@ export const MEDALS: Record<MedalId, MedalDef> = {
       'Membuka tiga akhir twist: Tangan Kanan Dalem, Nama Pertama di Daftar, dan Buku Kedua Tuan Van Loenen.',
     hint: 'Tiga akhir menyimpan kejutan yang paling dalam.',
     endings: ['tangan_dalem', 'nama_pertama', 'buku_kedua'],
+  },
+  lima_kejutan: {
+    id: 'lima_kejutan',
+    kind: 'akhir',
+    title: 'Lima Kejutan',
+    description:
+      'Membuka kelima akhir twist: Tangan Kanan Dalem, Nama Pertama di Daftar, Buku Kedua Tuan Van Loenen, Sekutu Sejak 1879, dan Pangeran yang Menjaga.',
+    hint: 'Kelima akhir twist sudah menyingkap rahasia yang paling dalam.',
+    endings: ['tangan_dalem', 'nama_pertama', 'buku_kedua', 'sekutu_lama', 'pangeran_setia'],
   },
   kebenaran_penuh: {
     id: 'kebenaran_penuh',
@@ -1572,6 +1605,68 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     verdict:
       'Musuh yang paling kau takuti ternyata mencuri dari kantornya sendiri. Kraton selamat, Batavia membuka lemari besinya, dan kau tetap di Kepatihan dengan cara mencatat yang baru.',
   },
+  sekutu_lama: {
+    id: 'sekutu_lama',
+    roman: 'XV',
+    title: 'Sekutu Sejak 1879',
+    kicker: 'Akhir XV · Dua tangan di akta lama',
+    summary:
+      'Wirakusuma dan Van Loenen pernah menandatangani akta perampasan yang sama. Pencuri yang membagi uang kepada rakyat ternyata ikut membuka jalan bagi sindikat gula sejak 1879.',
+    paragraphs: [
+      'Kau meletakkan salinan akta 1879 di samping tiket gadai, surat penarikan, dan salinan kontrak pengawas. “Akta ini ditandatangani Kanjeng Raden Tumenggung Wirakusuma,” katamu. “Tanda tangannya sama dengan tanda tangan di surat penarikan. Dan di kolom penerima kuasa ada nama H. van Loenen. Ayahku hanya saksi yang menyalinnya.”',
+      'Ruang bangsal hening. Wirakusuma memandang kertas itu lama sekali, lalu mengangguk. “Aku masih dua puluh tahun,” katanya pelan. “Aku mengira dengan ikut mengesahkan akta itu aku bisa membantu keluarga-keluarga di Imogiri. Belanda memberi bagian, dan aku menerima. Setelah itu aku tidak pernah bisa berhenti membayar.” Van Loenen bangkit dan menyebut akta itu palsu, tetapi Sinuhun sudah membandingkan angka tujuh tanpa ekor pada tanda tangan itu dengan buku besar Kepatihan.',
+      '“Kau mencuri untuk menutup pencurianmu sendiri,” kata Sinuhun kepada Wirakusuma. “Dan kau, Meneer, kau mencuri dari takhta yang kau katakan ingin kau jaga.” Beliau memerintahkan agar akta 1879 dan seluruh buku setoran diserahkan kepada pemeriksa yang dikirim dari Batavia, bukan kepada kantor Residen.',
+      'Van Loenen dikirim pulang dengan kapal Pos. Wirakusuma diadili di Kraton untuk dua perkara sekaligus: perampasan tanah tahun 1879 dan pengambilan kas tahun 1912. Namanya tidak dibersihkan. Tanah di Imogiri dikembalikan kepada 127 keluarga dengan surat kekancingan, dan rancangan pengawas keuangan ditarik kembali karena orang yang menandatanganinya sudah terbukti mencuri.',
+      'Kau kembali ke meja carik. Di rak arsip, bundel akta 1879 tidak lagi tersembunyi di belakang peta batas desa. Setiap kali membuka lemari itu, kau ingat bahwa keadilan tidak pernah cukup dibayar dengan uang curian, dan bahwa dua orang yang paling bersalah malam itu pernah duduk di meja yang sama tiga puluh tiga tahun lalu.',
+    ],
+    variants: [
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Ayu menunggumu di bawah beringin keesokan paginya. “Ayahku bukan orang suci,” katanya. “Tetapi aku tidak menyangka kau akan menemukan tanda tangan ayahku di akta yang sama.” Ia menggandeng lenganmu, lalu mengajakmu berjalan ke arah Pasar Gedhe. “Aku butuh waktu,” lanjutnya. “Tetapi aku tidak ingin menghadapinya sendirian.”',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu meninggalkan Yogyakarta tanpa berpamitan. Seorang abdi dalem menyerahkan catatan pendek di mejamu: “Ayahku membayar dua kali untuk kesalahan yang sama. Aku tidak bisa membencimu karena menemukan keduanya.” Kau melipat catatan itu dan menyimpannya di dalam bundel akta 1879.',
+        ],
+      },
+    ],
+    verdict:
+      'Pencuri yang membagi uang kepada rakyat ikut menandatangani perampasan tanah pada 1879. Kraton menjatuhkan dua nama sekaligus, dan Imogiri tidak lagi berutang kepada siapa pun.',
+  },
+  pangeran_setia: {
+    id: 'pangeran_setia',
+    roman: 'XVI',
+    title: 'Pangeran yang Menjaga',
+    kicker: 'Akhir XVI · Umpan di balik takhta',
+    summary:
+      'Suryalaga tidak pernah ingin merebut takhta. Ia memakai kabar ambisinya sebagai umpan untuk menarik sindikat gula ke dalam perangkap, dan berkasmu menutup perangkap itu.',
+    paragraphs: [
+      'Kau meletakkan map itu di tangan Suryalaga, lalu berkata dengan suara yang terdengar sampai ke sudut bangsal: “Kanjeng Pangeran sudah bekerja untuk Dalem sejak sebelum perkara ini dimulai. Ia hanya berpura-pura lapar takhta supaya Loji Kebon mendekatinya.”',
+      'Suryalaga menerima map itu, lalu menyerahkannya kepada Sinuhun. “Ampun, Dalem. Umpan ini sudah selesai.” Dari balik kainnya ia mengeluarkan bundel surat: tawaran utang dari sindikat gula, janji komisi dari pabrik, dan permintaan Van Loenen agar ia meminjamkan nama untuk menekan Kraton. “Mereka mengira aku bisa dibeli,” katanya. “Mereka tidak tahu bahwa setiap huruf yang mereka kirim aku salin untuk kakakku.”',
+      'Van Loenen memucat. Rancangan kontrak pengawas keuangan yang ia bawa menjadi bukti terakhir: nama Suryalaga tercantum sebagai orang yang akan membantu pengawas Belanda masuk ke Kepatihan, dengan imbalan tanah-tanah Imogiri yang belum dibagikan. Sinuhun memerintahkan agar seluruh surat dan salinan kontrak dikirim kepada Gubernur Jenderal. Rancangan kontrak itu ditarik kembali ke Batavia.',
+      'Wirakusuma tetap diadili oleh Kraton, tetapi Sinuhun mengakui bahwa sebagian uang telah kembali kepada keluarga Imogiri. Hukumannya ringan. Suryalaga menolak hadiah dan meminta satu hal saja: sebuah panitia kecil untuk mendata kembali tanah-tanah Imogiri, dengan nama para janda dan petani di depan. “Aku memang ingin memerintah suatu hari,” katanya sesudah sidang. “Tetapi aku tidak mau memerintah dengan tanah yang dirampas dari orang yang sudah kehilangan segalanya.”',
+      'Kau diminta menyusun tata tertib baru untuk arsip Kepatihan. Setiap surat dicatat rangkap dua, dan setiap tanah dicatat dengan nama pemiliknya, bukan nama pejabat yang menandatanganinya. Di laci mejamu, kau menyimpan salinan surat Sinuhun kepada Suryalaga. Di kolom bawahnya ada satu baris pendek: “Jangan sampai ada yang tahu, termasuk Wira.”',
+    ],
+    variants: [
+      {
+        when: { minBond: 55 },
+        paragraphs: [
+          'Ayu mendengar semuanya dari belakang ayahnya. “Aku hampir percaya ia benar-benar ingin menikahiku,” katanya pelan, lalu tersenyum. “Hampir.” Ia menoleh kepadamu dengan wajah yang sudah lama tidak kau lihat di bawah beringin. “Kau berani menyerahkan berkas kepada orang yang kau curigai. Aku ingin belajar melakukan hal yang sama.”',
+        ],
+      },
+      {
+        when: { maxBond: 54 },
+        paragraphs: [
+          'Ayu pulang ke Bantul sebelum matahari terbenam. Beberapa minggu kemudian ia mengirim catatan pendek tanpa alamat pengirim: “Aku benci cara Suryalaga berbicara tentang aku. Tetapi aku lega ia tidak benar-benar ingin menikahiku, dan aku lega ayahku tidak dibeli Belanda.” Kau menyimpan catatan itu di samping salinan surat Sinuhun.',
+        ],
+      },
+    ],
+    verdict:
+      'Pangeran yang dikira lapar takhta ternyata memancing sindikat gula. Loji Kebon tumbang bukan karena ambisinya, melainkan karena kesetiaan yang berhasil kau baca.',
+  },
 };
 
 export const SCENES: Record<SceneId, Scene> = {
@@ -2083,6 +2178,29 @@ export const SCENES: Record<SceneId, Scene> = {
           addEvidence: ['tiket_gadai', 'surat_penarikan'],
           flags: ['kepatihan_selesai'],
         },
+        next: 'sela_akta',
+      },
+    ],
+  },
+
+  sela_akta: {
+    id: 'sela_akta',
+    chapter: 2,
+    title: 'Cerita Sela: Dua Tangan di Akta 1879',
+    location: 'Kepatihan — ruang arsip tanah',
+    date: 'Maret 1912 · pukul 20.25',
+    paragraphs: [
+      'Setelah melipat tiket gadai dan surat penarikan, kau tidak langsung keluar. Di rak paling bawah, di antara peta batas desa dan buku pajak bersampul kain, ada bundel akta tanah bertahun 1879. Debu menempel di talinya. Kau membuka simpulnya pelan-pelan.',
+      'Lembar pertama adalah akta sewa paksa dua bahu sawah di Imogiri untuk konsesi tebu. Di kolom penerima kuasa ada tanda tangan H. van Loenen, controller muda yang baru datang dari Batavia. Di kolom pejabat Kepatihan ada tangan yang sama dengan angka tujuh tanpa ekor di buku besar Kepatihan: Wirakusuma, saat itu masih juru tulis muda. Di kolom penyalin ada nama ayahmu, carik muda yang menyalin akta itu dengan tangan rapi.',
+      'Di sela lembar itu terselip kertas kecil berisi pembagian keuntungan pabrik gula: seperempat untuk kantor Residen, seperempat untuk Wirakusuma, dan setengah untuk pemegang konsesi. Angka-angka itu ditulis dua tangan, bergantian, seperti dua orang yang sudah lama bekerja di meja yang sama. Saksi pertama di akta itu adalah ayahmu.',
+      'Kau menutup bundel itu. Tiga puluh tiga tahun lalu, Wirakusuma tidak hanya mencatat perampasan tanah; ia ikut menyusunnya bersama orang yang sekarang ia sebut musuh. Uang yang ia bagi kepada 127 keluarga bukan sekadar keadilan. Itu juga utang yang ia bayar kepada tanah yang pernah ia jual dengan tangannya sendiri.',
+    ],
+    choices: [
+      {
+        text: 'Kembali ke meja carik. Bawa ingatan tentang akta itu.',
+        hint: 'Kau kini tahu bahwa Wirakusuma dan Van Loenen pernah menjadi sekutu.',
+        tone: 'nalar',
+        effects: { flags: ['tahu_akta_1879'] },
         next: 'hub_selidik',
       },
     ],
@@ -2318,7 +2436,7 @@ export const SCENES: Record<SceneId, Scene> = {
         hint: 'Amati apa yang ia sembunyikan.',
         tone: 'nalar',
         effects: { flags: ['suryalaga_diamati', 'tamansari_selesai'] },
-        next: 'hub_selidik',
+        next: 'sela_pangeran',
       },
       {
         text: 'Tanyakan tentang keluarga-keluarga Imogiri dan tanah yang dirampas tahun 1879.',
@@ -2353,6 +2471,29 @@ export const SCENES: Record<SceneId, Scene> = {
         hint: 'Kau membawa pemahaman baru tentang Imogiri, tanpa dokumen tambahan.',
         tone: 'nalar',
         effects: { flags: ['tamansari_selesai'], trust: 2 },
+        next: 'hub_selidik',
+      },
+    ],
+  },
+
+  sela_pangeran: {
+    id: 'sela_pangeran',
+    chapter: 2,
+    title: 'Cerita Sela: Umpan di Serambi Batu',
+    location: 'Tamansari — serambi batu di balik tembok',
+    date: 'Maret 1912 · pukul 18.15',
+    paragraphs: [
+      'Kau tetap diam. Suryalaga mengamati wajahmu lama sekali, lalu berjalan ke serambi batu yang gelap, di balik tembok berlumut. Dua priyayi muda berhenti di ambang lengkung, membiarkan kalian berdua. Suara air menetes dari kolam yang kering.',
+      '“Kau mengira aku ingin merebut takhta,” katanya tanpa tersenyum. “Itu yang ingin didengar Van Loenen. Seorang pangeran yang lapar lebih mudah dibeli daripada pangeran yang setia.” Ia mengeluarkan selembar surat berlipat dari balik kainnya. Cap pribadi Sinuhun terlihat di ujung kertas. “Kakakku meminta aku memancing mereka. Setiap utusan Loji yang datang kepadaku membawa tawaran, dan setiap tawaran itu aku catat.”',
+      '“Lalu tawaran pernikahan?” tanyamu. Suryalaga menunduk sebentar. “Ayah Ayu berutang kepada sindikat. Selama mereka mengira aku menginginkan Ayu, mereka tidak berani menyentuhnya. Aku tidak berniat menikahinya, dan aku tidak akan menyentuh perempuan yang tidak memilihku.” Ia melipat surat itu kembali. “Tetapi jangan sebut ini kepada siapa pun sebelum kau meletakkan berkasmu di depan Sinuhun. Umpan yang terbuka tidak lagi menjerat ikan.”',
+      'Angin malam membawa bau melati dari halaman. Untuk pertama kalinya, senyum Suryalaga terlihat lelah, bukan menang.',
+    ],
+    choices: [
+      {
+        text: 'Kembali ke meja carik. Simpan rahasia pangeran itu.',
+        hint: 'Kau tahu kini bahwa ambisi Suryalaga adalah umpan untuk sindikat gula.',
+        tone: 'siasat',
+        effects: { flags: ['tahu_pangeran_setia'] },
         next: 'hub_selidik',
       },
     ],
@@ -3054,6 +3195,22 @@ export const SCENES: Record<SceneId, Scene> = {
         resolve: 'bongkar_van_loenen',
         requires: { evidence: ['buku_dana_gelap'], flags: ['warni_teman'] },
         lockText: 'Kau harus memegang buku dana gelap dan sudah mendapat kepercayaan Rara Warni.',
+      },
+      {
+        text: 'Bentangkan akta 1879. Wirakusuma dan Van Loenen adalah sekutu sejak awal.',
+        hint: 'Dua tangan menandatangani perampasan tanah Imogiri pada 1879. Yang satu kini membagi uang, yang lain membagi janji.',
+        tone: 'nalar',
+        resolve: 'bongkar_sekutu',
+        requires: { evidence: ['daftar_imogiri'], flags: ['tahu_akta_1879'] },
+        lockText: 'Kau harus sudah membaca akta 1879 di arsip Kepatihan dan memegang daftar 127 nama.',
+      },
+      {
+        text: 'Serahkan berkas kepada Suryalaga. Ungkap bahwa ambisinya adalah umpan bagi sindikat gula.',
+        hint: 'Pangeran yang tampak lapar takhta ternyata bekerja untuk Sinuhun. Berkasmu menutup perangkap yang ia pasang sejak awal.',
+        tone: 'siasat',
+        resolve: 'buka_pangeran_setia',
+        requires: { evidence: ['daftar_imogiri'], flags: ['tahu_pangeran_setia'] },
+        lockText: 'Kau harus sudah mendengar pengakuan Suryalaga di Tamansari dan memegang daftar 127 nama.',
       },
     ],
   },

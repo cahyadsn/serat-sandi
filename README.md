@@ -6,9 +6,9 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 
 ## Fitur
 
-- 4 babak, 36 adegan (termasuk 11 cerita sela dan 2 putaran bantahan di sidang), 14 jenis bukti, dan 14 akhir.
-- Enam akhir tambahan di luar delapan akhir lama: IX Suara dari Pasar, X Tiga Ratus Gulden, XI Jalan Kembali ke Imogiri, XII Tangan Kanan Dalem, XIII Nama Pertama di Daftar, dan XIV Buku Kedua Tuan Van Loenen.
-- Tiga akhir terakhir adalah plot twist. Di Akhir XII, surat bercap merah ternyata ditulis Wirakusuma sendiri atas perintah rahasia Sinuhun, dan brankas kosong itu umpan untuk Loji Kebon. Di Akhir XIII, nama pertama di daftar 127 nama adalah nama ibu Wira, Nyai Martorejo, pemilik sawah Imogiri yang dirampas pada 1879. Di Akhir XIV, dana gelap tidak pernah sampai ke Batavia; buku rekening pribadi Van Loenen di De Javasche Bank membuktikan ia mencuri dari kantornya sendiri.
+- 4 babak, 38 adegan (termasuk 13 cerita sela dan 2 putaran bantahan di sidang), 14 jenis bukti, dan 16 akhir.
+- Delapan akhir tambahan di luar delapan akhir lama: IX Suara dari Pasar, X Tiga Ratus Gulden, XI Jalan Kembali ke Imogiri, XII Tangan Kanan Dalem, XIII Nama Pertama di Daftar, XIV Buku Kedua Tuan Van Loenen, XV Sekutu Sejak 1879, dan XVI Pangeran yang Menjaga.
+- Lima akhir terakhir adalah plot twist. Di Akhir XII, surat bercap merah ternyata ditulis Wirakusuma sendiri atas perintah rahasia Sinuhun, dan brankas kosong itu umpan untuk Loji Kebon. Di Akhir XIII, nama pertama di daftar 127 nama adalah nama ibu Wira, Nyai Martorejo, pemilik sawah Imogiri yang dirampas pada 1879. Di Akhir XIV, dana gelap tidak pernah sampai ke Batavia; buku rekening pribadi Van Loenen di De Javasche Bank membuktikan ia mencuri dari kantornya sendiri. Di Akhir XV, arsip Kepatihan menyimpan akta perampasan tanah Imogiri tahun 1879 yang ditandatangani Wirakusuma dan Van Loenen: pencuri yang membagi uang kepada rakyat ternyata ikut membuka jalan bagi sindikat gula sejak 1879. Di Akhir XVI, ambisi Suryalaga ternyata umpan untuk menarik sindikat gula, dan ia bekerja atas perintah rahasia Sinuhun.
 - Cerita sela menjaga latar sejarah: Sekaten dan Garebeg Mulud, Pasar Gedhe, Tamansari, Kauman, Loji Kebon, Imogiri, kehidupan abdi dalem, dan peti keluarga Wira.
 - Setiap cerita sela meninggalkan akibat nyata: menambah kalimat di dialog sidang, membuka pilihan putusan baru, dan mengubah varian epilog. Contohnya, kepercayaan Rara Warni membuka jalan membongkar buku kedua Van Loenen tanpa slip setoran, dan menjelajah pasar atau surau di sekitar Loji membuka jalan menyerahkan daftar nama kepada jaringan Pasar Gedhe dan Kauman.
 - Peran f 50.000: dari f 125.000 yang hilang, f 75.000 sudah dibagikan kepada 127 keluarga di Imogiri dan f 50.000 masih tersimpan di gudang beras Beringharjo. Mengamankan f 50.000 membuka pilihan untuk membawanya langsung ke Imogiri (Akhir XI).
@@ -18,7 +18,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Pilihan bercabang dengan syarat bukti, kepercayaan Sinuhun, dan ikatan dengan Ayu.
 - Berkas perkara, simpan otomatis di peramban, arsip akhir, dan tombol kembali ke persidangan.
 - Peta petunjuk di Arsip Akhir: setelah tiga akhir terbuka, setiap kartu akhir yang masih tersegel menampilkan teka-teki samar tentang arah mencapainya.
-- Medali Carik di Arsip Akhir: pilihan penting dan akhir yang terbuka memberi medali. Medali tersimpan di peramban, dan kartu yang belum terbuka menampilkan petunjuk samar.
+- Medali Carik di Arsip Akhir: pilihan penting dan akhir yang terbuka memberi medali. Ada 17 medali: sepuluh medali pilihan dan tujuh medali akhir, termasuk Lima Kejutan untuk kelima akhir twist. Medali tersimpan di peramban, dan kartu yang belum terbuka menampilkan petunjuk samar.
 - Catatan Perjalanan di Berkas Perkara: linimasa singkat pilihan penting dari bendera yang sudah tersimpan, urut babak. Setelah istirahat beberapa hari, pemain bisa langsung melihat keputusan yang sudah diambil.
 - Galeri bukti berbentuk salinan arsip: surat bercap lilin merah, tiket gadai, salinan karbon, halaman buku besar, daftar nama bertumpuk, salinan laporan, dan sketsa peta. Setiap salinan bisa dibuka untuk membaca dokumen lengkap.
 - Enam cukilan kayu untuk Gedhong Kuning, Loji Kebon, Tamansari, Srimanganti, Pasar Gedhe, dan Imogiri. Gambar tampil di kartu cerita sesuai tempat adegan.
@@ -79,9 +79,23 @@ Di kaki lereng Gunung Merak, Bantul, berdiri Makam Pajimatan Imogiri yang dibang
 
 Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Hamengku Buwono VII turun takhta pada Januari 1921, dan Hamengku Buwono VIII dinobatkan pada 8 Februari 1921.
 
-Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita.
+Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita. Begitu juga akta bersama Wirakusuma dan Van Loenen serta peran rahasia Suryalaga dalam Akhir XV dan Akhir XVI.
 
 ## Change Log
+
+### 2026-12-26 — Perapian Akhir XV–XVI
+- Judul Akhir XV menjadi Sekutu Sejak 1879 agar sebutan waktu akta cocok dengan tahun 1879. Teks ringkasan, paragraf, dan putusannya ikut dirapikan.
+- Syarat kedua pilihan putusan baru disederhanakan menjadi daftar 127 nama dan penanda cerita sela. Petunjuk akhir dan laporan ringkasan ikut diselaraskan.
+- Epilog Akhir XVI kini menyebut nasib Wirakusuma, memperjelas isi kontrak, dan memperbaiki reaksi Ayu.
+
+### 2026-12-26 — Medali Lima Kejutan
+- Menambahkan medali akhir Lima Kejutan untuk membuka kelima akhir twist: Tangan Kanan Dalem, Nama Pertama di Daftar, Buku Kedua Tuan Van Loenen, Sekutu Sejak 1879, dan Pangeran yang Menjaga.
+- Medali Tiga Kejutan tetap ada untuk tiga akhir twist pertama. Arsip Akhir kini punya tujuh belas medali: sepuluh medali pilihan dan tujuh medali akhir.
+
+### 2026-12-26 — Dua Akhir Twist Lagi
+- Menambahkan Akhir XV Sekutu Sejak 1879 dan Akhir XVI Pangeran yang Menjaga. Di Akhir XV, Wirakusuma dan Van Loenen ternyata sama-sama menandatangani akta perampasan tanah Imogiri 1879. Di Akhir XVI, ambisi Suryalaga ternyata umpan rahasia untuk sindikat gula.
+- Menambahkan dua cerita sela Bab II: Cerita Sela: Dua Tangan di Akta 1879 pada penelusuran arsip Kepatihan dan Cerita Sela: Umpan di Serambi Batu setelah Wira memilih diam di Tamansari. Keduanya membuka jalan ke pilihan putusan baru.
+- Memperbarui jumlah adegan, cerita sela, dan akhir di README serta syarat medali Arsip Lengkap menjadi keenam belas akhir.
 
 ### 2026-12-26 — Kembali ke Titik Cabang Penting
 - Menambahkan pilihan di layar akhir untuk kembali ke empat titik cabang penting: Regol Utara (Bab I), Peta Penyelidikan (Bab II), Ruang Brankas (Bab III), dan Dua Jam Sebelum Fajar (Bab III). Berkas, kepercayaan, ikatan, bendera, dan hitungan watak kembali seperti saat titik cabang itu pertama dimasuki.

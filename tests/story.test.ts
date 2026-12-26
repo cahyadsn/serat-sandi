@@ -798,6 +798,36 @@ test('pilihan terkunci dan pilihan tersembunyi bekerja sesuai cerita', () => {
   const tigaBukti: EvidenceId[] = ['buku_dana_gelap', 'slip_van_loenen', 'konsep_kontrak'];
   assert.equal(getChoiceLockReason(bongkar, stateWith({ evidence: tigaBukti.slice(0, 2) })), bongkar.lockText);
   assert.equal(getChoiceLockReason(bongkar, stateWith({ evidence: tigaBukti })), null);
+
+  const akta = sceneChoice('sidang_putusan', 'Bentangkan akta 1879');
+  assert.equal(akta.resolve, 'bongkar_sekutu');
+  assert.equal(getChoiceLockReason(akta, stateWith({ flags: ['tahu_akta_1879'] })), akta.lockText);
+  assert.equal(getChoiceLockReason(akta, stateWith({ evidence: ['daftar_imogiri'] })), akta.lockText);
+  assert.equal(
+    getChoiceLockReason(
+      akta,
+      stateWith({ evidence: ['daftar_imogiri'], flags: ['tahu_akta_1879'] }),
+    ),
+    null,
+  );
+
+  const pangeranSetia = sceneChoice('sidang_putusan', 'Ungkap bahwa ambisinya adalah umpan');
+  assert.equal(pangeranSetia.resolve, 'buka_pangeran_setia');
+  assert.equal(
+    getChoiceLockReason(pangeranSetia, stateWith({ flags: ['tahu_pangeran_setia'] })),
+    pangeranSetia.lockText,
+  );
+  assert.equal(
+    getChoiceLockReason(pangeranSetia, stateWith({ evidence: ['daftar_imogiri'] })),
+    pangeranSetia.lockText,
+  );
+  assert.equal(
+    getChoiceLockReason(
+      pangeranSetia,
+      stateWith({ evidence: ['daftar_imogiri'], flags: ['tahu_pangeran_setia'] }),
+    ),
+    null,
+  );
 });
 
 test('dua putaran bantahan memakai bukti yang dimiliki', () => {
@@ -1138,9 +1168,9 @@ test('titik cabang penting tersimpan dan dapat dipulihkan dari layar akhir', () 
   assert.equal(badBranches.branchCheckpoints, undefined);
 });
 
-test('keempat belas akhir dan semua varian epilog dapat dicapai', () => {
-  assert.equal(ENDING_ORDER.length, 14, 'Cerita harus punya empat belas akhir.');
-  assert.equal(new Set(ENDING_ORDER).size, 14, 'Daftar akhir tidak boleh berisi id ganda.');
+test('keenam belas akhir dan semua varian epilog dapat dicapai', () => {
+  assert.equal(ENDING_ORDER.length, 16, 'Cerita harus punya keenam belas akhir.');
+  assert.equal(new Set(ENDING_ORDER).size, 16, 'Daftar akhir tidak boleh berisi id ganda.');
   assert.deepEqual(
     Object.keys(ENDINGS).sort(),
     [...ENDING_ORDER].sort(),
@@ -1403,6 +1433,22 @@ test('syarat kurang mengikuti jenis akhir dan sisa bukti', () => {
   assert.equal(
     buildEndingSummary(bukuKedua).decisions.slice(-1)[0]?.text,
     'Membongkar buku rekening pribadi Van Loenen dan menunjukkan bahwa dana gelap masuk ke kantongnya sendiri.',
+  );
+
+  const sekutuLama = stateWith({ endingId: 'sekutu_lama', finalResolve: 'bongkar_sekutu' });
+  assert.deepEqual(listUnmetRequirements(sekutuLama), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'sekutu_lama' })), 'bongkar_sekutu');
+  assert.equal(
+    buildEndingSummary(sekutuLama).decisions.slice(-1)[0]?.text,
+    'Membentangkan akta 1879 dan menunjukkan bahwa Wirakusuma serta Van Loenen adalah sekutu sejak awal.',
+  );
+
+  const pangeranSetia = stateWith({ endingId: 'pangeran_setia', finalResolve: 'buka_pangeran_setia' });
+  assert.deepEqual(listUnmetRequirements(pangeranSetia), []);
+  assert.equal(inferFinalResolve(stateWith({ endingId: 'pangeran_setia' })), 'buka_pangeran_setia');
+  assert.equal(
+    buildEndingSummary(pangeranSetia).decisions.slice(-1)[0]?.text,
+    'Menyerahkan berkas kepada Suryalaga dan mengungkap bahwa ambisinya adalah umpan bagi sindikat gula.',
   );
 
   for (const id of ENDING_ORDER) {
@@ -1692,6 +1738,14 @@ test('resolveEnding memilih akhir sesuai kekuatan berkas', () => {
     endingId: 'buku_kedua',
     extraFlags: [],
   });
+  assert.deepEqual(resolveEnding(stateWith(), 'bongkar_sekutu'), {
+    endingId: 'sekutu_lama',
+    extraFlags: [],
+  });
+  assert.deepEqual(resolveEnding(stateWith(), 'buka_pangeran_setia'), {
+    endingId: 'pangeran_setia',
+    extraFlags: [],
+  });
 });
 
 test('cerita sela baru terjangkau dan tidak mengubah syarat akhir', () => {
@@ -1704,6 +1758,8 @@ test('cerita sela baru terjangkau dan tidak mengubah syarat akhir', () => {
     'sela_tulisan',
     'sela_loji',
     'sela_kauman',
+    'sela_akta',
+    'sela_pangeran',
   ];
   for (const id of sela) {
     assert.ok(exploration.scenes.has(id), `Adegan ${id} harus dapat dijangkau.`);
@@ -1743,6 +1799,8 @@ test('cerita sela meninggalkan akibat di sidang, putusan, dan epilog', () => {
     'sela_tamansari',
     'sela_kemat',
     'sela_tulisan',
+    'sela_akta',
+    'sela_pangeran',
   ];
   for (const id of allSela) {
     assert.ok(exploration.scenes.has(id), `Cerita sela ${id} harus dapat dijangkau.`);
@@ -2120,7 +2178,7 @@ test('medali carik diberikan dari pilihan penting dan akhir yang terbuka', () =>
     'MEDALS dan MEDAL_ORDER tidak sinkron.',
   );
   assert.equal(new Set(MEDAL_ORDER).size, MEDAL_ORDER.length, 'Daftar medali tidak boleh berisi id ganda.');
-  assert.equal(MEDAL_ORDER.length, 16, 'Arsip medali harus punya sepuluh medali pilihan dan enam medali akhir.');
+  assert.equal(MEDAL_ORDER.length, 17, 'Arsip medali harus punya sepuluh medali pilihan dan tujuh medali akhir.');
 
   const kinds = new Set(['pilihan', 'akhir']);
   for (const id of MEDAL_ORDER) {
@@ -2174,6 +2232,22 @@ test('medali carik diberikan dari pilihan penting dan akhir yang terbuka', () =>
     'Semua medali harus terbuka bila semua pilihan dan akhir sudah tercapai.',
   );
 
+  const limaTwist: EndingId[] = [
+    'tangan_dalem',
+    'nama_pertama',
+    'buku_kedua',
+    'sekutu_lama',
+    'pangeran_setia',
+  ];
+  assert.ok(
+    !getEarnedMedals({ flags: [], unlocked: limaTwist.slice(0, 4) }).includes('lima_kejutan'),
+    'Medali Lima Kejutan belum boleh didapat bila satu akhir twist belum terbuka.',
+  );
+  assert.ok(
+    getEarnedMedals({ flags: [], unlocked: limaTwist }).includes('lima_kejutan'),
+    'Medali Lima Kejutan harus didapat setelah kelima akhir twist terbuka.',
+  );
+
   assert.deepEqual(
     mergeMedals(['peti_ibunda'], ['segel_pertama', 'peti_ibunda']),
     ['peti_ibunda', 'segel_pertama'],
@@ -2183,9 +2257,17 @@ test('medali carik diberikan dari pilihan penting dan akhir yang terbuka', () =>
 
   assert.deepEqual(
     parseMedals(
-      JSON.stringify(['segel_pertama', 'tidak_ada', 12, null, 'segel_pertama', 'tiga_kejutan']),
+      JSON.stringify([
+        'segel_pertama',
+        'tidak_ada',
+        12,
+        null,
+        'segel_pertama',
+        'tiga_kejutan',
+        'lima_kejutan',
+      ]),
     ),
-    ['segel_pertama', 'tiga_kejutan'],
+    ['segel_pertama', 'tiga_kejutan', 'lima_kejutan'],
   );
   assert.deepEqual(parseMedals(null), []);
   assert.deepEqual(parseMedals('bukan json'), []);

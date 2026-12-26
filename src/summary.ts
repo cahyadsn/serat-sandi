@@ -138,6 +138,16 @@ const JOURNEY_RULES: Array<{ chapter: string; text: string; when: (state: GameSt
       !state.flags.includes('suryalaga_diamati'),
   },
   {
+    chapter: 'Bab II',
+    text: 'Membaca akta perampasan tanah Imogiri tahun 1879 di arsip Kepatihan.',
+    when: (state) => state.flags.includes('tahu_akta_1879'),
+  },
+  {
+    chapter: 'Bab II',
+    text: 'Mendengar pengakuan Suryalaga tentang umpan dan utang ayah Ayu.',
+    when: (state) => state.flags.includes('tahu_pangeran_setia'),
+  },
+  {
     chapter: 'Bab III',
     text: 'Menangkap Wirakusuma sebelum ia selesai bicara.',
     when: (state) => state.flags.includes('tangkap_awal'),
@@ -199,6 +209,8 @@ const RESOLVE_BY_ENDING: Partial<Record<EndingId, ResolveKind>> = {
   tangan_dalem: 'bela_wirakusuma',
   nama_pertama: 'akui_leluhur',
   buku_kedua: 'bongkar_van_loenen',
+  sekutu_lama: 'bongkar_sekutu',
+  pangeran_setia: 'buka_pangeran_setia',
 };
 
 const FINAL_DECISION_TEXT: Record<ResolveKind, string> = {
@@ -218,6 +230,10 @@ const FINAL_DECISION_TEXT: Record<ResolveKind, string> = {
     'Mengakui nama keluarga sendiri sebagai nama pertama di daftar Imogiri dan menghadap sebagai ahli waris pemilik tanah.',
   bongkar_van_loenen:
     'Membongkar buku rekening pribadi Van Loenen dan menunjukkan bahwa dana gelap masuk ke kantongnya sendiri.',
+  bongkar_sekutu:
+    'Membentangkan akta 1879 dan menunjukkan bahwa Wirakusuma serta Van Loenen adalah sekutu sejak awal.',
+  buka_pangeran_setia:
+    'Menyerahkan berkas kepada Suryalaga dan mengungkap bahwa ambisinya adalah umpan bagi sindikat gula.',
 };
 
 const DECISION_RULES: Array<{ topic: string; text: string; when: (state: GameState) => boolean }> = [
@@ -295,6 +311,16 @@ const DECISION_RULES: Array<{ topic: string; text: string; when: (state: GameSta
     topic: 'Wirakusuma di ruang brankas',
     text: 'Menawarkan agar Wirakusuma menghadap Sinuhun sebelum fajar.',
     when: (state) => state.flags.includes('rencana_sowan'),
+  },
+  {
+    topic: 'Akta 1879',
+    text: 'Membaca akta perampasan tanah Imogiri tahun 1879 dan melihat tanda tangan Wirakusuma serta Van Loenen.',
+    when: (state) => state.flags.includes('tahu_akta_1879'),
+  },
+  {
+    topic: 'Suryalaga',
+    text: 'Mendengar pengakuan Suryalaga bahwa ambisinya adalah umpan untuk sindikat gula.',
+    when: (state) => state.flags.includes('tahu_pangeran_setia'),
   },
   {
     topic: 'Sebelum fajar',
