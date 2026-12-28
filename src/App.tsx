@@ -5,16 +5,19 @@ import {
   Award,
   BookOpen,
   Clock,
+  Copy,
   Download,
   Eye,
   Fingerprint,
   Heart,
+  ImageDown,
   Info,
   Landmark,
   Lock,
   MapPin,
   RotateCcw,
   ScrollText,
+  Share2,
   ShieldCheck,
   Sparkles,
   Type,
@@ -61,6 +64,12 @@ import {
   restoreHearingStart,
 } from './rules';
 import { buildEndingSummary, listJourneyEntries } from './summary';
+import {
+  buildEndingShareData,
+  buildEndingShareText,
+  shareCardFileName,
+} from './share';
+import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, drawEndingShareCard } from './shareCard';
 import type {
   BranchPointId,
   Choice,
@@ -1631,6 +1640,68 @@ function EndingScreen({
     ...(watakEpilogue ? [watakEpilogue.text] : []),
   ];
   const summary = buildEndingSummary(state);
+  const shareData = buildEndingShareData(state, ending, medals, unlocked);
+  const shareText = buildEndingShareText(shareData);
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const [shareStatus, setShareStatus] = useState('');
+
+  const handleCopyShareText = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = shareText;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) throw new Error('copy failed');
+      }
+      setShareStatus('Ringkasan disalin ke papan klip.');
+    } catch {
+      setShareStatus('Tidak bisa menyalin otomatis. Pilih teks di kotak lalu salin sendiri.');
+    }
+  };
+
+  const handleNativeShare = async () => {
+    try {
+      await navigator.share({
+        title: `Serat Sandi Kas Nagari — Akhir ${ending.roman}: ${ending.title}`,
+        text: shareText,
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setShareStatus('Aplikasi berbagi tidak tersedia. Salin teks atau unduh kartu.');
+    }
+  };
+
+  const handleDownloadShareCard = async () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = SHARE_CARD_WIDTH;
+      canvas.height = SHARE_CARD_HEIGHT;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas unavailable');
+      drawEndingShareCard(ctx, shareData);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('card unavailable');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = shareCardFileName(shareData);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setShareStatus('Kartu akhir diunduh sebagai berkas gambar PNG.');
+    } catch {
+      setShareStatus('Kartu tidak bisa dibuat di peramban ini. Salin teksnya sebagai gantinya.');
+    }
+  };
 
   return (
     <div className="ending">
@@ -1708,6 +1779,53 @@ function EndingScreen({
             <strong>{watak ? TONE_LABEL[watak] : '—'}</strong>
           </div>
         </div>
+
+        <section className="share" aria-labelledby="share-title">
+          <div className="debrief-head">
+            <p className="debrief-kicker">Arsip yang bisa dibawa</p>
+            <h2 id="share-title">Bagikan Ringkasan</h2>
+          </div>
+          <p className="share-lead">
+            Salin ringkasan sebagai teks, bagikan lewat aplikasi di perangkatmu, atau unduh kartu
+            akhir bergambar untuk disimpan dan dibagikan.
+          </p>
+          <pre className="share-text" aria-label="Teks ringkasan akhir">
+            {shareText}
+          </pre>
+          <div className="share-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void handleCopyShareText()}
+            >
+              <Copy size={17} />
+              Salin Ringkasan
+            </button>
+            {canNativeShare && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => void handleNativeShare()}
+              >
+                <Share2 size={17} />
+                Bagikan
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => void handleDownloadShareCard()}
+            >
+              <ImageDown size={17} />
+              Unduh Kartu
+            </button>
+          </div>
+          {shareStatus && (
+            <p className="share-status" role="status">
+              {shareStatus}
+            </p>
+          )}
+        </section>
 
         <section className="debrief" aria-labelledby="debrief-title">
           <div className="debrief-head">

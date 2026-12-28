@@ -27,6 +27,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Catatan latar sejarah dan sumber.
 - Tampilan responsif untuk desktop dan ponsel.
 - Ekspor dan impor berkas simpan: unduh cadangan berisi posisi cerita, akhir terbuka, dan medali, lalu pulihkan dari berkas JSON di perangkat lain.
+- Ringkasan akhir yang bisa dibagikan: layar akhir menampilkan teks ringkasan siap salin, tombol bagikan ke aplikasi di perangkat bila tersedia, dan tombol unduh kartu akhir PNG 1080×1350 berisi judul akhir, ringkasan, statistik, watak, dan keputusan penting.
 
 ## Teknologi
 
@@ -67,6 +68,7 @@ Bila semua tercapai, skrip menutup dengan pesan `Semua adegan, bukti, bendera, a
 - `src/story.ts` — naskah, pilihan, bukti, dan akhir.
 - `src/rules.ts` — logika pilihan terkunci dan pilihan tersembunyi.
 - `src/App.tsx` — antarmuka dan alur permainan.
+- `src/share.ts` dan `src/shareCard.ts` — ringkasan akhir untuk dibagikan dan kartu akhir PNG.
 - `src/styles.css` — tata visual.
 - `tests/story.test.ts` — tes otomatis untuk adegan, pilihan terkunci, bukti, dan akhir.
 - `scripts/check-reachability.mjs` — pemeriksa jangkauan semua adegan, bukti, bendera, akhir, dan medali.
@@ -93,6 +95,10 @@ Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah den
 - Pemulihan mengganti posisi cerita di peramban ini dan menggabungkan akhir terbuka serta medali dengan yang sudah ada. Berkas rusak atau bukan cadangan ditolak dengan pesan yang jelas. Data di peramban tidak berubah sebelum pemain menekan tombol pulihkan.
 - Tombol cadangan tersedia di halaman depan, bilah atas cerita, dan layar akhir. Setelan tampilan baca tidak ikut dicadangkan.
 - Menambahkan `backupFileName`, `exportProgressBackup`, dan `parseProgressBackup` di `src/App.tsx` beserta tesnya.
+
+### 2026-12-28 — Ringkasan Akhir yang Bisa Dibagikan
+- Menambahkan bagian Bagikan Ringkasan di layar akhir: teks ringkasan siap salin, tombol bagikan ke aplikasi perangkat bila tersedia, dan tombol unduh kartu akhir PNG 1080×1350.
+- Menambahkan `src/share.ts` (`buildEndingShareData`, `buildEndingShareText`, `shareCardFileName`) dan `src/shareCard.ts` (penggambar kartu kanvas), serta tes di `tests/story.test.ts`.
 
 ### 2026-12-26 — Dialog Sidang untuk Cerita Sela Baru
 - Menambahkan dialog sidang untuk penanda akta 1879 dan rahasia umpan Suryalaga. Akta 1879 disebut di adegan Sidang di Srimanganti, dan rahasia Suryalaga dipakai untuk menjawab tuduhan Van Loenen tentang takhta.

@@ -50,6 +50,11 @@ import {
   listUnmetRequirements,
 } from '../src/summary.ts';
 import {
+  buildEndingShareData,
+  buildEndingShareText,
+  shareCardFileName,
+} from '../src/share.ts';
+import {
   DEFAULT_READING_SETTINGS,
   READING_FONT_OPTIONS,
   READING_LINE_OPTIONS,
@@ -2412,6 +2417,83 @@ test('cadangan simpan mengekspor dan memulihkan cerita, akhir, serta medali', ()
 
   assert.equal(backupFileName(new Date(2026, 11, 28)), 'serat-sandi-cadangan-2026-12-28.json');
   assert.equal(backupFileName(new Date(2027, 0, 5)), 'serat-sandi-cadangan-2027-01-05.json');
+});
+
+test('ringkasan akhir bisa dibagikan sebagai teks dan kartu', () => {
+  const initial = createInitialState();
+  const evidence: EvidenceId[] = [
+    'surat_sandi',
+    'brankas_paksa',
+    'kunci_rangkap',
+    'kesaksian_joyo',
+    'reaksi_saksi',
+    'halaman_buku',
+    'tiket_gadai',
+    'surat_penarikan',
+    'slip_van_loenen',
+  ];
+  const state: GameState = {
+    ...initial,
+    sceneId: 'sidang_putusan',
+    endingId: 'tangan_dalem',
+    trust: 74,
+    bond: 58,
+    evidence,
+    flags: ['baca_surat_ayah', 'tahu_akta_1879', 'uang_50_diselamatkan'],
+    tones: { ...initial.tones, siasat: 3, nalar: 1 },
+    finalResolve: 'bela_wirakusuma',
+  };
+  const ending = ENDINGS.tangan_dalem;
+  const data = buildEndingShareData(
+    state,
+    ending,
+    ['segel_pertama', 'tiga_kejutan'],
+    ['adil', 'tangan_dalem', 'buku_kedua'],
+  );
+
+  assert.equal(data.endingId, 'tangan_dalem');
+  assert.equal(data.roman, ending.roman);
+  assert.equal(data.title, ending.title);
+  assert.equal(data.watak, 'siasat');
+  assert.equal(data.watakLabel, 'Siasat');
+  assert.equal(data.trust, 74);
+  assert.equal(data.bond, 58);
+  assert.equal(data.evidenceCount, evidence.length);
+  assert.equal(data.evidenceTotal, EVIDENCE_ORDER.length);
+  assert.equal(data.medalCount, 2);
+  assert.equal(data.medalTotal, MEDAL_ORDER.length);
+  assert.equal(data.unlockedCount, 3);
+  assert.equal(data.endingTotal, ENDING_ORDER.length);
+  assert.ok(
+    data.decisions.some((item) => item.includes('Membela Wirakusuma')),
+    'Putusan akhir harus masuk ke keputusan penting.',
+  );
+
+  const text = buildEndingShareText(data);
+  assert.ok(text.startsWith('Serat Sandi Kas Nagari · Arsip Akhir'));
+  assert.ok(text.includes(`AKHIR ${ending.roman} — ${ending.title}`));
+  assert.ok(text.includes(ending.summary));
+  assert.ok(text.includes('Watak Wira: Siasat'));
+  assert.ok(text.includes('Kepercayaan Sinuhun: 74 · Ikatan dengan Ayu: 58'));
+  assert.ok(text.includes(`Bukti di berkas: ${evidence.length}/${EVIDENCE_ORDER.length} · Medali: 2/${MEDAL_ORDER.length}`));
+  assert.ok(text.includes(`Akhir terbuka: 3/${ENDING_ORDER.length}`));
+  assert.ok(text.includes('Keputusan penting:'));
+  assert.match(text, /^\d+\. Putusan akhir: Membela Wirakusuma/m);
+  assert.ok(!text.includes('undefined'));
+  assert.ok(!text.includes('null'));
+
+  const sparse = buildEndingShareData(initial, ENDINGS.adil, [], []);
+  assert.equal(sparse.watak, null);
+  assert.equal(sparse.watakLabel, 'Belum terbentuk');
+  const sparseText = buildEndingShareText(sparse);
+  assert.ok(sparseText.includes('Watak Wira: Belum terbentuk'));
+  assert.ok(!sparseText.includes('Keputusan penting:'), 'Tanpa keputusan, bagian itu tidak ditampilkan.');
+
+  assert.equal(
+    shareCardFileName(data, new Date(2026, 11, 28)),
+    `serat-sandi-akhir-${ending.roman.toLowerCase()}-2026-12-28.png`,
+  );
+  assert.equal(shareCardFileName(data, new Date(2027, 0, 5)).endsWith('-2027-01-05.png'), true);
 });
 
 test('cukilan kayu dipetakan ke tempat adegan dan berkas gambarnya tersedia', () => {
