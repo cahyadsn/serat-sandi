@@ -502,7 +502,7 @@ export const SCENE_ILLUSTRATIONS: Record<SceneIllustrationId, SceneIllustrationD
     id: 'kraton',
     src: '/images/hero.png',
     label: 'Ngayogyakarta, 1912',
-    alt: 'Ilustrasi pendopo Kraton Ngayogyakarta pada malam hari dengan seorang pria membawa lentera.',
+    alt: 'Ilustrasi suasana Ngayogyakarta pada malam hari dengan bangunan bergaya Jawa dan seorang pria membawa lentera.',
     kind: 'Ilustrasi',
     width: 1392,
     height: 752,

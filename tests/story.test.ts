@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   BRANCH_POINTS,
@@ -2372,9 +2372,51 @@ test('cukilan kayu dipetakan ke tempat adegan dan berkas gambarnya tersedia', ()
     }
     assert.ok(illustration.alt.length > 20, 'Setiap ilustrasi harus punya teks alternatif.');
     assert.ok(illustration.width > 0 && illustration.height > 0, 'Ukuran gambar harus terisi.');
+    const fileUrl = new URL(`../public${illustration.src}`, import.meta.url);
     assert.ok(
-      existsSync(new URL(`../public${illustration.src}`, import.meta.url)),
+      existsSync(fileUrl),
       `Berkas gambar ${illustration.src} harus ada.`,
+    );
+    const size = readImageSize(fileUrl);
+    assert.equal(
+      size.width,
+      illustration.width,
+      `Lebar asli ${illustration.src} harus cocok dengan width.`,
+    );
+    assert.equal(
+      size.height,
+      illustration.height,
+      `Tinggi asli ${illustration.src} harus cocok dengan height.`,
     );
   }
 });
+
+function readImageSize(fileUrl: URL): { width: number; height: number } {
+  const bytes = readFileSync(fileUrl);
+  if (bytes.subarray(1, 4).toString('ascii') === 'PNG') {
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+  }
+  assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RIFF', 'Format gambar harus PNG atau WebP.');
+  assert.equal(bytes.subarray(8, 12).toString('ascii'), 'WEBP', 'Format gambar harus PNG atau WebP.');
+  const chunk = bytes.subarray(12, 16).toString('ascii');
+  if (chunk === 'VP8 ') {
+    return {
+      width: bytes.readUInt16LE(26) & 0x3fff,
+      height: bytes.readUInt16LE(28) & 0x3fff,
+    };
+  }
+  if (chunk === 'VP8L') {
+    const bits = bytes.readUInt32LE(21);
+    return {
+      width: (bits & 0x3fff) + 1,
+      height: ((bits >>> 14) & 0x3fff) + 1,
+    };
+  }
+  if (chunk === 'VP8X') {
+    return {
+      width: bytes.readUIntLE(24, 3) + 1,
+      height: bytes.readUIntLE(27, 3) + 1,
+    };
+  }
+  assert.fail(`Jenis potongan WebP tidak dikenal: ${chunk}`);
+}
