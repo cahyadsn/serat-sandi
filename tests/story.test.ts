@@ -2334,9 +2334,17 @@ test('cukilan kayu dipetakan ke tempat adegan dan berkas gambarnya tersedia', ()
     ['sela_pasar', 'pasar_gedhe'],
     ['sela_imogiri', 'imogiri'],
     ['sidang', 'srimanganti'],
+    ['surat', 'kepatihan'],
+    ['bab2_intro', 'kepatihan'],
+    ['kepatihan_1', 'kepatihan'],
+    ['sela_akta', 'kepatihan'],
+    ['regol', 'regol'],
+    ['sela_sekolah', 'regol'],
+    ['sela_garebeg', 'sekaten'],
+    ['sela_kauman', 'kauman'],
   ] as const;
 
-  assert.equal(Object.keys(SCENE_ILLUSTRATIONS).length, 7);
+  assert.equal(Object.keys(SCENE_ILLUSTRATIONS).length, 11);
   for (const [sceneId, illustrationId] of pairs) {
     assert.equal(
       getSceneIllustration(SCENES[sceneId]).id,
@@ -2345,23 +2353,25 @@ test('cukilan kayu dipetakan ke tempat adegan dan berkas gambarnya tersedia', ()
     );
   }
   assert.equal(
-    getSceneIllustration(SCENES.surat).id,
+    getSceneIllustration({ id: 'surat', location: 'Alun-alun utara' }).id,
     'kraton',
-    'Adegan tanpa cukilan memakai ilustrasi utama agar kartu cerita tetap bergambar.',
-  );
-  assert.equal(
-    getSceneIllustration(SCENES.bab2_intro).id,
-    'kraton',
-    'Adegan Kepatihan memakai ilustrasi utama.',
+    'Tempat tanpa cukilan memakai ilustrasi utama agar kartu cerita tetap bergambar.',
   );
   assert.equal(getSceneIllustration(SCENES.sela_imogiri).label, 'Makam Imogiri');
 
   const used = new Set(
     Object.values(SCENES).map((scene) => getSceneIllustration(scene).id),
   );
-  assert.equal(used.size, 7, 'Ketujuh ilustrasi harus dipakai oleh setidaknya satu adegan.');
+  assert.equal(used.size, 10, 'Kesepuluh cukilan kayu harus dipakai oleh setidaknya satu adegan.');
+  assert.ok(!used.has('kraton'), 'Semua adegan sudah memakai cukilan kayu sesuai tempatnya.');
   for (const scene of Object.values(SCENES)) {
-    assert.ok(getSceneIllustration(scene).src, `Adegan ${scene.id} harus punya ilustrasi.`);
+    const illustration = getSceneIllustration(scene);
+    assert.ok(illustration.src, `Adegan ${scene.id} harus punya ilustrasi.`);
+    assert.equal(
+      illustration.kind,
+      'Cukilan kayu',
+      `Adegan ${scene.id} harus memakai cukilan kayu.`,
+    );
   }
 
   for (const illustration of Object.values(SCENE_ILLUSTRATIONS)) {

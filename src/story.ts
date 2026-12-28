@@ -431,6 +431,10 @@ export type SceneIllustrationId =
   | 'srimanganti'
   | 'pasar_gedhe'
   | 'imogiri'
+  | 'kepatihan'
+  | 'regol'
+  | 'sekaten'
+  | 'kauman'
   | 'kraton';
 
 export interface SceneIllustrationDef {
@@ -498,6 +502,42 @@ export const SCENE_ILLUSTRATIONS: Record<SceneIllustrationId, SceneIllustrationD
     width: 1100,
     height: 733,
   },
+  kepatihan: {
+    id: 'kepatihan',
+    src: '/images/woodcut-kepatihan.webp',
+    label: 'Kepatihan',
+    alt: 'Cukilan kayu ruang arsip Kepatihan dengan rak buku besar, meja carik, lampu minyak, dan seorang carik yang membaca laporan.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
+  },
+  regol: {
+    id: 'regol',
+    src: '/images/woodcut-regol.webp',
+    label: 'Regol Utara',
+    alt: 'Cukilan kayu regol utara Kraton di bawah pohon beringin, dengan penjaga bertombak dan perempuan yang memeluk buku besar.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
+  },
+  sekaten: {
+    id: 'sekaten',
+    src: '/images/woodcut-sekaten.webp',
+    label: 'Pagongan Sekaten',
+    alt: 'Cukilan kayu dua pagongan gamelan Sekaten di alun-alun utara di antara pohon beringin, dengan abdi dalem dan lapak dagangan.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
+  },
+  kauman: {
+    id: 'kauman',
+    src: '/images/woodcut-kauman.webp',
+    label: 'Kauman',
+    alt: 'Cukilan kayu langgar kayu di gang Kauman, dengan kiai dan anak-anak yang menulis di papan, serta menara Masjid Gedhe di kejauhan.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
+  },
   kraton: {
     id: 'kraton',
     src: '/images/hero.png',
@@ -518,6 +558,10 @@ export function getSceneIllustration(scene: Pick<Scene, 'id' | 'location'>): Sce
   if (location.includes('Tamansari')) return SCENE_ILLUSTRATIONS.tamansari;
   if (location.includes('Pasar Gedhe')) return SCENE_ILLUSTRATIONS.pasar_gedhe;
   if (location.includes('Imogiri')) return SCENE_ILLUSTRATIONS.imogiri;
+  if (location.includes('Kepatihan')) return SCENE_ILLUSTRATIONS.kepatihan;
+  if (location.includes('regol utara')) return SCENE_ILLUSTRATIONS.regol;
+  if (location.includes('pagongan Sekaten')) return SCENE_ILLUSTRATIONS.sekaten;
+  if (location.includes('Kauman')) return SCENE_ILLUSTRATIONS.kauman;
   return SCENE_ILLUSTRATIONS.kraton;
 }
 
