@@ -26,6 +26,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Aksesibilitas papan ketik: perangkap fokus pada modal, pengembalian fokus, tombol panah untuk memilih, tautan lewati ke cerita, dan fokus otomatis ke adegan baru.
 - Catatan latar sejarah dan sumber.
 - Tampilan responsif untuk desktop dan ponsel.
+- Ekspor dan impor berkas simpan: unduh cadangan berisi posisi cerita, akhir terbuka, dan medali, lalu pulihkan dari berkas JSON di perangkat lain.
 
 ## Teknologi
 
@@ -86,6 +87,12 @@ Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah den
 ### 2026-12-28 — Ilustrasi di Setiap Kartu Cerita
 - Semua kartu cerita kini menampilkan ilustrasi dari `public/images`. Adegan yang tidak punya cukilan kayu memakai ilustrasi utama dengan caption `Ngayogyakarta, 1912`.
 - Menambahkan ilustrasi cadangan `kraton` di `SCENE_ILLUSTRATIONS`, keterangan jenis gambar di kartu cerita, dan tes yang memastikan setiap adegan punya ilustrasi.
+
+### 2026-12-28 — Ekspor dan Impor Berkas Simpan
+- Menambahkan modal Cadangan Simpanan untuk mengunduh berkas JSON berisi posisi cerita, akhir terbuka, dan medali, lalu memulihkannya di perangkat lain.
+- Pemulihan mengganti posisi cerita di peramban ini dan menggabungkan akhir terbuka serta medali dengan yang sudah ada. Berkas rusak atau bukan cadangan ditolak dengan pesan yang jelas. Data di peramban tidak berubah sebelum pemain menekan tombol pulihkan.
+- Tombol cadangan tersedia di halaman depan, bilah atas cerita, dan layar akhir. Setelan tampilan baca tidak ikut dicadangkan.
+- Menambahkan `backupFileName`, `exportProgressBackup`, dan `parseProgressBackup` di `src/App.tsx` beserta tesnya.
 
 ### 2026-12-26 — Dialog Sidang untuk Cerita Sela Baru
 - Menambahkan dialog sidang untuk penanda akta 1879 dan rahasia umpan Suryalaga. Akta 1879 disebut di adegan Sidang di Srimanganti, dan rahasia Suryalaga dipakai untuk menjawab tuduhan Van Loenen tentang takhta.

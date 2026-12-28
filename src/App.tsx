@@ -5,6 +5,7 @@ import {
   Award,
   BookOpen,
   Clock,
+  Download,
   Eye,
   Fingerprint,
   Heart,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   Sparkles,
   Type,
+  Upload,
   X,
 } from 'lucide-react';
 import {
@@ -167,7 +169,7 @@ function newMedalNotices(
     .map((id) => ({ kind: 'good' as const, text: `Medali baru · ${MEDALS[id].title}` }));
 }
 
-type ModalKind = 'history' | 'dossier' | 'reset' | 'reading' | null;
+type ModalKind = 'history' | 'dossier' | 'reset' | 'reading' | 'backup' | null;
 
 interface Notice {
   id: number;
@@ -320,6 +322,87 @@ export function parseMedals(raw: string | null): MedalId[] {
   } catch {
     return [];
   }
+}
+
+export const BACKUP_FORMAT = 'serat-sandi-backup';
+export const BACKUP_VERSION = 1;
+
+export type ProgressBackup = {
+  state: GameState | null;
+  unlocked: EndingId[];
+  medals: MedalId[];
+};
+
+export function backupFileName(now: Date = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `serat-sandi-cadangan-${year}-${month}-${day}.json`;
+}
+
+export function exportProgressBackup(
+  state: GameState | null,
+  unlocked: EndingId[],
+  medals: MedalId[],
+  now: Date = new Date(),
+): string {
+  return JSON.stringify(
+    {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAt: now.toISOString(),
+      save: state,
+      unlocked,
+      medals,
+    },
+    null,
+    2,
+  );
+}
+
+export function parseProgressBackup(raw: string): ProgressBackup | null {
+  try {
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const value = parsed as Record<string, unknown>;
+    if (value.format !== BACKUP_FORMAT || value.version !== BACKUP_VERSION) return null;
+    if (value.unlocked !== undefined && !Array.isArray(value.unlocked)) return null;
+    if (value.medals !== undefined && !Array.isArray(value.medals)) return null;
+    let state: GameState | null = null;
+    if (value.save != null) {
+      state = parseSavedGame(JSON.stringify(value.save));
+      if (!state) return null;
+    }
+    const unlocked = Array.from(
+      new Set(parseUnlockedEndings(JSON.stringify(value.unlocked ?? []))),
+    );
+    const medals = parseMedals(JSON.stringify(value.medals ?? []));
+    return { state, unlocked, medals };
+  } catch {
+    return null;
+  }
+}
+
+function describeProgress(
+  state: GameState | null,
+  unlockedCount: number,
+  medalCount: number,
+): string {
+  const parts: string[] = [];
+  if (state) {
+    const ending = state.endingId ? ENDINGS[state.endingId] : null;
+    parts.push(
+      ending
+        ? `Akhir ${ending.roman}: ${ending.title}`
+        : `sedang di adegan “${SCENES[state.sceneId].title}”`,
+    );
+  } else {
+    parts.push('belum ada cerita berjalan');
+  }
+  parts.push(`${unlockedCount} akhir terbuka`);
+  parts.push(`${medalCount} medali`);
+  return parts.join(' · ');
 }
 
 function loadGame(): GameState | null {
@@ -768,6 +851,114 @@ function ReadingControls({
   );
 }
 
+function BackupControls({
+  hasProgress,
+  summary,
+  onExport,
+  onImport,
+}: {
+  hasProgress: boolean;
+  summary: string;
+  onExport: () => void;
+  onImport: (backup: ProgressBackup) => void;
+}) {
+  const [pending, setPending] = useState<ProgressBackup | null>(null);
+  const [fileName, setFileName] = useState('');
+  const [error, setError] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    setError('');
+    setPending(null);
+    setFileName(file.name);
+    try {
+      const backup = parseProgressBackup(await file.text());
+      if (!backup) {
+        setError('Berkas tidak dikenali. Pilih berkas cadangan yang dibuat dari permainan ini.');
+        return;
+      }
+      setPending(backup);
+    } catch {
+      setError('Berkas tidak bisa dibaca. Coba pilih berkas lain.');
+    }
+  };
+
+  return (
+    <div className="backup">
+      <p className="backup-lead">
+        Cadangan berisi posisi cerita, akhir yang sudah terbuka, dan medali. Simpan berkasnya
+        untuk dipindah ke perangkat lain atau untuk berjaga-jaga bila data peramban terhapus.
+      </p>
+      <section className="backup-block" aria-label="Cadangkan kemajuan">
+        <h3>Cadangkan kemajuan</h3>
+        <p className="backup-now">Kemajuan di peramban ini: {summary}</p>
+        <div className="confirm-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onExport}
+            disabled={!hasProgress}
+          >
+            <Download size={17} />
+            Unduh Berkas Cadangan
+          </button>
+        </div>
+        {!hasProgress && <p className="backup-note">Belum ada kemajuan untuk dicadangkan.</p>}
+      </section>
+      <section className="backup-block" aria-label="Pulihkan dari cadangan">
+        <h3>Pulihkan dari cadangan</h3>
+        <p className="backup-note">
+          Posisi cerita di peramban ini akan diganti. Akhir terbuka dan medali digabung dengan
+          yang sudah ada di sini. Data di peramban ini tidak berubah sebelum kau menekan tombol
+          pulihkan.
+        </p>
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".json,application/json"
+          className="backup-file"
+          aria-label="Pilih berkas cadangan"
+          onChange={(event) => {
+            void handleFile(event.target.files?.[0]);
+            event.target.value = '';
+          }}
+        />
+        <div className="confirm-actions">
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => inputRef.current?.click()}
+          >
+            <Upload size={17} />
+            Pilih Berkas Cadangan
+          </button>
+          {pending && (
+            <button type="button" className="btn btn-primary" onClick={() => onImport(pending)}>
+              Pulihkan Simpanan
+            </button>
+          )}
+        </div>
+        {fileName && <p className="backup-note">Berkas: {fileName}</p>}
+        {error && (
+          <p className="backup-error" role="alert">
+            {error}
+          </p>
+        )}
+        {pending && (
+          <p className="backup-pending" role="status">
+            Cadangan terbaca: {describeProgress(
+              pending.state,
+              pending.unlocked.length,
+              pending.medals.length,
+            )}.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function HistoryContent() {
   return (
     <div className="history">
@@ -994,10 +1185,12 @@ function HistoryContent() {
 function Landing({
   onStart,
   onHistory,
+  onOpenBackup,
   unlockedCount,
 }: {
   onStart: () => void;
   onHistory: () => void;
+  onOpenBackup: () => void;
   unlockedCount: number;
 }) {
   return (
@@ -1007,10 +1200,16 @@ function Landing({
 
       <header className="landing-top">
         <BrandMark />
-        <button type="button" className="ghost-btn" onClick={onHistory}>
-          <BookOpen size={16} />
-          Latar Sejarah
-        </button>
+        <div className="landing-top-actions">
+          <button type="button" className="ghost-btn" onClick={onOpenBackup}>
+            <Download size={16} />
+            Cadangan
+          </button>
+          <button type="button" className="ghost-btn" onClick={onHistory}>
+            <BookOpen size={16} />
+            Latar Sejarah
+          </button>
+        </div>
       </header>
 
       <main className="landing-main">
@@ -1170,6 +1369,7 @@ function GameScreen({
   onRetryHearing,
   onHistory,
   onOpenReading,
+  onOpenBackup,
   onOpenEvidence,
 }: {
   state: GameState;
@@ -1180,6 +1380,7 @@ function GameScreen({
   onRetryHearing: () => void;
   onHistory: () => void;
   onOpenReading: () => void;
+  onOpenBackup: () => void;
   onOpenEvidence: (id: EvidenceId) => void;
 }) {
   const scene = SCENES[state.sceneId];
@@ -1217,6 +1418,15 @@ function GameScreen({
             ))}
           </nav>
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="icon-btn icon-btn--light"
+              aria-label="Cadangkan atau pulihkan simpanan"
+              title="Cadangan simpan"
+              onClick={onOpenBackup}
+            >
+              <Download size={17} />
+            </button>
             <button
               type="button"
               className="icon-btn icon-btn--light"
@@ -1392,6 +1602,7 @@ function EndingScreen({
   onRestoreBranch,
   onHistory,
   onOpenReading,
+  onOpenBackup,
 }: {
   state: GameState;
   ending: EndingDef;
@@ -1403,6 +1614,7 @@ function EndingScreen({
   onRestoreBranch: (id: BranchPointId) => void;
   onHistory: () => void;
   onOpenReading: () => void;
+  onOpenBackup: () => void;
 }) {
   const branchPoints = BRANCH_POINTS.filter(
     (point) => state.branchCheckpoints?.[point.id]?.sceneId === point.id,
@@ -1429,6 +1641,15 @@ function EndingScreen({
         <BrandMark />
         <div className="ending-top-actions">
           <span className="ending-top-label">Arsip Akhir · Berkas 07 / 1912</span>
+          <button
+            type="button"
+            className="icon-btn icon-btn--light"
+            aria-label="Cadangkan atau pulihkan simpanan"
+            title="Cadangan simpan"
+            onClick={onOpenBackup}
+          >
+            <Download size={17} />
+          </button>
           <button
             type="button"
             className="icon-btn icon-btn--light"
@@ -1943,13 +2164,46 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
+  const handleExportBackup = () => {
+    const blob = new Blob([exportProgressBackup(state, unlocked, medals)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = backupFileName();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    pushNotices([{ kind: 'good', text: 'Berkas cadangan diunduh.' }]);
+  };
+
+  const handleImportBackup = (backup: ProgressBackup) => {
+    if (backup.state) setState(backup.state);
+    setUnlocked((prev) => Array.from(new Set([...prev, ...backup.unlocked])));
+    setMedals((prev) => mergeMedals(prev, backup.medals));
+    setModal(null);
+    setEvidenceSheet(null);
+    setNotices([]);
+    pushNotices([{ kind: 'good', text: 'Cadangan dipulihkan.' }]);
+    window.scrollTo(0, 0);
+  };
+
   const ending = state?.endingId ? ENDINGS[state.endingId] : null;
   const unlockedCount = unlocked.length;
+  const hasProgress = Boolean(state) || unlocked.length > 0 || medals.length > 0;
+  const progressSummary = describeProgress(state, unlocked.length, medals.length);
 
   return (
     <>
       {!state && (
-        <Landing onStart={handleStart} onHistory={() => setModal('history')} unlockedCount={unlockedCount} />
+        <Landing
+          onStart={handleStart}
+          onHistory={() => setModal('history')}
+          onOpenBackup={() => setModal('backup')}
+          unlockedCount={unlockedCount}
+        />
       )}
 
       {state && !ending && (
@@ -1962,6 +2216,7 @@ export default function App() {
           onRetryHearing={handleRetryHearing}
           onHistory={() => setModal('history')}
           onOpenReading={() => setModal('reading')}
+          onOpenBackup={() => setModal('backup')}
           onOpenEvidence={openEvidence}
         />
       )}
@@ -1978,6 +2233,7 @@ export default function App() {
           onRestoreBranch={handleRestoreBranch}
           onHistory={() => setModal('history')}
           onOpenReading={() => setModal('reading')}
+          onOpenBackup={() => setModal('backup')}
         />
       )}
 
@@ -2016,6 +2272,17 @@ export default function App() {
       {modal === 'reading' && (
         <Modal title="Tampilan Baca" kicker="Ukuran dan Jarak" onClose={() => setModal(null)}>
           <ReadingControls settings={reading} onChange={setReading} />
+        </Modal>
+      )}
+
+      {modal === 'backup' && (
+        <Modal title="Cadangan Simpanan" kicker="Ekspor dan Impor" onClose={() => setModal(null)}>
+          <BackupControls
+            hasProgress={hasProgress}
+            summary={progressSummary}
+            onExport={handleExportBackup}
+            onImport={handleImportBackup}
+          />
         </Modal>
       )}
 
