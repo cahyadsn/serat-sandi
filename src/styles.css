@@ -3059,6 +3059,47 @@ button {
   color: #2b241c;
 }
 
+.share {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(90, 65, 30, 0.18);
+}
+
+.share-lead {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #5e5344;
+}
+
+.share-text {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(90, 65, 30, 0.18);
+  background: rgba(255, 252, 246, 0.55);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: #3d3429;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.share-status {
+  margin: 10px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #6b5a41;
+}
+
 .debrief {
   margin-top: 32px;
   padding-top: 26px;
@@ -3927,6 +3968,10 @@ button {
   }
 
   .ending-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .share-actions .btn {
     flex: 1 1 100%;
   }
 
