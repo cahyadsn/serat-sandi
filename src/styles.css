@@ -940,7 +940,6 @@ button {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1100 / 733;
   border: 1px solid rgba(60, 40, 15, 0.32);
   background: #e8dcc3;
   box-shadow: 0 12px 26px rgba(35, 24, 10, 0.22);

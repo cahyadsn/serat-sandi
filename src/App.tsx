@@ -1291,21 +1291,19 @@ function GameScreen({
             </div>
             <Divider />
 
-            {illustration && (
-              <figure className="scene-plate">
-                <img
-                  src={illustration.src}
-                  alt={illustration.alt}
-                  width={1100}
-                  height={733}
-                  decoding="async"
-                />
-                <figcaption>
-                  <span>Cukilan kayu</span>
-                  {illustration.label}
-                </figcaption>
-              </figure>
-            )}
+            <figure className="scene-plate">
+              <img
+                src={illustration.src}
+                alt={illustration.alt}
+                width={illustration.width}
+                height={illustration.height}
+                decoding="async"
+              />
+              <figcaption>
+                <span>{illustration.kind}</span>
+                {illustration.label}
+              </figcaption>
+            </figure>
 
             <div className="prose">
               {paragraphs.map((p, index) => (

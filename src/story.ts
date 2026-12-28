@@ -430,13 +430,17 @@ export type SceneIllustrationId =
   | 'tamansari'
   | 'srimanganti'
   | 'pasar_gedhe'
-  | 'imogiri';
+  | 'imogiri'
+  | 'kraton';
 
 export interface SceneIllustrationDef {
   id: SceneIllustrationId;
   src: string;
   label: string;
   alt: string;
+  kind: 'Cukilan kayu' | 'Ilustrasi';
+  width: number;
+  height: number;
 }
 
 export const SCENE_ILLUSTRATIONS: Record<SceneIllustrationId, SceneIllustrationDef> = {
@@ -445,40 +449,67 @@ export const SCENE_ILLUSTRATIONS: Record<SceneIllustrationId, SceneIllustrationD
     src: '/images/woodcut-gedhong-kuning.webp',
     label: 'Gedhong Kuning',
     alt: 'Cukilan kayu ruang arsip Gedhong Kuning di malam hari, dengan brankas besi terbuka dan lentera.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
   },
   loji_kebon: {
     id: 'loji_kebon',
     src: '/images/woodcut-loji-kebon.webp',
     label: 'Loji Kebon',
     alt: 'Cukilan kayu kantor Loji Kebon berteras kolonial, dengan kereta kuda di depan pagar.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
   },
   tamansari: {
     id: 'tamansari',
     src: '/images/woodcut-tamansari.webp',
     label: 'Tamansari',
     alt: 'Cukilan kayu undakan batu dan kolam Tamansari di antara lengkung gerbang tua.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
   },
   srimanganti: {
     id: 'srimanganti',
     src: '/images/woodcut-srimanganti.webp',
     label: 'Bangsal Srimanganti',
     alt: 'Cukilan kayu para priyayi yang berkumpul di bangsal Srimanganti di bawah tiang kayu ukir.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
   },
   pasar_gedhe: {
     id: 'pasar_gedhe',
     src: '/images/woodcut-pasar-gedhe.webp',
     label: 'Pasar Gedhe',
     alt: 'Cukilan kayu los pasar dengan kain batik, karung beras, pedagang, dan kereta kuda.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
   },
   imogiri: {
     id: 'imogiri',
     src: '/images/woodcut-imogiri.webp',
     label: 'Makam Imogiri',
     alt: 'Cukilan kayu tangga batu menuju gerbang Makam Imogiri dengan Gunung Merak di kejauhan.',
+    kind: 'Cukilan kayu',
+    width: 1100,
+    height: 733,
+  },
+  kraton: {
+    id: 'kraton',
+    src: '/images/hero.png',
+    label: 'Ngayogyakarta, 1912',
+    alt: 'Ilustrasi pendopo Kraton Ngayogyakarta pada malam hari dengan seorang pria membawa lentera.',
+    kind: 'Ilustrasi',
+    width: 1392,
+    height: 752,
   },
 };
 
-export function getSceneIllustration(scene: Pick<Scene, 'id' | 'location'>): SceneIllustrationDef | null {
+export function getSceneIllustration(scene: Pick<Scene, 'id' | 'location'>): SceneIllustrationDef {
   if (scene.id === 'sela_imogiri') return SCENE_ILLUSTRATIONS.imogiri;
   const { location } = scene;
   if (location.includes('Gedhong Kuning')) return SCENE_ILLUSTRATIONS.gedhong_kuning;
@@ -487,7 +518,7 @@ export function getSceneIllustration(scene: Pick<Scene, 'id' | 'location'>): Sce
   if (location.includes('Tamansari')) return SCENE_ILLUSTRATIONS.tamansari;
   if (location.includes('Pasar Gedhe')) return SCENE_ILLUSTRATIONS.pasar_gedhe;
   if (location.includes('Imogiri')) return SCENE_ILLUSTRATIONS.imogiri;
-  return null;
+  return SCENE_ILLUSTRATIONS.kraton;
 }
 
 export interface EndingVariant {

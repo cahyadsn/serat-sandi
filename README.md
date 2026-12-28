@@ -21,7 +21,7 @@ Cerita interaktif pilihan sendiri berlatar Ngayogyakarta, Maret 1912, pada masa 
 - Medali Carik di Arsip Akhir: pilihan penting dan akhir yang terbuka memberi medali. Ada 17 medali: sepuluh medali pilihan dan tujuh medali akhir, termasuk Lima Kejutan untuk kelima akhir twist. Medali tersimpan di peramban, dan kartu yang belum terbuka menampilkan petunjuk samar.
 - Catatan Perjalanan di Berkas Perkara: linimasa singkat pilihan penting dari bendera yang sudah tersimpan, urut babak. Setelah istirahat beberapa hari, pemain bisa langsung melihat keputusan yang sudah diambil.
 - Galeri bukti berbentuk salinan arsip: surat bercap lilin merah, tiket gadai, salinan karbon, halaman buku besar, daftar nama bertumpuk, salinan laporan, dan sketsa peta. Setiap salinan bisa dibuka untuk membaca dokumen lengkap.
-- Enam cukilan kayu untuk Gedhong Kuning, Loji Kebon, Tamansari, Srimanganti, Pasar Gedhe, dan Imogiri. Gambar tampil di kartu cerita sesuai tempat adegan.
+- Enam cukilan kayu untuk Gedhong Kuning, Loji Kebon, Tamansari, Srimanganti, Pasar Gedhe, dan Imogiri. Gambar tampil di kartu cerita sesuai tempat adegan. Adegan tanpa cukilan, seperti Kepatihan, regol utara, Sekaten, dan Kauman, memakai ilustrasi utama agar setiap kartu cerita tetap bergambar.
 - Mode baca: pengaturan ukuran huruf, lebar kolom, dan jarak baris yang tersimpan di peramban.
 - Aksesibilitas papan ketik: perangkap fokus pada modal, pengembalian fokus, tombol panah untuk memilih, tautan lewati ke cerita, dan fokus otomatis ke adegan baru.
 - Catatan latar sejarah dan sumber.
@@ -82,6 +82,10 @@ Akhir X menyentuh peristiwa sejarah setelah 1912: reorganisasi agraria 1920, Ham
 Akhir XIII memakai Undang-undang Agraria 1870 sebagai latar perampasan sawah dengan konsesi tebu. Sarekat Dagang Islam berganti nama menjadi Sarekat Islam pada 1911 dan disahkan pemerintah pada 14 September 1912. Muhammadiyah didirikan di Kauman pada 18 November 1912 oleh K.H. Ahmad Dahlan. De Javasche Bank, bank sirkulasi Hindia Belanda yang berdiri pada 1828, menjadi tempat rekening pribadi Van Loenen dalam Akhir XIV. Perintah rahasia Sinuhun, nama keluarga Wira di daftar Imogiri, dan buku rekening pribadi Van Loenen adalah rekaan cerita. Begitu juga akta bersama Wirakusuma dan Van Loenen serta peran rahasia Suryalaga dalam Akhir XV dan Akhir XVI.
 
 ## Change Log
+
+### 2026-12-28 — Ilustrasi di Setiap Kartu Cerita
+- Semua kartu cerita kini menampilkan ilustrasi dari `public/images`. Adegan yang tidak punya cukilan kayu memakai ilustrasi utama dengan keterangan tempat yang sesuai.
+- Menambahkan ilustrasi cadangan `kraton` di `SCENE_ILLUSTRATIONS`, keterangan jenis gambar di kartu cerita, dan tes yang memastikan setiap adegan punya ilustrasi.
 
 ### 2026-12-26 — Dialog Sidang untuk Cerita Sela Baru
 - Menambahkan dialog sidang untuk penanda akta 1879 dan rahasia umpan Suryalaga. Akta 1879 disebut di adegan Sidang di Srimanganti, dan rahasia Suryalaga dipakai untuk menjawab tuduhan Van Loenen tentang takhta.

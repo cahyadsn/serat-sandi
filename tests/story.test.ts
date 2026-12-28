@@ -2336,27 +2336,42 @@ test('cukilan kayu dipetakan ke tempat adegan dan berkas gambarnya tersedia', ()
     ['sidang', 'srimanganti'],
   ] as const;
 
-  assert.equal(Object.keys(SCENE_ILLUSTRATIONS).length, 6);
+  assert.equal(Object.keys(SCENE_ILLUSTRATIONS).length, 7);
   for (const [sceneId, illustrationId] of pairs) {
     assert.equal(
-      getSceneIllustration(SCENES[sceneId])?.id,
+      getSceneIllustration(SCENES[sceneId]).id,
       illustrationId,
       `Adegan ${sceneId} harus memakai cukilan ${illustrationId}.`,
     );
   }
-  assert.equal(getSceneIllustration(SCENES.bab2_intro), null, 'Tempat tanpa cukilan tidak diberi gambar.');
-  assert.equal(getSceneIllustration(SCENES.sela_imogiri)?.label, 'Makam Imogiri');
+  assert.equal(
+    getSceneIllustration(SCENES.surat).id,
+    'kraton',
+    'Adegan tanpa cukilan memakai ilustrasi utama agar kartu cerita tetap bergambar.',
+  );
+  assert.equal(
+    getSceneIllustration(SCENES.bab2_intro).id,
+    'kraton',
+    'Adegan Kepatihan memakai ilustrasi utama.',
+  );
+  assert.equal(getSceneIllustration(SCENES.sela_imogiri).label, 'Makam Imogiri');
 
   const used = new Set(
-    Object.values(SCENES)
-      .map((scene) => getSceneIllustration(scene)?.id)
-      .filter((id): id is keyof typeof SCENE_ILLUSTRATIONS => Boolean(id)),
+    Object.values(SCENES).map((scene) => getSceneIllustration(scene).id),
   );
-  assert.equal(used.size, 6, 'Keenam cukilan harus dipakai oleh setidaknya satu adegan.');
+  assert.equal(used.size, 7, 'Ketujuh ilustrasi harus dipakai oleh setidaknya satu adegan.');
+  for (const scene of Object.values(SCENES)) {
+    assert.ok(getSceneIllustration(scene).src, `Adegan ${scene.id} harus punya ilustrasi.`);
+  }
 
   for (const illustration of Object.values(SCENE_ILLUSTRATIONS)) {
-    assert.match(illustration.src, /^\/images\/woodcut-[a-z-]+\.webp$/);
-    assert.ok(illustration.alt.length > 20, 'Setiap cukilan harus punya teks alternatif.');
+    if (illustration.kind === 'Cukilan kayu') {
+      assert.match(illustration.src, /^\/images\/woodcut-[a-z-]+\.webp$/);
+    } else {
+      assert.equal(illustration.src, '/images/hero.png');
+    }
+    assert.ok(illustration.alt.length > 20, 'Setiap ilustrasi harus punya teks alternatif.');
+    assert.ok(illustration.width > 0 && illustration.height > 0, 'Ukuran gambar harus terisi.');
     assert.ok(
       existsSync(new URL(`../public${illustration.src}`, import.meta.url)),
       `Berkas gambar ${illustration.src} harus ada.`,
