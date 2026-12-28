@@ -54,7 +54,10 @@ import {
   READING_FONT_OPTIONS,
   READING_LINE_OPTIONS,
   READING_WIDTH_OPTIONS,
+  backupFileName,
+  exportProgressBackup,
   parseMedals,
+  parseProgressBackup,
   parseReadingSettings,
   parseSavedGame,
   parseUnlockedEndings,
@@ -2322,6 +2325,93 @@ test('pengaturan tampilan baca membaca pilihan valid dan kembali ke bawaan', () 
   assert.equal(READING_FONT_OPTIONS[0].value, 90);
   assert.equal(READING_WIDTH_OPTIONS[READING_WIDTH_OPTIONS.length - 1].value, 80);
   assert.equal(READING_LINE_OPTIONS[READING_LINE_OPTIONS.length - 1].value, 2);
+});
+
+test('cadangan simpan mengekspor dan memulihkan cerita, akhir, serta medali', () => {
+  const initial = createInitialState();
+  const state: GameState = {
+    ...initial,
+    sceneId: 'regol',
+    trust: 63,
+    bond: 41,
+    evidence: ['surat_sandi'],
+    flags: ['tahu_sekolah_ayu'],
+    tones: { ...initial.tones, nalar: 2, rasa: 1 },
+  };
+  const json = exportProgressBackup(
+    state,
+    ['adil', 'kompromi'],
+    ['segel_pertama'],
+    new Date('2026-12-28T03:00:00Z'),
+  );
+  const exported = JSON.parse(json);
+  assert.equal(exported.format, 'serat-sandi-backup');
+  assert.equal(exported.version, 1);
+  assert.equal(exported.exportedAt, '2026-12-28T03:00:00.000Z');
+
+  const backup = parseProgressBackup(json);
+  assert.ok(backup, 'Cadangan yang baru diekspor harus bisa dibaca kembali.');
+  assert.deepEqual(backup.state, state);
+  assert.deepEqual(backup.unlocked, ['adil', 'kompromi']);
+  assert.deepEqual(backup.medals, ['segel_pertama']);
+
+  const collectionOnly = parseProgressBackup(
+    exportProgressBackup(null, ['adil', 'adil'], ['segel_pertama', 'segel_pertama']),
+  );
+  assert.ok(collectionOnly);
+  assert.equal(collectionOnly.state, null, 'Cadangan tanpa cerita berjalan tetap sah.');
+  assert.deepEqual(collectionOnly.unlocked, ['adil']);
+  assert.deepEqual(collectionOnly.medals, ['segel_pertama']);
+
+  const filtered = parseProgressBackup(
+    JSON.stringify({
+      format: 'serat-sandi-backup',
+      version: 1,
+      save: null,
+      unlocked: ['adil', 'tidak_ada', 'adil', 7],
+      medals: ['segel_pertama', 'bukan_medali', 'segel_pertama'],
+    }),
+  );
+  assert.deepEqual(
+    filtered,
+    { state: null, unlocked: ['adil'], medals: ['segel_pertama'] },
+    'Id asing dan duplikat harus dibuang tanpa menolak berkas.',
+  );
+
+  assert.equal(parseProgressBackup(''), null);
+  assert.equal(parseProgressBackup('bukan json'), null);
+  assert.equal(parseProgressBackup('[]'), null);
+  assert.equal(parseProgressBackup('null'), null);
+  assert.equal(parseProgressBackup(JSON.stringify({ format: 'lain', version: 1 })), null);
+  assert.equal(
+    parseProgressBackup(JSON.stringify({ format: 'serat-sandi-backup', version: 2 })),
+    null,
+    'Versi cadangan yang belum dikenal harus ditolak.',
+  );
+  assert.equal(
+    parseProgressBackup(
+      JSON.stringify({ format: 'serat-sandi-backup', version: 1, save: { sceneId: 'tidak_ada' } }),
+    ),
+    null,
+    'Cerita rusak di dalam cadangan harus menolak seluruh berkas.',
+  );
+  assert.equal(
+    parseProgressBackup(
+      JSON.stringify({ format: 'serat-sandi-backup', version: 1, save: { sceneId: 'toString' } }),
+    ),
+    null,
+  );
+  assert.equal(
+    parseProgressBackup(JSON.stringify({ format: 'serat-sandi-backup', version: 1, unlocked: 'adil' })),
+    null,
+  );
+  assert.equal(
+    parseProgressBackup(JSON.stringify({ format: 'serat-sandi-backup', version: 1, medals: { a: 1 } })),
+    null,
+  );
+
+  assert.equal(backupFileName(new Date(2026, 11, 28)), 'serat-sandi-cadangan-2026-12-28.json');
+  assert.equal(backupFileName(new Date(2027, 0, 5)), 'serat-sandi-cadangan-2027-01-05.json');
 });
 
 test('cukilan kayu dipetakan ke tempat adegan dan berkas gambarnya tersedia', () => {

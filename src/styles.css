@@ -400,6 +400,14 @@ button {
   padding: 28px clamp(22px, 5.5vw, 88px) 18px;
 }
 
+.landing-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .landing-main {
   position: relative;
   z-index: 1;
@@ -1856,6 +1864,74 @@ button {
 
 .reading-reset {
   justify-self: start;
+}
+
+.backup {
+  display: grid;
+  gap: 22px;
+}
+
+.backup-lead,
+.backup-now,
+.backup-note,
+.backup-pending,
+.backup-error {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #4a3f31;
+}
+
+.backup-block {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(90, 65, 30, 0.16);
+}
+
+.backup-block h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  color: #2b241b;
+}
+
+.backup-now {
+  padding: 10px 12px;
+  border-left: 3px solid #b88a4a;
+  background: rgba(155, 106, 47, 0.07);
+  color: #322a20;
+}
+
+.backup-block .confirm-actions {
+  margin-top: 2px;
+}
+
+.backup-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.backup-note {
+  color: #6b5c48;
+}
+
+.backup-pending {
+  padding: 10px 12px;
+  border: 1px solid rgba(88, 112, 68, 0.35);
+  background: rgba(88, 112, 68, 0.08);
+  color: #33402a;
+}
+
+.backup-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(140, 52, 36, 0.35);
+  background: rgba(140, 52, 36, 0.08);
+  color: #7a2c1d;
 }
 
 .modal-head {
@@ -3600,6 +3676,10 @@ button {
 }
 
 @media (max-width: 620px) {
+  .landing-top {
+    flex-wrap: wrap;
+  }
+
   .topbar-actions {
     gap: 4px;
   }
