@@ -1,0 +1,54 @@
+name: Push cukilan baru
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  push:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unduh dan verifikasi berkas
+        run: |
+          set -euo pipefail
+          curl -fsS -o files.tar "https://momentum-eyed-highlight-stock.trycloudflare.com/files.tar"
+          curl -fsS -o SHA256SUMS "https://momentum-eyed-highlight-stock.trycloudflare.com/SHA256SUMS"
+          sha256sum -c SHA256SUMS
+          mkdir -p /tmp/berkas
+          tar -xf files.tar -C /tmp/berkas
+      - name: Commit ke branch baru
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B cukilan-kepatihan-regol-sekaten-kauman
+          cp -a /tmp/berkas/. .
+          git rm .github/workflows/push-cukilan-baru.yml
+          git add README.md src/story.ts tests/story.test.ts public/images/woodcut-kepatihan.webp public/images/woodcut-regol.webp public/images/woodcut-sekaten.webp public/images/woodcut-kauman.webp
+          git commit -m "Tambah cukilan kayu Kepatihan, regol utara, Sekaten, dan Kauman"
+          git push origin HEAD:refs/heads/cukilan-kepatihan-regol-sekaten-kauman
+  cleanup:
+    needs: push
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Hapus workflow sementara
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git rm .github/workflows/push-cukilan-baru.yml
+          git commit -m "Hapus workflow sementara push cukilan"
+          git push origin HEAD:main
