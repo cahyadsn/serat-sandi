@@ -1,0 +1,56 @@
+name: Perkecil gambar Srimanganti 2
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  push:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Pasang webp
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp
+      - name: Perkecil woodcut-srimanganti.webp
+        run: |
+          set -euo pipefail
+          cwebp -quiet -resize 1100 733 -q 88 public/images/woodcut-srimanganti.webp -o /tmp/srimanganti.webp
+          mv /tmp/srimanganti.webp public/images/woodcut-srimanganti.webp
+          file public/images/woodcut-srimanganti.webp
+          file public/images/woodcut-srimanganti.webp | grep -q '1100x733'
+      - name: Commit ke main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/woodcut-srimanganti.webp
+          git commit -m "Perkecil cukilan Srimanganti ke 1100x733 agar cocok dengan data dan tes" -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
+  cleanup:
+    needs: push
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Hapus workflow sementara
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git rm .github/workflows/push-fix-srimanganti-2.yml
+          git commit -m "Hapus workflow sementara push Srimanganti 2" -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
